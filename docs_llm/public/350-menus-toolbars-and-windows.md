@@ -377,6 +377,41 @@ its authorized alternatives as submenus. Moving a draggable field after
 the hold starts dragging. An early swipe scrolls. Filter the submenu
 with `auth` and independently authorize the operation on the server.
 
+<a id="gc-350-navigation-list"></a>
+### Navigation lists
+
+`navigationList(storepath, selectedPath=None, action=None)` shows full-width rows.
+Use it for destinations with a title, a description and an icon. Use a `menu`
+for commands and a `tree` for a hierarchy.
+
+- `storepath`: Bag in Data. Direct nodes are the rows, in Bag order. The node label is the key.
+- Item attributes: `title` (required), `description`, `icon`, `icon_color` (accent of the
+  icon tile, default theme primary color). Other attributes belong to the application.
+- `selectedPath`: two-way binding of the selected key. Written before `action` runs.
+- `action`: inline code or a Logic method name. It receives `item` (Bag node), `path`
+  (key) and `event`. Each click, Enter or Space runs it once.
+- `aria_label`: accessible name of the list. Tab moves between the rows.
+- Limits: no Source children, nested levels or disabled rows. A missing title or a
+  store that is not a Bag reports an error.
+
+```python
+tools = Bag()
+tools.set_item("editor", None, title="Page editor", icon="edit", icon_color="#2f6fde",
+               description="Change the layout and the text of a page")
+tools.set_item("data", None, title="Data browser", icon="database")
+pane.dataSetter(".tools", tools)
+pane.navigationList(storepath=".tools", aria_label="Tools",
+                    action="this.SET('.opened', item.getAttr('title'))")
+
+# .sections is a Bag with the keys account and region
+pane.navigationList(storepath=".sections", selectedPath="^.section", aria_label="Settings")
+panels = pane.stackContainer(selectedPage="^.section", height="8rem")
+panels.contentPane(pageName="account").textbox(value="^.name", lbl="Name")
+panels.contentPane(pageName="region").textbox(value="^.region", lbl="Region")
+```
+
+[Parameters](415-buttons.md#gc-415-navigationlist).
+
 <a id="gc-350-030"></a>
 ## 030 · Load a submenu directly from a resolver
 
@@ -728,8 +763,8 @@ the frame strip.
 Under **Appearance → Theme**, choose **System**, **Light** or **Dark**.
 **Brightness** starts in the middle. With a neutral tint, the main background
 is very light gray (`#f5f5f5`) in Light and very dark gray (`#141414`) in Dark.
-Move left for lighter surfaces or right for darker ones. The far left gives
-pure white in Light and the far right gives pure black in Dark.
+Increase Brightness to lighten the background in either scheme. The main
+surface retains a little room for Tint at both ends of the slider.
 
 Use **Tint** to give both schemes the same subtle hue. For example, orange
 makes the light background ivory and the dark one warm brown. Pick any gray
@@ -878,3 +913,52 @@ OptionsPane, pass `search_label` and `clear_label` in Python or `searchLabel`
 and `clearLabel` in JavaScript. SettingsPane takes both labels from the frame.
 
 Runnable Python source in `docs/public/examples/toolbars/options_pane.py` with `index.js` beside it.
+
+<a id="gc-350-075"></a>
+## 075 · One primary toolbar for a host page and its iframe
+
+A host page shows the commands of the page in its iframe in its own menu. The page
+in the iframe then hides its primary toolbar. Both use the core group `gramlot_hosted`.
+
+Page in the iframe (plain Data paths, relative to the `dataController`):
+
+```python
+root.dataController(
+    func="gramlot_hosted.offer", _onStart=True, datapath="editor",
+    accepted_path=".hosted",
+    commands={"save": {"action": "save", "enabled": ".canSave"}},
+    states={"dirty": ".dirty"},
+    preferences={"wrap": ".wrap"})
+# The page defines slot_save(bar).
+root.menu(presentation="bar", slots="save", datapath="editor", hidden="^.hosted")
+```
+
+Host (one iframe, one Data branch, the accepted IDs):
+
+```python
+root.iframe(id="editor-frame", src="/editor/")
+root.dataController(
+    func="gramlot_hosted.host", _onStart=True, datapath="studio",
+    iframe="editor-frame", path=".editor",
+    commands="save", states="dirty", preferences="wrap")
+bar = root.menu(presentation="bar", datapath="studio.editor")
+bar.menuline(caption="Save", icon="save", action="gramlot_hosted.activate",
+             parameters={"command": "save"},
+             hidden="^.commands.save.hidden", disabled="^.commands.save.disabled")
+```
+
+JavaScript uses the same names in one attribute object.
+
+Host Data below `path`: `accepted`, `commands.<id>.hidden`, `commands.<id>.disabled`,
+`states.<id>` (boolean), `preferences.<id>` (scalar or null, writable by the host).
+
+- `action` is a logic method name. It receives the `dataController` node and
+  `{command}`. Without `enabled`, the command is always enabled.
+- `activate` reads the datapath of its menu line. Use a variable datapath on the
+  bar to follow the active iframe.
+- One offer for each page. One host declaration for each iframe.
+- The declarations read their paths and their IDs once, at the start.
+- `accepted_path` is true only after the acceptance. Core resets both pages after
+  a reload, a removal or a disposal.
+- Same origin only. A popup is not hosted. No Data path and no code crosses the frame.
+- One SettingsPane in the host: host sections, active application, Appearance last.

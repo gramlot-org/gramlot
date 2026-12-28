@@ -98,7 +98,7 @@ test('incomplete or refused selected-field projections fail without committing a
     for(const response of [() => reply(rows), () => {throw Error('Field not exposed: secret');}]) {
         const f=fixture(t,r=>r.dbSelect({id:'choice',value:'^choice',searchDelay:0,selected_secret:'secret'}),response);
         f.type('choice','Ad');await settle();
-        assert.match(f.host('choice').message.textContent,/secret/);
+        assert.equal(f.host('choice').message.textContent, 'Search unavailable');
         assert.equal(f.host('choice').choices.hidden,true);
         f.key('choice','Enter');assert.equal(f.app.data.getItem('choice'),null);
         assert.equal(f.app.data.getItem('secret'),null);
@@ -187,7 +187,7 @@ test('template field errors are reported as request errors and never commit an i
     const f = fixture(t, r => r.dbSelect({id:'choice', value:'^choice', searchDelay:0,
         template:'<b>{name}</b> {city}'}), () => reply(rows));
     f.type('choice', 'Ad'); await settle();
-    assert.match(f.host('choice').message.textContent, /Missing requested selector column: city/);
+    assert.equal(f.host('choice').message.textContent, 'Search unavailable');
     assert.equal(f.host('choice').choices.hidden, true);
     f.key('choice','Enter');
     assert.equal(f.app.data.getItem('choice'), null);
@@ -311,7 +311,7 @@ test('failed current lookup clears the previous projection but stale failure can
         r.dbSelect({id:'choice', value:'^choice', select_method:'dedicated',
             selected_email:'email', selectedCaption:'caption', selectedRecord:'record'});
     }, (method, parameters) => {
-        if (parameters.select_id === 99) throw new Error('Lookup unavailable');
+        if (parameters.select_id === 99) throw new Error('private database lookup details');
         if (parameters.select_id === 98) return new Promise((resolve, reject) => { rejectOld = reject; });
         return lookup(method, parameters);
     });
@@ -397,7 +397,7 @@ test('auxColumns refuses unsupported services, malformed metadata and missing va
         const f=fixture(t,r=>r.dbSelect({id:'choice',value:'^choice',searchDelay:0,auxColumns:'@state.name'}),
             ()=>({...reply([{id:1,name:'Ada'}]),...metadata}));
         f.type('choice','Ad');await settle();
-        assert.match(f.host('choice').message.textContent,/metadata|Missing requested/);
+        assert.equal(f.host('choice').message.textContent, 'Search unavailable');
         assert.equal(f.host('choice').choices.hidden,true);
         f.key('choice','Enter');assert.equal(f.app.data.getItem('choice'),null);
     }
@@ -412,13 +412,13 @@ test('auxColumns retains template precedence and handles null related values', a
     assert.equal(f.host('choice').choices.querySelector('b').textContent,'Ada');
 });
 
-test('both database controls show native provider errors instead of empty results', async t => {
+test('both database controls replace provider exceptions with public search feedback', async t => {
     for (const tag of ['dbSelect', 'dbComboBox']) {
         const message = 'Unknown column demo.state.missing';
         const f = fixture(t, r => r[tag]({id:'choice', value:'^choice', searchDelay:0,
             auxColumns:'@state.missing'}), async () => { throw new Error(message); });
         f.type('choice', 'Ad'); await settle();
-        assert.equal(f.host('choice').message.textContent, message);
+        assert.equal(f.host('choice').message.textContent, 'Search unavailable');
         assert.equal(f.host('choice').choices.hidden, true);
         assert.equal(f.app.data.getItem('choice'), null);
         assert.equal(f.host('choice').control.getAttribute('aria-busy'), 'false');
@@ -719,4 +719,48 @@ test('RPC search waits 200 ms, times out after 12 s and retries without acceptin
     assert.equal(host.control.getAttribute('aria-invalid'),'false');
     assert.match(host.choices.textContent,/Zero/);
     assert.doesNotMatch(host.choices.textContent,/Ada/);
+});
+
+test('dbSelect localizes marked model headers on the wire and preserves result keys', async t => {
+    const {GramlotServer} = await import('../src/server/index.js');
+    const {dbCapabilities} = await import('../src/server/page.js');
+    const {decodeAnswer} = await import('./helpers/rpc-answer.js');
+    const {toTytx} = await import('@genrojs/tytx');
+    class Server extends GramlotServer {
+        static sourceLanguage = 'en';
+        static localizer(language) {
+            const messages = {'Customer::[en]':'Cliente', 'State::[en]':'Stato'};
+            return key => language === 'it' ? messages[key] : null;
+        }
+        async resolvePage() { return DbPage; }
+        async resolveResources() { return {css:[], js:[]}; }
+    }
+    const server = new Server();
+    t.after(() => server.closeAll());
+    const application = {dbCapabilities:dbCapabilities({base:true}), db:{
+        pkey:() => 'id',
+        captionField:() => 'name',
+        query() {
+            return {
+                columns:[
+                    {name:'id',dtype:'I',source:'invc.customer.id',name_short:null,name_long:null},
+                    {name:'name',dtype:'T',source:'invc.customer.name',name_short:null,name_long:'Customer::[en]'},
+                    {name:'_state_name',dtype:'T',source:'invc.state.name',name_short:'State::[en]',name_long:'State name::[en]'}
+                ],
+                async fetch() { return [{id:0,name:'Rome',_state_name:null}]; }
+            };
+        }
+    }};
+    server.application = application;
+    const {pageId} = await server.openPage('/');
+    for (const [language, headers] of [['it',['Cliente','Stato']], ['en',['Customer','State']]]) {
+        const params = {table:'invc.customer', select_id:0, auxColumns:'@state.name'};
+        const raw = await server.call(toTytx({id:'1',pageId,contentType:'data',name:'dbSelect',language,params}));
+        const {value} = decodeAnswer(raw);
+        assert.deepEqual(value.headers,headers);
+        assert.deepEqual(value.columns,['name','_state_name']);
+        assert.equal(value.identifier,'id');
+        assert.equal(value.caption,'name');
+        assert.deepEqual(value.rows,[{id:0,name:'Rome',_state_name:null}]);
+    }
 });

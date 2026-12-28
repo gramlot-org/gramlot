@@ -390,6 +390,102 @@ its authorized alternatives as submenus. Moving a draggable field after
 the hold starts dragging. An early swipe scrolls. Filter the submenu
 with `auth` and independently authorize the operation on the server.
 
+<a id="gc-350-navigation-list"></a>
+### Navigation lists
+
+Use `navigationList` when each destination needs a title, a description and an
+icon. The rows fill the width of the container. Long text wraps. Use a `menu`
+for commands and a `tree` for a hierarchy.
+
+`storepath` names a Bag in Data. The direct nodes are the rows, in Bag order.
+The node label is the stable key of the row.
+
+| Item attribute | Effect |
+| --- | --- |
+| `title` | Required text of the row. |
+| `description` | Optional text below the title. |
+| `icon` | Optional registered icon name or image asset URL. |
+| `icon_color` | Optional accent color of the icon tile. The default is the primary color of the theme. |
+
+Other attributes belong to the application. `action` can read them from `item`.
+
+#### Run an action
+
+`action` contains inline code or the name of a Logic method. It receives
+`item` (the Bag node), `path` (the key) and `event`. Each click, Enter or Space
+runs it once, also on the same row.
+
+```python
+"""Open a tool from a list. Each choice runs the action, also on the same row."""
+from genro_bag import Bag
+from gramlot import Page as GramlotPage
+
+
+class Page(GramlotPage):
+    title = "Tool launcher"
+
+    def main(self, root):
+        pane = root.div(datapath="launcher", max_width="36rem")
+        pane.dataSetter(".tools", self.tools())
+        pane.dataSetter(".count", 0)
+        pane.navigationList(
+            storepath=".tools", aria_label="Tools",
+            action="this.SET('.opened', item.getAttr('title')); this.SET('.count', this.GET('.count') + 1)")
+        pane.div("^.opened", lbl="Last tool")
+        pane.div("^.count", lbl="Tools opened")
+
+    def tools(self):
+        tools = Bag()
+        tools.set_item("editor", None, title="Page editor", icon="edit", icon_color="#2f6fde",
+                       description="Change the layout and the text of a page")
+        tools.set_item("data", None, title="Data browser", icon="database", icon_color="#1f8a5b",
+                       description="Read the tables of the application")
+        tools.set_item("icons", None, title="Icon catalogue", icon="palette", icon_color="#b4541a",
+                       description="Compare the icons of the application in the available weights and colors")
+        return tools
+```
+
+#### Select a view
+
+Bind `selectedPath` to keep the selected key in Data. The list marks that row
+as current. Bind `selectedPage` of a Stack to the same path to show its panel.
+A list can use `selectedPath` and `action` together. The selection is written first.
+
+```python
+"""Choose a settings section. The selected key also selects the panel."""
+from genro_bag import Bag
+from gramlot import Page as GramlotPage
+
+
+class Page(GramlotPage):
+    title = "Settings chooser"
+
+    def main(self, root):
+        pane = root.div(datapath="settings", max_width="36rem")
+        pane.dataSetter(".sections", self.sections())
+        pane.dataSetter(".section", "account")
+        pane.navigationList(storepath=".sections", selectedPath="^.section", aria_label="Settings")
+        panels = pane.stackContainer(selectedPage="^.section", height="8rem")
+        account = panels.contentPane(pageName="account")
+        account.textbox(value="^.name", lbl="Name")
+        region = panels.contentPane(pageName="region")
+        region.filteringSelect(value="^.units", lbl="Units", values="metric:Metric,imperial:Imperial")
+        about = panels.contentPane(pageName="about")
+        about.p("The settings of this example stay in the page.")
+
+    def sections(self):
+        sections = Bag()
+        sections.set_item("account", None, title="Account", icon="user")
+        sections.set_item("region", None, title="Region and units", icon="settings",
+                          description="Units for distances and weights")
+        sections.set_item("about", None, title="About")
+        return sections
+```
+
+Set `aria_label` to give the list an accessible name. Tab moves between the
+rows. The list has no disabled rows and no nested levels. Omit an unavailable
+destination from the Bag. See [the parameters](415-buttons.md#gc-415-navigationlist).
+
 <a id="gc-350-030"></a>
 ## 030 · Load a submenu directly from a resolver
 
@@ -832,8 +928,8 @@ the frame strip.
 Under **Appearance → Theme**, choose **System**, **Light** or **Dark**.
 **Brightness** starts in the middle. With a neutral tint, the main background
 is very light gray (`#f5f5f5`) in Light and very dark gray (`#141414`) in Dark.
-Move left for lighter surfaces or right for darker ones. The far left gives
-pure white in Light and the far right gives pure black in Dark.
+Increase Brightness to lighten the background in either scheme. The main
+surface retains a little room for Tint at both ends of the slider.
 
 Use **Tint** to give both schemes the same subtle hue. For example, orange
 makes the light background ivory and the dark one warm brown. Pick any gray
@@ -982,3 +1078,65 @@ OptionsPane, pass `search_label` and `clear_label` in Python or `searchLabel`
 and `clearLabel` in JavaScript. SettingsPane takes both labels from the frame.
 
 <a href="../../options-pane.zip">Download the Python example</a>. Unzip it and open its index.py with GramlotServer.
+
+<a id="gc-350-075"></a>
+## 075 · One primary toolbar for a host page and its iframe
+
+A host page can show the commands of the page in its iframe in its own menu.
+The page in the iframe then hides its primary toolbar. The two pages use the
+frame connection and the core logic group `gramlot_hosted`.
+
+The page in the iframe declares what it offers. The paths are plain Data paths.
+They can be relative to the datapath of the `dataController`.
+
+```python
+root.dataController(
+    func="gramlot_hosted.offer", _onStart=True, datapath="editor",
+    accepted_path=".hosted",
+    commands={"save": {"action": "save", "enabled": ".canSave"}},
+    states={"dirty": ".dirty"},
+    preferences={"wrap": ".wrap"})
+# The page defines slot_save(bar).
+root.menu(presentation="bar", slots="save", datapath="editor", hidden="^.hosted")
+```
+
+The host names one iframe, one Data branch and the IDs that it accepts.
+
+```python
+root.iframe(id="editor-frame", src="/editor/")
+root.dataController(
+    func="gramlot_hosted.host", _onStart=True, datapath="studio",
+    iframe="editor-frame", path=".editor",
+    commands="save", states="dirty", preferences="wrap")
+bar = root.menu(presentation="bar", datapath="studio.editor")
+bar.menuline(caption="Save", icon="save", action="gramlot_hosted.activate",
+             parameters={"command": "save"},
+             hidden="^.commands.save.hidden", disabled="^.commands.save.disabled")
+```
+
+JavaScript uses the same names in one attribute object.
+
+| Host Data below `path` | Value |
+| --- | --- |
+| `accepted` | True while the page in the iframe is accepted |
+| `commands.<id>.hidden` | True when the page does not offer the command |
+| `commands.<id>.disabled` | True when the command is not available |
+| `states.<id>` | The boolean state |
+| `preferences.<id>` | The scalar value, or null. The host can write it |
+
+These rules apply:
+
+- `action` is the name of a logic method. It receives the `dataController` node
+  and `{command}`. Without `enabled`, the command is always enabled.
+- `activate` reads the datapath of its menu line to find the host branch. Give the
+  bar a variable datapath to follow the active iframe.
+- A page has one offer. Use one host declaration for each iframe.
+- The declarations read their paths and their IDs once, at the start.
+- `accepted_path` is true only after the host accepts the offer.
+- Core resets both pages after a reload, a removal or a disposal.
+- The two pages have the same origin. A popup is not hosted.
+- No Data path and no code crosses the frame.
+
+Keep one SettingsPane in the host. Bind the fields of the active application to
+`preferences` in a section of `settings(options)`. Declare the host sections
+first. SettingsPane adds Appearance last.

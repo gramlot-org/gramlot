@@ -1,3 +1,4 @@
+import {editorText} from './editor-messages.js';
 import {defineComponent} from './registry.js';
 import {projectParameters} from './parameters.js';
 import {loadLibrary} from '../libraries.js';
@@ -11,7 +12,7 @@ function PreviewElement(HTMLElement) {
             style.textContent=':host{display:block;height:100%;min-height:0}iframe{display:block;width:100%;height:100%;border:0;background:white}';
             this.frame=this.ownerDocument.createElement('iframe');
             this.frame.setAttribute('sandbox','');
-            this.frame.title='HTML preview';
+            this.frame.title=editorText(this.ownerDocument, 'HTML preview');
             root.append(style,this.frame);
         }
         renderDocument(value) {return value ?? '';}
@@ -54,7 +55,7 @@ export const MarkdownPreview=defineComponent({examples:[{
         #renderDocument;
         constructor(){
             super();
-            this.frame.title='Markdown preview';
+            this.frame.title=editorText(this.ownerDocument, 'Markdown preview');
             const style=this.ownerDocument.createElement('style');
             style.textContent='.markdown-preview-status{padding:8px 12px;color:var(--gramlot-text-secondary,GrayText)}.markdown-preview-status:empty{display:none}iframe[hidden]{display:none}';
             this.status=this.ownerDocument.createElement('div');
@@ -71,7 +72,7 @@ export const MarkdownPreview=defineComponent({examples:[{
                 if(this.isConnected) this.render();
             },error=>{
                 // A failed renderer load is shown in the pane instead of an empty frame; the details go to the console.
-                this.status.textContent='The Markdown preview could not load.';
+                this.status.textContent=editorText(this.ownerDocument, 'The Markdown preview could not load.');
                 this.status.setAttribute('role','alert');
                 this.frame.hidden=true;
                 throw error;

@@ -64,6 +64,12 @@ import * as drawing from './components/drawing.js';
 import * as uploads from './components/uploads.js';
 import * as gridSearchModule from './components/grid-search.js';
 
+import * as controlMessages from './components/control-messages.js';
+import * as contentMessages from './components/content-messages.js';
+import * as editorMessages from './components/editor-messages.js';
+import * as gridMessages from './components/grid-messages.js';
+import * as navigationMessages from './components/navigation-messages.js';
+import * as uploadMessages from './components/upload-messages.js';
 import * as catalogueScope from './catalogue-scope.js';
 import * as widgetProperties from './widget-properties.js';
 import * as editorValues from './editor-values.js';
@@ -75,6 +81,12 @@ import * as densitySlider from './server/density-slider.js';
 import * as searchField from './search-field.js';
 
 export const sharedModules = Object.freeze({
+    './components/control-messages.js': controlMessages,
+    './components/content-messages.js': contentMessages,
+    './components/editor-messages.js': editorMessages,
+    './components/grid-messages.js': gridMessages,
+    './components/navigation-messages.js': navigationMessages,
+    './components/upload-messages.js': uploadMessages,
     './catalogue-scope.js': catalogueScope,
     './widget-properties.js': widgetProperties,
     './editor-values.js': editorValues,

@@ -1,3 +1,4 @@
+import {gridText} from './grid-messages.js';
 import {displayText} from '../formatted-content.js';
 import {sourceTarget} from '@genrojs/builders';
 import {Bag} from '@genrojs/bag';
@@ -66,21 +67,21 @@ export class GridColumnFilters {
         const pane=builder.wrapSource(fragment);
         pane.div('^.title',{font_weight:'var(--gramlot-sys-typescale-emphasized-label-medium-weight,600)',padding:'0 2px'});
         const dates=pane.div({display:'flex',gap:'8px',hidden:'^.hideRange'});
-        dates.dateTextBox({value:'^.from',period_to:'.to',lbl:'From',width:'136px',childname:'from'});
-        dates.dateTextBox({value:'^.to',lbl:'To',width:'136px',childname:'to'});
+        dates.dateTextBox({value:'^.from',period_to:'.to',lbl:gridText(this.#host.ownerDocument, 'From'),width:'136px',childname:'from'});
+        dates.dateTextBox({value:'^.to',lbl:gridText(this.#host.ownerDocument, 'To'),width:'136px',childname:'to'});
         pane.div('^.rangeError',{role:'alert',color:'var(--gramlot-error)'});
         const frame=pane.frameGrid({storepath:'.rows',rowMode:'attributes',height:'270px',width:'100%',childname:'frame'});
         frame.toolbar.menuline({group:true,class:'gramlot-grid-search'})
-            .searchBox({searchOn:'Value:caption',searchLiteral:true,childname:'search'});
+            .searchBox({searchOn:gridText(this.#host.ownerDocument, 'Value') + ':caption',searchLiteral:true,childname:'search'});
         const grid=frame.grid;
         grid.setAttr({sortedBy:'caption:a'});
         const struct=grid.struct();
-        struct.column({field:'selected',name:'✓',title:'Selected values',width:'32px',align:'center',check:'multiple',checked:'^.checked',checkedField:'id'});
-        struct.column({field:'caption',name:'Value',width:'170px'});
-        struct.column({field:'count',name:'Rows',dtype:'L',width:'64px',align:'end'});
-        const bar=pane.menu({presentation:'bar',aria_label:'Column filter actions'});
+        struct.column({field:'selected',name:'✓',title:gridText(this.#host.ownerDocument, 'Selected values'),width:'32px',align:'center',check:'multiple',checked:'^.checked',checkedField:'id'});
+        struct.column({field:'caption',name:gridText(this.#host.ownerDocument, 'Value'),width:'170px'});
+        struct.column({field:'count',name:gridText(this.#host.ownerDocument, 'Rows'),dtype:'L',width:'64px',align:'end'});
+        const bar=pane.menu({presentation:'bar',aria_label:gridText(this.#host.ownerDocument, 'Column filter actions')});
         sourceTarget(bar)._internal.gridColumnFilters=this;
-        for(const [caption,method] of [['All','selectAll'],['None','selectNone'],['Reset','reset']]) {
+        for(const [caption,method] of [[gridText(this.#host.ownerDocument, 'All'),'selectAll'],[gridText(this.#host.ownerDocument, 'None'),'selectNone'],[gridText(this.#host.ownerDocument, 'Reset'),'reset']]) {
             bar.menuline({caption,action:`${columnFilterLogic(builder.binding)}.${method}`});
         }
         pane.div('^.summary',{color:'var(--gramlot-text-secondary)',font_size:'var(--gramlot-sys-typescale-label-small-size,11px)',padding:'0 2px'});
@@ -121,7 +122,7 @@ export class GridColumnFilters {
         let from=this.#get('from'),to=this.#get('to');
         const previous=this.#view.columnRange(this.#field);
         if(previous?.from && !from){to=null;this.#syncing=true;this.#set('to',null);this.#syncing=false;}
-        if(from && to && from>to){this.#set('rangeError','From must not be after To.');return;}
+        if(from && to && from>to){this.#set('rangeError',gridText(this.#host.ownerDocument, 'From must not be after To.'));return;}
         this.#set('rangeError','');
         if(+from===+(previous?.from ?? null) && +to===+(previous?.to ?? null))return;
         const values=!from && !to ? this.#view.columnFacets(this.#field).filter(item=>item.selected).map(item=>item.value) : null;
@@ -140,9 +141,9 @@ export class GridColumnFilters {
     button(column) {
         const doc = this.#host.ownerDocument, button = doc.createElement('button');
         button.type = 'button'; button.className = 'column-filter'; button.dataset.field = column.field;
-        button.setAttribute('aria-label',`Filter ${column.title ?? column.name}`);
+        button.setAttribute('aria-label',gridText(this.#host.ownerDocument, 'Filter {column}', {column: column.title ?? column.name}));
         button.setAttribute('aria-haspopup','dialog');button.setAttribute('aria-expanded','false');
-        button.title = `Filter ${column.title ?? column.name}`;
+        button.title = gridText(this.#host.ownerDocument, 'Filter {column}', {column: column.title ?? column.name});
         const svg=doc.createElementNS(SVG_NS,'svg');svg.setAttribute('viewBox','0 0 24 24');svg.setAttribute('aria-hidden','true');
         const path=doc.createElementNS(SVG_NS,'path');path.setAttribute('d','M3 5h18l-7 8v6l-4 2v-8z');svg.append(path);button.append(svg);
         return button;
@@ -181,7 +182,7 @@ export class GridColumnFilters {
         const column=this.#columns.find(column=>column.field===this.#field);
         if(!column){this.close();return;}
         const title=column.title??column.name;
-        this.#panel.setAttribute('aria-label',`Filter ${title}`);
+        this.#panel.setAttribute('aria-label',gridText(this.#host.ownerDocument, 'Filter {column}', {column: title}));
         const entries=this.#view.columnFacets(this.#field),rows=this.#get('rows');
         this.#child('frame').setAttr({height:`${76+28*Math.max(1,Math.min(entries.length,8))}px`});
         const existing=new Map(rows.getNodes().map(node=>[node.getAttr('key'),node]));
@@ -190,7 +191,7 @@ export class GridColumnFilters {
         try {
             this.#set('title',title);
             for(const entry of entries) {
-                const caption=entry.value===null?'Empty':displayText(cellText(entry.value,column,this.#format),this.#host.ownerDocument);
+                const caption=entry.value===null?gridText(this.#host.ownerDocument, 'Empty'):displayText(cellText(entry.value,column,this.#format),this.#host.ownerDocument);
                 const attrs={key:entry.key,value:entry.value,caption,count:entry.count};
                 let node=existing.get(entry.key);
                 if(node){existing.delete(entry.key);node.setAttr(attrs);}
@@ -200,7 +201,7 @@ export class GridColumnFilters {
             for(const node of existing.values())rows.popNode(node.label);
             const checked=selected.join(',');
             if(this.#get('checked')!==checked)this.#set('checked',checked);
-            this.#set('summary',`${selected.length} of ${entries.length} values selected`);
+            this.#set('summary',gridText(this.#host.ownerDocument, '{selected} of {#} value selected', {selected: new Intl.NumberFormat(this.#host.ownerDocument.documentElement.lang || 'en', {useGrouping:'always'}).format(selected.length), count: entries.length}));
         } finally {this.#syncing=false;}
         this.#position();
     };

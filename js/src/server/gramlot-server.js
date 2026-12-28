@@ -8,6 +8,7 @@ import {declaredCollections} from '../../dist/declared-collections.js';
  *
  * @module
  */
+import {localizeData, resultLocalizer} from '../builder/source.js';
 import {BagSerializationError, decodeResolver} from '@genrojs/bag';
 import {SignatureError, getUuid} from '@genrojs/toolbox';
 import {fromTytx, toTytx} from '@genrojs/tytx';
@@ -21,7 +22,7 @@ import {ChatPageStore} from './chat.js';
 import {UploadRegistry, UploadTarget} from './upload.js';
 import {InvalidResourceName, SEGMENT, loadOrder} from './resources.js';
 import {libraries} from '../libraries.js';
-import {pageLoadingStyle} from '../page-loading.js';
+import {pageLoadingStyle, loadingThemeScript} from '../page-loading.js';
 import {themeBackgroundStyles} from './theme-backgrounds.js';
 
 export class PageExpired extends Error { name = 'PageExpired'; }
@@ -585,7 +586,11 @@ export class GramlotServer {
             head.meta({name: 'viewport', content: 'width=device-width,initial-scale=1'});
             head.style(pageLoadingStyle);
             const backgroundStyle = this.pageBackgroundStyle(this.pages.get(pageId).PageClass);
-            if (backgroundStyle !== null) head.style(backgroundStyle);
+            if (backgroundStyle !== null) {
+                const group = this.pages.get(pageId).PageClass.themeGroup;
+                head.script(loadingThemeScript, group == null ? {nonce} : {nonce, 'data-theme-group':group});
+                head.style(backgroundStyle);
+            }
             head.title(title);
             if (['', 'index', 'index.html'].includes(path.replace(/^\/+|\/+$/g, '')) && this.pages.get(pageId).PageClass.installable === true) {
                 head.link({rel: 'manifest', href: prefix + '/app.webmanifest'});
@@ -730,17 +735,23 @@ export class GramlotServer {
             const Refusal = [NotAuthenticated, NotAuthorized].find(ErrorClass => OUTCOME_CODES.get(ErrorClass) === refused);
             throw new Refusal(`Access refused: ${name}`);
         }
-        if (!source) return callable.call(instance, params);
-        const {_inheritedAttributes: inherited, ...sourceParams} = params;
-        const Builder = this.preparedBuilder(record.PageClass.sourceBuilder, this.pageCollections(record.PageClass));
         const {sourceLanguage, localizer} = this.constructor;
         let translate = null;
         if (localizer !== null) {
             if (typeof language !== 'string' || !/^[a-z]{2,3}$/.test(language))
                 throw new InvalidRequest('Invalid Source language');
             page.language = language;
-            translate = localizer(language);
+            const lookup = localizer(language);
+            if (!source) page.localizer = resultLocalizer(lookup);
+            const cache = new Map();
+            translate = marked => {
+                if (!cache.has(marked)) cache.set(marked, lookup(marked));
+                return cache.get(marked);
+            };
         }
+        if (!source) return localizeData(await callable.call(instance, params), translate);
+        const {_inheritedAttributes: inherited, ...sourceParams} = params;
+        const Builder = this.preparedBuilder(record.PageClass.sourceBuilder, this.pageCollections(record.PageClass));
         const builder = new Builder(name,
             {page, ...(localizer === null ? {} : {sourceLanguage}), auth: elementRule => this.#authOutcome(elementRule, owner, identity), nameSyntax: this.nameSyntax});
         // remote with sendInheritedAttributes: the _root_ node above the fragment carries them, so every

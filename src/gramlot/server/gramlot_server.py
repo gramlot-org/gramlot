@@ -24,6 +24,7 @@ from genro_toolbox import SignatureError, get_uuid
 from genro_tytx import from_tytx_iter
 from genro_tytx import from_tytx, to_tytx
 
+from ..page.source import _localize_data, _RenderedText, _SOURCE_MARKER
 from ..documents import is_block_value, write_answer
 from ..page.databases import supports_page
 from ..page.base import MARKERS, Page, resolve_declared
@@ -32,7 +33,7 @@ from ..page.page_store import PageStore
 from ..page.name_syntax import NAME_SYNTAX
 from .assets import gramlot_dev
 from .files import LIBRARIES, THEMES, file_below
-from .page_loading import PAGE_LOADING_STYLE, THEME_BACKGROUND_STYLES
+from .page_loading import LOADING_THEME_SCRIPT, PAGE_LOADING_STYLE, THEME_BACKGROUND_STYLES
 from .resources import SEGMENT, InvalidResourceName, load_order
 from .upload import _UploadRegistry, _invoke
 from .terminal import TerminalSession
@@ -813,6 +814,9 @@ class GramlotServer:
             head.style(PAGE_LOADING_STYLE)
             background_style = self.page_background_style(cls)
             if background_style is not None:
+                group = getattr(cls, "theme_group", None)
+                attributes = {} if group is None else {"data-theme-group": group}
+                head.script(LOADING_THEME_SCRIPT, nonce=nonce, **attributes)
                 head.style(background_style)
             head.title(cls.title)
             if path.strip("/") in ("", "index") and cls.installable is True:
@@ -1007,20 +1011,35 @@ class GramlotServer:
         if refused is not None:
             raise {OUTCOME_CODES[cls]: cls for cls in (NotAuthenticated, NotAuthorized)}[refused](
                 f"Access refused: {name}")
-        if not source:
-            return await self._invoke(function, **params)
-        inherited = params.pop("_inheritedAttributes", None)
-        if name == "main" and "wrapper" in params:
-            selection = params.pop("wrapper")
-            function = self._wrapped_main(page, selection, params)
-            params = {}
         translate = None
         if self.localizer is not None:
             language = request.get("language", self.sourceLanguage)
             if not isinstance(language, str) or not re.fullmatch(r"[a-z]{2,3}", language):
                 raise InvalidRequest("Invalid Source language")
             page.language = language
-            translate = self.localizer(language)
+            lookup = self.localizer(language)
+            if not source:
+                def render(marked, values):
+                    if not _SOURCE_MARKER.search(marked) or marked.startswith(("^", "=")):
+                        raise ValueError("An RPC template requires a qualified literal")
+                    if not isinstance(values, dict):
+                        raise TypeError("RPC template values must be a mapping")
+                    return _RenderedText(lookup(marked, values))
+
+                page.localizer = render
+            cache = {}
+
+            def translate(marked):
+                if marked not in cache:
+                    cache[marked] = lookup(marked)
+                return cache[marked]
+        if not source:
+            return _localize_data(await self._invoke(function, **params), translate)
+        inherited = params.pop("_inheritedAttributes", None)
+        if name == "main" and "wrapper" in params:
+            selection = params.pop("wrapper")
+            function = self._wrapped_main(page, selection, params)
+            params = {}
         builder = self._page_builder(
             page.source_builder, self.page_collections(type(page)), name, page=page,
             auth=lambda element_rule: self._auth_outcome(element_rule, owner, identity),

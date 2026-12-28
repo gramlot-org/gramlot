@@ -1,3 +1,4 @@
+import {navigationText} from './navigation-messages.js';
 import {positionPopup} from './popup.js';
 
 // The title, drag preview and overflow menu show the same badge in separate shadow trees.
@@ -93,14 +94,14 @@ function TabBar(HTMLElement) {
             this.#more.type = 'button';
             this.#more.hidden = true;
             this.#more.textContent = '»';
-            this.#more.title = 'More tabs';
-            this.#more.setAttribute('aria-label', 'More tabs');
+            this.#more.title = navigationText(this.ownerDocument, 'More tabs');
+            this.#more.setAttribute('aria-label', navigationText(this.ownerDocument, 'More tabs'));
             this.#more.setAttribute('aria-haspopup', 'menu');
             this.#more.setAttribute('aria-expanded', 'false');
             this.#menu = this.ownerDocument.createElement('div');
             this.#menu.id = 'more-tabs';
             this.#menu.setAttribute('role','menu');
-            this.#menu.setAttribute('aria-label','More tabs');
+            this.#menu.setAttribute('aria-label',navigationText(this.ownerDocument, 'More tabs'));
             this.#menu.setAttribute('popover','auto');
             this.#more.popoverTargetElement = this.#menu;
             this.#more.setAttribute('aria-controls', this.#menu.id);

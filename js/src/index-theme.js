@@ -14,13 +14,13 @@ const STYLE_CHANGE = 'index:style-change';
 export const THEMES = new Set(['auto', 'light', 'dark']);
 export const APPEARANCES = new Set(Object.keys(appearanceStyles));
 
-// The slider runs from white to black. Keep the Ant layout and elevated
+// Higher values lighten both schemes. Keep the Ant layout and elevated
 // surfaces distinct from the main container as the scheme changes.
 function backgroundStyles(brightness, tint) {
-    const light = Math.round(245 - brightness * 2.5);
-    const dark = 20 - brightness * 5;
+    const light = 245 + brightness * 2;
+    const dark = 20 + brightness * 4;
     // Keep only the chromatic component. Limit it to half the available
-    // headroom so achromatic choices stay neutral and both endpoints stay pure.
+    // headroom so achromatic choices stay neutral.
     const channels = [1,3,5].map(i => parseInt(tint.slice(i,i+2),16));
     const middle = (Math.max(...channels) + Math.min(...channels)) / 2;
     const shade = level => {
@@ -253,6 +253,7 @@ export class PageTheme {
         // Project only declared settings. Frame messages also carry protocol fields.
         this.#current = Object.fromEntries(keys.map(key => [key, values[key]]));
         const html = this.#document.documentElement;
+        html.removeAttribute('data-gramlot-loading-theme');
         applyFocusRing(html, this.#current);
         if (theme === 'auto') html.removeAttribute('data-theme');
         else html.setAttribute('data-theme', theme);

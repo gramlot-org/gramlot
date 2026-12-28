@@ -1,0 +1,671 @@
+{
+  "Reset": {
+    "it": "Reimposta",
+    "es": "Restablecer",
+    "fr": "Réinitialiser",
+    "de": "Zurücksetzen",
+    "ar": "إعادة ضبط",
+    "zh": "重置",
+    "pl": "Resetuj",
+    "pt": "Repor"
+  },
+  "Preview": {
+    "it": "Anteprima",
+    "es": "Vista previa",
+    "fr": "Aperçu",
+    "de": "Vorschau",
+    "ar": "معاينة",
+    "zh": "预览",
+    "pl": "Podgląd",
+    "pt": "Pré-visualizar"
+  },
+  "Apply": {
+    "it": "Applica",
+    "es": "Aplicar",
+    "fr": "Appliquer",
+    "de": "Anwenden",
+    "ar": "تطبيق",
+    "zh": "应用",
+    "pl": "Zastosuj",
+    "pt": "Aplicar"
+  },
+  "Clear": {
+    "it": "Svuota",
+    "es": "Borrar",
+    "fr": "Effacer",
+    "de": "Leeren",
+    "ar": "مسح",
+    "zh": "清除",
+    "pl": "Wyczyść",
+    "pt": "Limpar"
+  },
+  "Cancel": {
+    "it": "Annulla",
+    "es": "Cancelar",
+    "fr": "Annuler",
+    "de": "Abbrechen",
+    "ar": "إلغاء",
+    "zh": "取消",
+    "pl": "Anuluj",
+    "pt": "Cancelar"
+  },
+  "Confirm": {
+    "it": "Conferma",
+    "es": "Confirmar",
+    "fr": "Confirmer",
+    "de": "Bestätigen",
+    "ar": "تأكيد",
+    "zh": "确认",
+    "pl": "Potwierdź",
+    "pt": "Confirmar"
+  },
+  "Take photo": {
+    "it": "Scatta una foto",
+    "es": "Hacer foto",
+    "fr": "Prendre une photo",
+    "de": "Foto aufnehmen",
+    "ar": "التقط صورة",
+    "zh": "拍照",
+    "pl": "Zrób zdjęcie",
+    "pt": "Tirar fotografia"
+  },
+  "Edit image": {
+    "it": "Modifica immagine",
+    "es": "Editar imagen",
+    "fr": "Modifier l’image",
+    "de": "Bild bearbeiten",
+    "ar": "تحرير الصورة",
+    "zh": "编辑图片",
+    "pl": "Edytuj obraz",
+    "pt": "Editar imagem"
+  },
+  "Move and adjust the image within the frame.": {
+    "it": "Sposta e regola l’immagine all’interno della cornice.",
+    "es": "Mueve y ajusta la imagen dentro del marco.",
+    "fr": "Déplacez et ajustez l’image dans le cadre.",
+    "de": "Bild im Rahmen verschieben und anpassen.",
+    "ar": "حرّك الصورة واضبطها داخل الإطار.",
+    "zh": "在边框内移动并调整图片。",
+    "pl": "Przesuń i dopasuj obraz w ramce.",
+    "pt": "Mova e ajuste a imagem dentro da moldura."
+  },
+  "Crop preview": {
+    "it": "Anteprima del ritaglio",
+    "es": "Vista previa del recorte",
+    "fr": "Aperçu du recadrage",
+    "de": "Vorschau des Zuschnitts",
+    "ar": "معاينة الاقتصاص",
+    "zh": "裁剪预览",
+    "pl": "Podgląd kadrowania",
+    "pt": "Pré-visualização do recorte"
+  },
+  "Drag to move · pinch to zoom": {
+    "it": "Trascina per spostare · Pizzica per ingrandire",
+    "es": "Arrastra para mover · Pellizca para ampliar",
+    "fr": "Faites glisser pour déplacer · pincez pour zoomer",
+    "de": "Zum Verschieben ziehen · Zum Zoomen zusammen- oder auseinanderziehen",
+    "ar": "اسحب للتحريك · قرّب بإصبعيك",
+    "zh": "拖动以移动 · 捏合以缩放",
+    "pl": "Przeciągnij, aby przesunąć · Uszczypnij, aby powiększyć",
+    "pt": "Arraste para mover · aproxime ou afaste com dois dedos para ampliar ou reduzir"
+  },
+  "Drag the area or its handles": {
+    "it": "Trascina l’area o le sue maniglie",
+    "es": "Arrastra el área o sus controles",
+    "fr": "Faites glisser la zone ou ses poignées",
+    "de": "Bereich oder Ziehpunkte ziehen",
+    "ar": "اسحب المنطقة أو مقابضها",
+    "zh": "拖动区域或其控制柄",
+    "pl": "Przeciągnij obszar lub jego uchwyty",
+    "pt": "Arraste a área ou as respetivas pegas"
+  },
+  "Back": {
+    "it": "Indietro",
+    "es": "Atrás",
+    "fr": "Retour",
+    "de": "Zurück",
+    "ar": "رجوع",
+    "zh": "返回",
+    "pl": "Wstecz",
+    "pt": "Voltar"
+  },
+  "Select the area to keep.": {
+    "it": "Seleziona l’area da mantenere.",
+    "es": "Selecciona el área que quieres conservar.",
+    "fr": "Sélectionnez la zone à conserver.",
+    "de": "Zu behaltenden Bereich auswählen.",
+    "ar": "حدد المنطقة التي تريد الاحتفاظ بها.",
+    "zh": "选择要保留的区域。",
+    "pl": "Wybierz obszar do zachowania.",
+    "pt": "Selecione a área a manter."
+  },
+  "Crop area": {
+    "it": "Area di ritaglio",
+    "es": "Área de recorte",
+    "fr": "Zone de recadrage",
+    "de": "Zuschneidebereich",
+    "ar": "منطقة الاقتصاص",
+    "zh": "裁剪区域",
+    "pl": "Obszar kadrowania",
+    "pt": "Área de recorte"
+  },
+  "Selected image": {
+    "it": "Immagine selezionata",
+    "es": "Imagen seleccionada",
+    "fr": "Image sélectionnée",
+    "de": "Ausgewähltes Bild",
+    "ar": "الصورة المحددة",
+    "zh": "所选图片",
+    "pl": "Wybrany obraz",
+    "pt": "Imagem selecionada"
+  },
+  "Select one image": {
+    "it": "Seleziona un’immagine",
+    "es": "Selecciona una imagen",
+    "fr": "Sélectionnez une image",
+    "de": "Ein Bild auswählen",
+    "ar": "اختر صورة واحدة",
+    "zh": "选择一张图片",
+    "pl": "Wybierz jeden obraz",
+    "pt": "Selecione uma imagem"
+  },
+  "Camera is unavailable": {
+    "it": "Fotocamera non disponibile",
+    "es": "La cámara no está disponible",
+    "fr": "Caméra indisponible",
+    "de": "Kamera ist nicht verfügbar",
+    "ar": "الكاميرا غير متاحة",
+    "zh": "摄像头不可用",
+    "pl": "Aparat jest niedostępny",
+    "pt": "Câmara indisponível"
+  },
+  "Screen capture was cancelled or not permitted": {
+    "it": "L’acquisizione dello schermo è stata annullata o non è consentita",
+    "es": "La captura de pantalla se ha cancelado o no está permitida",
+    "fr": "La capture d’écran a été annulée ou n’a pas été autorisée",
+    "de": "Die Bildschirmaufnahme wurde abgebrochen oder nicht erlaubt",
+    "ar": "أُلغيت عملية التقاط الشاشة أو لم يُسمح بها",
+    "zh": "屏幕截图已取消或未获许可",
+    "pl": "Przechwytywanie ekranu zostało anulowane lub jest niedozwolone",
+    "pt": "A captura do ecrã foi cancelada ou não autorizada"
+  },
+  "Choose a PNG, JPEG or WebP image": {
+    "it": "Scegli un’immagine PNG, JPEG o WebP",
+    "es": "Elige una imagen PNG, JPEG o WebP",
+    "fr": "Choisissez une image PNG, JPEG ou WebP",
+    "de": "PNG-, JPEG- oder WebP-Bild auswählen",
+    "ar": "اختر صورة بتنسيق PNG أو JPEG أو WebP",
+    "zh": "选择 PNG、JPEG 或 WebP 图片",
+    "pl": "Wybierz obraz PNG, JPEG lub WebP",
+    "pt": "Escolha uma imagem PNG, JPEG ou WebP"
+  },
+  "Image updated": {
+    "it": "Immagine aggiornata",
+    "es": "Imagen actualizada",
+    "fr": "Image mise à jour",
+    "de": "Bild aktualisiert",
+    "ar": "تم تحديث الصورة",
+    "zh": "图片已更新",
+    "pl": "Obraz zaktualizowany",
+    "pt": "Imagem atualizada"
+  },
+  "Retry": {
+    "it": "Riprova",
+    "es": "Reintentar",
+    "fr": "Réessayer",
+    "de": "Erneut versuchen",
+    "ar": "إعادة المحاولة",
+    "zh": "重试",
+    "pl": "Ponów",
+    "pt": "Tentar novamente"
+  },
+  "Drag files here or": {
+    "it": "Trascina qui i file oppure",
+    "es": "Arrastra los archivos aquí o",
+    "fr": "Déposez les fichiers ici ou",
+    "de": "Dateien hierher ziehen oder",
+    "ar": "اسحب الملفات إلى هنا أو",
+    "zh": "将文件拖到此处或",
+    "pl": "Przeciągnij pliki tutaj lub",
+    "pt": "Arraste ficheiros para aqui ou"
+  },
+  "Drag a file here or": {
+    "it": "Trascina qui un file oppure",
+    "es": "Arrastra un archivo aquí o",
+    "fr": "Déposez un fichier ici ou",
+    "de": "Datei hierher ziehen oder",
+    "ar": "اسحب ملفًا إلى هنا أو",
+    "zh": "将文件拖到此处或",
+    "pl": "Przeciągnij plik tutaj lub",
+    "pt": "Arraste um ficheiro para aqui ou"
+  },
+  "choose them from your computer": {
+    "it": "sceglili dal computer",
+    "es": "elígelos en tu ordenador",
+    "fr": "choisissez-les sur votre ordinateur",
+    "de": "auf deinem Computer auswählen",
+    "ar": "اختيارها من جهاز الكمبيوتر",
+    "zh": "从电脑中选择它们",
+    "pl": "wybierz je z komputera",
+    "pt": "selecioná-los no seu computador"
+  },
+  "choose it from your computer": {
+    "it": "sceglilo dal computer",
+    "es": "elígelo en tu ordenador",
+    "fr": "choisissez-le sur votre ordinateur",
+    "de": "auf deinem Computer auswählen",
+    "ar": "اختياره من جهاز الكمبيوتر",
+    "zh": "从电脑中选择它",
+    "pl": "wybierz go z komputera",
+    "pt": "selecioná-lo no seu computador"
+  },
+  "Upload summary": {
+    "it": "Riepilogo del caricamento",
+    "es": "Resumen de la subida",
+    "fr": "Récapitulatif de l’importation",
+    "de": "Upload-Zusammenfassung",
+    "ar": "ملخص الرفع",
+    "zh": "上传摘要",
+    "pl": "Podsumowanie przesyłania",
+    "pt": "Resumo do carregamento"
+  },
+  "File preview": {
+    "it": "Anteprima del file",
+    "es": "Vista previa del archivo",
+    "fr": "Aperçu du fichier",
+    "de": "Dateivorschau",
+    "ar": "معاينة الملف",
+    "zh": "文件预览",
+    "pl": "Podgląd pliku",
+    "pt": "Pré-visualização do ficheiro"
+  },
+  "Upload": {
+    "it": "Carica",
+    "es": "Subir",
+    "fr": "Importer",
+    "de": "Hochladen",
+    "ar": "رفع",
+    "zh": "上传",
+    "pl": "Prześlij",
+    "pt": "Carregar"
+  },
+  "Select one file": {
+    "it": "Seleziona un file",
+    "es": "Selecciona un archivo",
+    "fr": "Sélectionner un fichier",
+    "de": "Eine Datei auswählen",
+    "ar": "اختيار ملف واحد",
+    "zh": "选择一个文件",
+    "pl": "Wybierz jeden plik",
+    "pt": "Selecionar um ficheiro"
+  },
+  "No preview available": {
+    "it": "Nessuna anteprima disponibile",
+    "es": "Vista previa no disponible",
+    "fr": "Aucun aperçu disponible",
+    "de": "Keine Vorschau verfügbar",
+    "ar": "لا تتوفر معاينة",
+    "zh": "没有可用的预览",
+    "pl": "Podgląd niedostępny",
+    "pt": "Pré-visualização indisponível"
+  },
+  "Remove": {
+    "it": "Rimuovi",
+    "es": "Quitar",
+    "fr": "Retirer",
+    "de": "Entfernen",
+    "ar": "إزالة",
+    "zh": "移除",
+    "pl": "Usuń",
+    "pt": "Remover"
+  },
+  "Choose image": {
+    "it": "Scegli immagine",
+    "es": "Elegir imagen",
+    "fr": "Choisir une image",
+    "de": "Bild auswählen",
+    "ar": "اختر صورة",
+    "zh": "选择图片",
+    "pl": "Wybierz obraz",
+    "pt": "Escolher imagem"
+  },
+  "Capture screen": {
+    "it": "Cattura schermo",
+    "es": "Capturar pantalla",
+    "fr": "Capturer l’écran",
+    "de": "Bildschirm aufnehmen",
+    "ar": "التقاط الشاشة",
+    "zh": "截屏",
+    "pl": "Przechwyć ekran",
+    "pt": "Capturar tela"
+  },
+  "Edit": {
+    "it": "Modifica",
+    "es": "Editar",
+    "fr": "Modifier",
+    "de": "Bearbeiten",
+    "ar": "تحرير",
+    "zh": "编辑",
+    "pl": "Edytuj",
+    "pt": "Editar"
+  },
+  "Check status": {
+    "it": "Verifica stato",
+    "es": "Comprobar estado",
+    "fr": "Vérifier l’état",
+    "de": "Status prüfen",
+    "ar": "تحقق من الحالة",
+    "zh": "检查状态",
+    "pl": "Sprawdź stan",
+    "pt": "Verificar estado"
+  },
+  "Cancel capture": {
+    "it": "Annulla cattura",
+    "es": "Cancelar captura",
+    "fr": "Annuler la capture",
+    "de": "Aufnahme abbrechen",
+    "ar": "إلغاء الالتقاط",
+    "zh": "取消截屏",
+    "pl": "Anuluj przechwytywanie",
+    "pt": "Cancelar captura"
+  },
+  "Cancel upload": {
+    "it": "Annulla caricamento",
+    "es": "Cancelar subida",
+    "fr": "Annuler l’envoi",
+    "de": "Upload abbrechen",
+    "ar": "إلغاء الرفع",
+    "zh": "取消上传",
+    "pl": "Anuluj przesyłanie",
+    "pt": "Cancelar envio"
+  },
+  "Rotate image": {
+    "it": "Ruota immagine",
+    "es": "Girar imagen",
+    "fr": "Faire pivoter l’image",
+    "de": "Bild drehen",
+    "ar": "تدوير الصورة",
+    "zh": "旋转图片",
+    "pl": "Obróć obraz",
+    "pt": "Girar imagem"
+  },
+  "Zoom image": {
+    "it": "Regola zoom immagine",
+    "es": "Ajustar zoom de la imagen",
+    "fr": "Ajuster le zoom de l’image",
+    "de": "Bild zoomen",
+    "ar": "تكبير الصورة وتصغيرها",
+    "zh": "缩放图片",
+    "pl": "Zmień powiększenie obrazu",
+    "pt": "Ajustar zoom da imagem"
+  },
+  "Crop: select an area on the whole image": {
+    "it": "Ritaglia scegliendo un’area sull’immagine intera",
+    "es": "Recorta seleccionando un área de la imagen completa",
+    "fr": "Recadrez en sélectionnant une zone de l’image entière",
+    "de": "Zum Zuschneiden einen Bereich im gesamten Bild auswählen",
+    "ar": "اختر منطقة من الصورة الكاملة لقصها",
+    "zh": "在整张图片中选择裁剪区域",
+    "pl": "Wybierz obszar do przycięcia na całym obrazie",
+    "pt": "Selecione uma área da imagem inteira para recortar"
+  },
+  "Use arrow keys to move the image. Use the adjacent controls to zoom or rotate.": {
+    "it": "Usa le frecce per spostare l’immagine e i comandi accanto per ingrandirla o ruotarla.",
+    "es": "Usa las flechas para mover la imagen y los controles contiguos para ampliarla o girarla.",
+    "fr": "Déplacez l’image avec les flèches. Utilisez les commandes à côté pour zoomer ou pivoter.",
+    "de": "Bild mit den Pfeiltasten bewegen. Mit den Bedienelementen daneben zoomen oder drehen.",
+    "ar": "حرّك الصورة بمفاتيح الأسهم واستخدم عناصر التحكم المجاورة للتكبير أو التدوير.",
+    "zh": "用方向键移动图片。使用旁边的控件缩放或旋转。",
+    "pl": "Przesuń obraz strzałkami. Użyj sąsiednich przycisków do powiększania lub obracania.",
+    "pt": "Use as setas para mover a imagem e os controles ao lado para ampliar ou girar."
+  },
+  "Drag to move, drag a handle to resize. Arrow keys move the area.": {
+    "it": "Trascina per spostare l’area o usa le frecce. Trascina una maniglia per ridimensionarla.",
+    "es": "Arrastra o usa las flechas para mover el área. Arrastra un tirador para cambiar el tamaño.",
+    "fr": "Faites glisser la zone ou utilisez les flèches pour la déplacer. Faites glisser une poignée pour la redimensionner.",
+    "de": "Bereich ziehen oder mit den Pfeiltasten verschieben. Zum Skalieren einen Griff ziehen.",
+    "ar": "اسحب المنطقة أو استخدم مفاتيح الأسهم لتحريكها. اسحب مقبضًا لتغيير الحجم.",
+    "zh": "拖动或按方向键移动区域。拖动手柄调整大小。",
+    "pl": "Przeciągnij obszar lub użyj strzałek. Przeciągnij uchwyt, aby zmienić rozmiar.",
+    "pt": "Arraste ou use as setas para mover a área. Arraste uma alça para redimensionar."
+  },
+  "Select {label}": {
+    "it": "Seleziona {label}",
+    "es": "Seleccionar {label}",
+    "fr": "Sélectionner {label}",
+    "de": "{label} auswählen",
+    "ar": "تحديد {label}",
+    "zh": "选择{label}",
+    "pl": "Wybierz {label}",
+    "pt": "Selecionar {label}"
+  },
+  "{file}: file type is not accepted": {
+    "it": "{file}: tipo di file non accettato",
+    "es": "{file}: tipo de archivo no admitido",
+    "fr": "{file} : type de fichier refusé",
+    "de": "{file}: Dateityp nicht zulässig",
+    "ar": "{file}: نوع الملف غير مقبول",
+    "zh": "{file}：不支持此文件类型",
+    "pl": "{file}: niedozwolony typ pliku",
+    "pt": "{file}: tipo de arquivo não aceito"
+  },
+  "{file}: exceeds the {limit} limit": {
+    "it": "{file}: supera il limite di {limit}",
+    "es": "{file}: supera el límite de {limit}",
+    "fr": "{file} dépasse la limite de {limit}",
+    "de": "{file} überschreitet das Limit von {limit}",
+    "ar": "{file}: يتجاوز الحد {limit}",
+    "zh": "{file}：超过 {limit} 的限制",
+    "pl": "{file}: przekroczono limit {limit}",
+    "pt": "{file}: excede o limite de {limit}"
+  },
+  "Could not preview the file.": {
+    "it": "Impossibile visualizzare l’anteprima del file.",
+    "es": "No se pudo mostrar la vista previa del archivo.",
+    "fr": "Impossible d’afficher l’aperçu du fichier.",
+    "de": "Dateivorschau nicht verfügbar.",
+    "ar": "تعذرت معاينة الملف.",
+    "zh": "无法预览文件。",
+    "pl": "Nie udało się wyświetlić podglądu pliku.",
+    "pt": "Não foi possível visualizar o arquivo."
+  },
+  "Could not capture the screen.": {
+    "it": "Impossibile catturare lo schermo.",
+    "es": "No se pudo capturar la pantalla.",
+    "fr": "Impossible de capturer l’écran.",
+    "de": "Bildschirmaufnahme fehlgeschlagen.",
+    "ar": "تعذر التقاط الشاشة.",
+    "zh": "截屏失败。",
+    "pl": "Nie udało się przechwycić ekranu.",
+    "pt": "Não foi possível capturar a tela."
+  },
+  "Could not open the image.": {
+    "it": "Impossibile aprire l’immagine.",
+    "es": "No se pudo abrir la imagen.",
+    "fr": "Impossible d’ouvrir l’image.",
+    "de": "Bild konnte nicht geöffnet werden.",
+    "ar": "تعذر فتح الصورة.",
+    "zh": "无法打开图片。",
+    "pl": "Nie udało się otworzyć obrazu.",
+    "pt": "Não foi possível abrir a imagem."
+  },
+  "Could not save the cropped image.": {
+    "it": "Impossibile salvare l’immagine ritagliata.",
+    "es": "No se pudo guardar la imagen recortada.",
+    "fr": "Impossible d’enregistrer l’image recadrée.",
+    "de": "Zugeschnittenes Bild konnte nicht gespeichert werden.",
+    "ar": "تعذر حفظ الصورة المقصوصة.",
+    "zh": "无法保存裁剪后的图片。",
+    "pl": "Nie udało się zapisać przyciętego obrazu.",
+    "pt": "Não foi possível salvar a imagem recortada."
+  },
+  "Upload failed.": {
+    "it": "Caricamento non riuscito.",
+    "es": "Error al subir el archivo.",
+    "fr": "Échec de l’envoi.",
+    "de": "Upload fehlgeschlagen.",
+    "ar": "تعذر رفع الملف.",
+    "zh": "上传失败。",
+    "pl": "Przesyłanie nie powiodło się.",
+    "pt": "Falha no envio."
+  },
+  "Upload status is unknown.": {
+    "it": "Esito del caricamento sconosciuto.",
+    "es": "Se desconoce el resultado de la subida.",
+    "fr": "État de l’envoi inconnu.",
+    "de": "Upload-Status unbekannt.",
+    "ar": "حالة رفع الملف غير معروفة.",
+    "zh": "上传状态未知。",
+    "pl": "Stan przesyłania jest nieznany.",
+    "pt": "Estado do envio desconhecido."
+  },
+  "Upload completed, but the result could not be processed.": {
+    "it": "Caricamento completato. Impossibile elaborare il risultato.",
+    "es": "Archivo subido. No se pudo procesar el resultado.",
+    "fr": "Envoi terminé. Impossible de traiter le résultat.",
+    "de": "Upload abgeschlossen. Ergebnis konnte nicht verarbeitet werden.",
+    "ar": "تم الرفع لكن تعذرت معالجة النتيجة.",
+    "zh": "上传完成，但无法处理结果。",
+    "pl": "Przesyłanie zakończone. Nie udało się przetworzyć wyniku.",
+    "pt": "Envio concluído. Não foi possível processar o resultado."
+  },
+  "Upload cancelled.": {
+    "it": "Caricamento annullato.",
+    "es": "Subida cancelada.",
+    "fr": "Envoi annulé.",
+    "de": "Upload abgebrochen.",
+    "ar": "تم إلغاء الرفع.",
+    "zh": "上传已取消。",
+    "pl": "Przesyłanie anulowane.",
+    "pt": "Envio cancelado."
+  },
+  "Upload: {state}": {
+    "it": "Caricamento: {state}",
+    "es": "Subida: {state}",
+    "fr": "Envoi : {state}",
+    "de": "Upload: {state}",
+    "ar": "الرفع: {state}",
+    "zh": "上传：{state}",
+    "pl": "Przesyłanie: {state}",
+    "pt": "Envio: {state}"
+  },
+  "queued": {
+    "it": "in coda",
+    "es": "en cola",
+    "fr": "en attente",
+    "de": "in Warteschlange",
+    "ar": "في الانتظار",
+    "zh": "排队中",
+    "pl": "w kolejce",
+    "pt": "na fila"
+  },
+  "preparing": {
+    "it": "in preparazione",
+    "es": "en preparación",
+    "fr": "en préparation",
+    "de": "in Vorbereitung",
+    "ar": "قيد التحضير",
+    "zh": "准备中",
+    "pl": "przygotowywanie",
+    "pt": "em preparação"
+  },
+  "uploading": {
+    "it": "in corso",
+    "es": "en curso",
+    "fr": "en cours",
+    "de": "läuft",
+    "ar": "جارٍ الرفع",
+    "zh": "上传中",
+    "pl": "w toku",
+    "pt": "em andamento"
+  },
+  "completed": {
+    "it": "completato",
+    "es": "completado",
+    "fr": "terminé",
+    "de": "abgeschlossen",
+    "ar": "مكتمل",
+    "zh": "已完成",
+    "pl": "ukończono",
+    "pt": "concluído"
+  },
+  "failed": {
+    "it": "non riuscito",
+    "es": "fallido",
+    "fr": "échec",
+    "de": "fehlgeschlagen",
+    "ar": "فشل",
+    "zh": "失败",
+    "pl": "niepowodzenie",
+    "pt": "falha"
+  },
+  "cancelled": {
+    "it": "annullato",
+    "es": "cancelado",
+    "fr": "annulé",
+    "de": "abgebrochen",
+    "ar": "ملغى",
+    "zh": "已取消",
+    "pl": "anulowano",
+    "pt": "cancelado"
+  },
+  "uncertain": {
+    "it": "esito incerto",
+    "es": "estado incierto",
+    "fr": "état incertain",
+    "de": "Status unklar",
+    "ar": "الحالة غير معروفة",
+    "zh": "状态未知",
+    "pl": "stan nieznany",
+    "pt": "estado incerto"
+  },
+  "{#} file": {
+    "en_one": "{#} file",
+    "en_other": "{#} files",
+    "it_one": "{#} file",
+    "it_other": "{#} file",
+    "it_many": "{#} file",
+    "es_one": "{#} archivo",
+    "es_other": "{#} archivos",
+    "es_many": "{#} archivos",
+    "fr_one": "{#} fichier",
+    "fr_other": "{#} fichiers",
+    "fr_many": "{#} fichiers",
+    "de_one": "{#} Datei",
+    "de_other": "{#} Dateien",
+    "ar_zero": "عدد الملفات: {#}",
+    "ar_one": "عدد الملفات: {#}",
+    "ar_two": "عدد الملفات: {#}",
+    "ar_few": "عدد الملفات: {#}",
+    "ar_many": "عدد الملفات: {#}",
+    "ar_other": "عدد الملفات: {#}",
+    "zh_other": "{#} 个文件",
+    "pl_one": "{#} plik",
+    "pl_few": "{#} pliki",
+    "pl_many": "{#} plików",
+    "pl_other": "{#} plików",
+    "pt_one": "{#} arquivo",
+    "pt_other": "{#} arquivos",
+    "pt_many": "{#} arquivos"
+  },
+  "Accepted: {types}": {
+    "it": "Tipi accettati: {types}",
+    "es": "Tipos admitidos: {types}",
+    "fr": "Types acceptés : {types}",
+    "de": "Zulässige Typen: {types}",
+    "ar": "الأنواع المقبولة: {types}",
+    "zh": "接受的类型：{types}",
+    "pl": "Akceptowane typy: {types}",
+    "pt": "Tipos aceitos: {types}"
+  },
+  "Per file: {size}": {
+    "it": "Per file: {size}",
+    "es": "Por archivo: {size}",
+    "fr": "Par fichier : {size}",
+    "de": "Je Datei: {size}",
+    "ar": "لكل ملف: {size}",
+    "zh": "每个文件：{size}",
+    "pl": "Na plik: {size}",
+    "pt": "Por arquivo: {size}"
+  }
+}

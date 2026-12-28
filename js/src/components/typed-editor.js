@@ -1,3 +1,4 @@
+import {editorText} from './editor-messages.js';
 /** Typed text drafts. Components parse/present; the editing owner writes through the canonical Data binding. */
 import {parseDateExpression} from '@genrojs/toolbox';
 import {CalendarView, checkCivilDate} from './date-calendar.js';
@@ -26,12 +27,12 @@ function numberSymbols(locale) {
  * an integer part is plain digits, or digit groups of the locale sizes between separators.
  * A space separator of the locale (fr-FR) also accepts a typed space.
  */
-function ungroupedInteger(integer, {group, primary, secondary}) {
+function ungroupedInteger(integer, {group, primary, secondary}, document) {
     if (!group) return integer;
     const separator = /^\s$/.test(group) ? '\\s' : escapeRegExp(group);
     if (!new RegExp(separator).test(integer)) return integer;
     const grouped = new RegExp(`^[+-]?[1-9]\\d{0,${secondary - 1}}(?:${separator}\\d{${secondary}})*${separator}\\d{${primary}}$`);
-    if (!grouped.test(integer)) throw new Error('Enter the grouping separators between complete digit groups.');
+    if (!grouped.test(integer)) throw new Error(editorText(document, 'Enter the grouping separators between complete digit groups.'));
     return integer.replace(new RegExp(separator, 'g'), '');
 }
 
@@ -161,7 +162,7 @@ export const numberEditor = Base => class extends Base {
         this.#buttons.className = 'number-steps';
         entry.append(this.control, this.#buttons);
         this.control.setAttribute('role', 'spinbutton');
-        for (const [direction, caption, label] of [[1,'▲','Increase'],[-1,'▼','Decrease']]) {
+        for (const [direction, caption, label] of [[1,'▲',editorText(this.ownerDocument, 'Increase')],[-1,'▼',editorText(this.ownerDocument, 'Decrease')]]) {
             const button = doc.createElement('button');
             button.type = 'button';
             button.tabIndex = -1;
@@ -243,14 +244,14 @@ export const numberEditor = Base => class extends Base {
         let draft = text.trim().replaceAll(minus, '-');
         const point = draft.indexOf(decimal);
         const integerEnd = point === -1 ? draft.search(/[eE]|$/) : point;
-        draft = ungroupedInteger(draft.slice(0, integerEnd), symbols) + draft.slice(integerEnd);
+        draft = ungroupedInteger(draft.slice(0, integerEnd), symbols, this.ownerDocument) + draft.slice(integerEnd);
         draft = draft.replace(decimal, '.');
-        if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(draft)) throw new Error('Enter a complete number.');
+        if (!/^[+-]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(draft)) throw new Error(editorText(this.ownerDocument, 'Enter a complete number.'));
         const exact = context.dtype === 'N' || this.pageContext.isDecimal(this.readControlValue());
         if (exact && this.pageContext.getDecimalLibrary() === 'number') throw new Error('A Decimal backend is required.');
         const value = exact ? this.pageContext.createDecimal(draft) : Number(draft);
         this.checkValue(value);
-        if (context.dtype === 'L' && !Number.isSafeInteger(value)) throw new Error('Enter a safe integer.');
+        if (context.dtype === 'L' && !Number.isSafeInteger(value)) throw new Error(editorText(this.ownerDocument, 'Enter a safe integer.'));
         const key = this.#violatedBound(value, exact);
         if (key) throw new Error(`${key}: ${this.parameters[key]}`);
         return value;
@@ -291,12 +292,12 @@ export const dateEditor = Base => class extends Base {
         const outline = doc.createElementNS(SVG_NS, 'path');
         outline.setAttribute('d', 'M5 5h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2Z M7 2v6 M17 2v6 M3 11h18 M7 15h2 M15 15h2 M7 18h2 M15 18h2');
         icon.append(outline); this.calendarButton.append(icon);
-        this.calendarButton.setAttribute('aria-label','Open calendar'); this.calendarButton.setAttribute('aria-haspopup','dialog');
+        this.calendarButton.setAttribute('aria-label',editorText(this.ownerDocument, 'Open calendar')); this.calendarButton.setAttribute('aria-haspopup','dialog');
         this.calendarButton.setAttribute('aria-expanded','false'); this.calendarButton.setAttribute('aria-controls','calendar-popup');
         entry.append(this.calendarButton);
         this.calendarPopup = doc.createElement('div'); this.calendarPopup.className = 'calendar-popup';
         this.calendarPopup.id = 'calendar-popup'; this.calendarPopup.setAttribute('popover','auto');
-        this.calendarPopup.setAttribute('role','dialog'); this.calendarPopup.setAttribute('aria-label','Choose date');
+        this.calendarPopup.setAttribute('role','dialog'); this.calendarPopup.setAttribute('aria-label',editorText(this.ownerDocument, 'Choose date'));
         this.shadowRoot.append(this.calendarPopup);
         const view = doc.createElement('div'); this.calendarPopup.append(view);
         this.calendarView = new CalendarView(view, value => {
@@ -362,7 +363,7 @@ export const dateEditor = Base => class extends Base {
         const options = {locale: context.locale, workdate};
         const result = parseDateExpression(text, options);
         if (!result.ok) throw new Error(result.error.message);
-        if (result.kind !== 'date' && !this.parameters.period_to) throw new Error('Enter one complete date, not a period.');
+        if (result.kind !== 'date' && !this.parameters.period_to) throw new Error(editorText(this.ownerDocument, 'Enter one complete date, not a period.'));
         return result;
     }
     acceptDraft(value, text, context) {
@@ -387,7 +388,7 @@ export const timeEditor = Base => class extends Base {
     }
     parse(text) {
         const match = /^(\d{1,2}):(\d{2})(?::(\d{2})(?:\.(\d{1,3}))?)?$/.exec(text.trim());
-        if (!match || +match[1] > 23 || +match[2] > 59 || +(match[3] ?? 0) > 59) throw new Error('Enter HH:mm or HH:mm:ss, using the 24-hour clock.');
+        if (!match || +match[1] > 23 || +match[2] > 59 || +(match[3] ?? 0) > 59) throw new Error(editorText(this.ownerDocument, 'Enter HH:mm or HH:mm:ss, using the 24-hour clock.'));
         return new Date(Date.UTC(1970, 0, 1, +match[1], +match[2], +(match[3] ?? 0), +(match[4] ?? '').padEnd(3, '0')));
     }
 };

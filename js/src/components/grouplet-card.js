@@ -1,3 +1,4 @@
+import {navigationText} from './navigation-messages.js';
 /** A remote Source body with Data-bound card presentation. */
 import {defineComponent} from './registry.js';
 import {Container} from './container.js';
@@ -236,7 +237,7 @@ export const GroupletCard = defineComponent({
             this.checkLabel.append(this.check, this.checkCaption);
             this.actionsButton = doc.createElement('button');
             this.actionsButton.type = 'button'; this.actionsButton.className = 'card-actions';
-            this.actionsButton.textContent = 'Actions ⋮';
+            this.actionsButton.textContent = navigationText(this.ownerDocument, 'Actions ⋮');
             this.actionsButton.setAttribute('aria-haspopup', 'menu');
             this.actionsButton.setAttribute('aria-expanded', 'false');
             this.actionsButton.hidden = true;
@@ -256,7 +257,7 @@ export const GroupletCard = defineComponent({
             this.docTitle = doc.createElement('h2'); this.docTitle.id = 'card-doc-title';
             this.docClose = doc.createElement('button');
             this.docClose.type = 'button'; this.docClose.className = 'card-doc-close';
-            this.docClose.textContent = 'Close'; this.docClose.setAttribute('aria-label', 'Close guide');
+            this.docClose.textContent = navigationText(this.ownerDocument, 'Close'); this.docClose.setAttribute('aria-label', navigationText(this.ownerDocument, 'Close guide'));
             docHeading.append(this.docTitle, this.docClose);
             this.docBody = doc.createElement('div'); this.docBody.className = 'card-doc-body';
             this.docPopup.append(docHeading, this.docBody);
@@ -333,7 +334,7 @@ export const GroupletCard = defineComponent({
             }
             if (menus[0]) menus[0].slot = 'card-menu';
             this.actionsButton.hidden = !menu;
-            this.actionsButton.setAttribute('aria-label', `Actions for ${this.parameters.title || 'card'}`);
+            this.actionsButton.setAttribute('aria-label', navigationText(this.ownerDocument, 'Actions for {label}', {label: this.parameters.title || navigationText(this.ownerDocument, 'card')}));
             if (!menu) return;
             if (hasClear) {
                 if (!this.clearItem) {
@@ -345,7 +346,7 @@ export const GroupletCard = defineComponent({
                         this.cardActions.clear().catch(error => this.#context.reportError(error, 'Clear card fields'));
                     });
                 }
-                this.clearItem.projectAttributes({caption: 'Clear', disabled: this.parameters.delitem !== true});
+                this.clearItem.projectAttributes({caption: navigationText(this.ownerDocument, 'Clear'), disabled: this.parameters.delitem !== true});
                 if (this.clearItem.parentElement !== menu) menu.append(this.clearItem);
             } else this.clearItem?.remove();
             menu.refreshItems();
@@ -365,8 +366,8 @@ export const GroupletCard = defineComponent({
                 (this.parameters.collapsible ? this.collapseButton : this.controlBox).focus({preventScroll: true});
             }
             this.docButton.hidden = !present;
-            this.docButton.setAttribute('aria-label', `Guide for ${this.parameters.title || 'card'}`);
-            this.docTitle.textContent = this.parameters.title || 'Card guide';
+            this.docButton.setAttribute('aria-label', navigationText(this.ownerDocument, 'Guide for {label}', {label: this.parameters.title || navigationText(this.ownerDocument, 'card')}));
+            this.docTitle.textContent = this.parameters.title || navigationText(this.ownerDocument, 'Card guide');
             if (this.#docEvents && !this.#markdown && !this.docReady) {
                 this.docReady = loadLibrary('markdownIt', this.ownerDocument, () => import('./markdown-document.js')).then(module => {
                     this.#markdown = module.markdownRenderer;
@@ -434,14 +435,14 @@ export const GroupletCard = defineComponent({
             this.controlBox.setAttribute('aria-label', p.title);
             this.collapseButton.hidden = !p.collapsible;
             this.collapseButton.textContent = collapsed ? '▸' : '▾';
-            this.collapseButton.title = collapsed ? 'Expand card' : 'Collapse card';
+            this.collapseButton.title = collapsed ? navigationText(this.ownerDocument, 'Expand card') : navigationText(this.ownerDocument, 'Collapse card');
             this.collapseButton.setAttribute('aria-label', this.collapseButton.title);
             this.collapseButton.setAttribute('aria-expanded', String(!collapsed));
             this.check.hidden = p.checkbox === null;
             this.checkLabel.hidden = p.checkbox === null;
             this.checkCaption.textContent = p.checkboxLabel;
             this.check.checked = p.checkbox === true;
-            this.check.setAttribute('aria-label', p.checkboxLabel || (p.title ? `Select ${p.title}` : 'Select card'));
+            this.check.setAttribute('aria-label', p.checkboxLabel || (p.title ? navigationText(this.ownerDocument, 'Select {label}', {label: p.title}) : navigationText(this.ownerDocument, 'Select card')));
             this.shell.dataset.side = p.chromeSide;
             this.shell.toggleAttribute('data-collapsed', collapsed);
             this.controlBox.hidden = collapsed;

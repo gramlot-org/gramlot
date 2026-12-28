@@ -1,3 +1,4 @@
+import {uploadText, uploadFailure, uploadStatus} from './upload-messages.js';
 /** Editable image value backed by the shared upload engine when an operation is supplied. */
 import {buttonStyle} from './button-styles.js';
 import {defineComponent} from './registry.js';
@@ -31,12 +32,12 @@ export const ImageUploader = defineComponent({
             const style = doc.createElement('style');
             style.textContent = ':host{display:block} .image-uploader{display:grid;gap:.5em;justify-items:start} img{max-width:100%;max-height:240px} .actions{display:flex;gap:.5em;flex-wrap:wrap} .image-uploader[data-drag-over]{outline:2px dashed var(--gramlot-action,Highlight);outline-offset:4px}' + buttonStyle('.image-uploader button');
             const box = doc.createElement('div'); box.className = 'image-uploader';
-            this.preview = doc.createElement('img'); this.preview.alt = 'Selected image';
+            this.preview = doc.createElement('img'); this.preview.alt = uploadText(this.ownerDocument, 'Selected image');
             this.input = doc.createElement('input'); this.input.type = 'file'; this.input.accept = 'image/png,image/jpeg,image/webp'; this.input.hidden = true;
             const actions = doc.createElement('div'); actions.className = 'actions';
             const button = caption => { const el = doc.createElement('button'); el.type = 'button'; el.textContent = caption; actions.append(el); return el; };
-            this.chooseButton = button('Choose image'); this.cameraButton = button('Take photo'); this.screenButton = button('Capture screen'); this.editButton = button('Edit'); this.clearButton = button('Clear');
-            this.cancelScreenButton = button('Cancel capture'); this.cancelButton = button('Cancel upload'); this.checkButton = button('Check status');
+            this.chooseButton = button(uploadText(this.ownerDocument, 'Choose image')); this.cameraButton = button(uploadText(this.ownerDocument, 'Take photo')); this.screenButton = button(uploadText(this.ownerDocument, 'Capture screen')); this.editButton = button(uploadText(this.ownerDocument, 'Edit')); this.clearButton = button(uploadText(this.ownerDocument, 'Clear'));
+            this.cancelScreenButton = button(uploadText(this.ownerDocument, 'Cancel capture')); this.cancelButton = button(uploadText(this.ownerDocument, 'Cancel upload')); this.checkButton = button(uploadText(this.ownerDocument, 'Check status'));
             this.message = doc.createElement('div'); this.message.setAttribute('role','status');
             box.append(this.preview,this.input,actions,this.message); this.control.append(box); this.shadowRoot.append(style);
             this.chooseButton.addEventListener('click', () => this.input.click());
@@ -51,7 +52,7 @@ export const ImageUploader = defineComponent({
                 if (this.parameters?.disabled || this.#pending || this.#cameraToken !== null || this.#screenRequest || ![...event.dataTransfer.types].includes('Files')) return;
                 event.preventDefault(); event.stopPropagation();
                 const files = [...event.dataTransfer.files];
-                if (files.length !== 1) { this.message.textContent = 'Select one image'; return; }
+                if (files.length !== 1) { this.message.textContent = uploadText(this.ownerDocument, 'Select one image'); return; }
                 void this.#choose(files[0]);
             });
             this.cameraButton.addEventListener('click', () => this.#capture());
@@ -111,13 +112,13 @@ export const ImageUploader = defineComponent({
             if (!this.#cameraPending || !['success','cancelled','denied','unavailable','error'].includes(status)) return;
             const token = this.#cameraToken; this.#cameraToken = null; this.#cameraPending = false; this.#render();
             if (status === 'success') void this.#usePhoto(camera.staticValue.getItem('url'),token);
-            else if (status !== 'cancelled') this.message.textContent = camera.attr.error?.message || 'Camera is unavailable';
+            else if (status !== 'cancelled') this.message.textContent = uploadText(this.ownerDocument, 'Camera is unavailable');
         }
         #capture() {
             if (!this.#cameraAvailable || this.#cameraStatus === 'pending' || this.parameters.disabled || this.#pending || this.#cameraToken !== null || this.#screenRequest) return;
             this.#cameraToken = ++this.#generation; this.#cameraPending = false;
             try { this.#context.sourceNode.FIRE('_gramlot.device.camera?capture'); }
-            catch (error) { this.#cameraToken = null; this.message.textContent = `Camera failed: ${error.message}`; this.#render(); }
+            catch (error) { this.#cameraToken = null; this.message.textContent = uploadText(this.ownerDocument, 'Camera is unavailable'); this.#render(); }
         }
         #captureScreen() {
             if (this.parameters.disabled || this.#pending || this.#cameraToken !== null || this.#screenRequest || this.#dialog) return;
@@ -132,7 +133,7 @@ export const ImageUploader = defineComponent({
                 if (token !== this.#generation) return;
                 this.#screenRequest=null; this.#render();
                 if (error.name !== 'AbortError') this.message.textContent = error.name === 'NotAllowedError' ?
-                    'Screen capture was cancelled or not permitted' : `Screen capture failed: ${error.message}`;
+                    uploadText(this.ownerDocument, 'Screen capture was cancelled or not permitted') : uploadText(this.ownerDocument, 'Could not capture the screen.');
             });
         }
         async #usePhoto(url,token) {
@@ -140,7 +141,7 @@ export const ImageUploader = defineComponent({
                 const candidate = await this.#load(url);
                 if (token !== this.#generation) { this.#release(candidate); return; }
                 await this.#crop(candidate,token);
-            } catch (error) { if (token === this.#generation) this.message.textContent = `Image failed: ${error.message}`; }
+            } catch (error) { if (token === this.#generation) this.message.textContent = uploadText(this.ownerDocument, 'Could not open the image.'); }
         }
         #ensureEngine() {
             if (!this.#engine && this.#context && this.parameters) {
@@ -173,7 +174,8 @@ export const ImageUploader = defineComponent({
             this.clearButton.disabled ||= !value;
             this.cancelButton.hidden = !['preparing','uploading'].includes(state);
             this.checkButton.hidden = state !== 'uncertain';
-            if (state) this.message.textContent = `Upload: ${state}${this.#engine.store.getItem(this.#pending.id).getItem('error') ? ' — ' + this.#engine.store.getItem(this.#pending.id).getItem('error') : ''}`;
+            if (state) this.message.textContent = this.#engine.store.getItem(this.#pending.id).getItem('error')
+                ? uploadFailure(this.ownerDocument, state) : uploadText(this.ownerDocument, 'Upload: {state}', {state: uploadStatus(this.ownerDocument, state)});
         }
         async #load(source, objectUrl = null) {
             const win = this.ownerDocument.defaultView, image = new win.Image();
@@ -187,13 +189,13 @@ export const ImageUploader = defineComponent({
         }
         async #choose(file) {
             if (this.parameters.disabled || this.#pending || this.#screenRequest) return;
-            if (!['image/png','image/jpeg','image/webp'].includes(file.type)) { this.message.textContent = 'Choose a PNG, JPEG or WebP image'; return; }
+            if (!['image/png','image/jpeg','image/webp'].includes(file.type)) { this.message.textContent = uploadText(this.ownerDocument, 'Choose a PNG, JPEG or WebP image'); return; }
             const token = ++this.#generation;
             try {
                 const candidate = await this.#load(file, this.ownerDocument.defaultView.URL.createObjectURL(file));
                 if (token !== this.#generation) { this.#release(candidate); return; }
                 await this.#crop(candidate,token);
-            } catch (error) { if (token === this.#generation) this.message.textContent = `Image failed: ${error.message}`; }
+            } catch (error) { if (token === this.#generation) this.message.textContent = uploadText(this.ownerDocument, 'Could not open the image.'); }
         }
         async #edit() {
             if (this.parameters.disabled || this.#pending || this.#screenRequest) return;
@@ -202,7 +204,7 @@ export const ImageUploader = defineComponent({
                 const candidate = this.#original || await this.#load(this.parameters.value);
                 if (token !== this.#generation) { if (candidate !== this.#original) this.#release(candidate); return; }
                 await this.#crop(candidate,token);
-            } catch (error) { if (token === this.#generation) this.message.textContent = `Image failed: ${error.message}`; }
+            } catch (error) { if (token === this.#generation) this.message.textContent = uploadText(this.ownerDocument, 'Could not open the image.'); }
         }
         async #crop(candidate,token) {
             const p = this.parameters;
@@ -218,7 +220,7 @@ export const ImageUploader = defineComponent({
                     const data = await new Promise((resolve,reject) => { const reader = new this.ownerDocument.defaultView.FileReader();
                         reader.onload = () => resolve(reader.result); reader.onerror = () => reject(reader.error); reader.readAsDataURL(result.blob); });
                     if (token !== this.#generation) { if (candidate !== this.#original) this.#release(candidate); return; }
-                    this.#commit(candidate,result.transform,data); this.message.textContent = 'Image updated';
+                    this.#commit(candidate,result.transform,data); this.message.textContent = uploadText(this.ownerDocument, 'Image updated');
                 } catch (error) { if (candidate !== this.#original) this.#release(candidate); throw error; }
             } else {
                 const name = typeof candidate.original === 'string' ? 'image.png' : candidate.original.name.replace(/\.[^.]*$/, '') + '.png';
@@ -245,7 +247,8 @@ export const ImageUploader = defineComponent({
             if (['failed','cancelled','completed'].includes(state)) {
                 const error = row.getItem('error');
                 if (this.#pending.candidate !== this.#original) this.#release(this.#pending.candidate);
-                this.#pending = null; this.#render(); this.message.textContent = error || `Upload: ${state}`;
+                this.#pending = null; this.#render(); this.message.textContent = error || state === 'cancelled'
+                    ? uploadFailure(this.ownerDocument, state) : uploadText(this.ownerDocument, 'Upload: {state}', {state: uploadStatus(this.ownerDocument, state)});
             } else this.#render();
         }
         async #check() { if (!this.#pending) return; const id = this.#pending.id; await this.#engine.reconcile(id); this.#settle(id); }

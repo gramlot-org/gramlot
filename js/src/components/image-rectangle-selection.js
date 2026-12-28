@@ -1,3 +1,4 @@
+import {uploadText} from './upload-messages.js';
 /**
  * Private rectangle selection of the image crop dialog (its Crop view): the whole image fits the element and a
  * dashed rectangle with eight handles selects the area. The rectangle keeps the frame aspect ratio (width/height)
@@ -28,8 +29,8 @@ export class ImageRectangleSelection {
         const stage = this.#stage = document.createElement('div'); stage.className = 'crop-stage';
         const picture = document.createElement('img'); picture.src = image.src; picture.alt = ''; picture.draggable = false;
         const selection = this.#selection = document.createElement('div'); selection.className = 'crop-selection';
-        selection.tabIndex = 0; selection.setAttribute('role', 'group'); selection.setAttribute('aria-label', 'Crop area');
-        selection.setAttribute('aria-description', 'Drag to move, drag a handle to resize. Arrow keys move the area.');
+        selection.tabIndex = 0; selection.setAttribute('role', 'group'); selection.setAttribute('aria-label', uploadText(document, 'Crop area'));
+        selection.setAttribute('aria-description', uploadText(document, 'Drag to move, drag a handle to resize. Arrow keys move the area.'));
         for (const name of HANDLES) {
             const handle = document.createElement('span'); handle.dataset.handle = name;
             Object.assign(handle.style, {left: name.includes('w') ? '0' : name.includes('e') ? '100%' : '50%',

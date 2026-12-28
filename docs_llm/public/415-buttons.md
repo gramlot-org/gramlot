@@ -261,3 +261,33 @@ Collection: buttons. Fixed or elastic space in a menu/toolbar; it does not publi
 | `size, flex` | `{"dtype":"R","nullable":true}` |
 
 Child grammar: `''`; parent grammar: `None`.
+
+<a id="gc-415-725"></a>
+<a id="gc-415-navigationlist"></a>
+### `navigationList`
+
+Collection: buttons. Full-width rows of an ordered Data Bag that select a key or run an action.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-navigationlist).
+
+
+**Data contract.** storepath names a Data Bag. Each direct node is one row and its label is the key. The node attributes title, description, icon and icon_color supply the row. selectedPath holds the key of the selected row and supports two-way binding.
+
+
+**Interaction and events.** A click, Enter or Space activates a row once. Activation writes selectedPath and then runs action with item, path and event. A held Enter key does not repeat the activation.
+
+
+**Composition.** The list accepts no Source children. Application attributes can stay on the Bag nodes, where action reads them through item.
+
+
+**Limits and lifecycle.** Each item requires a title. An item without a title or a store that is not a Bag reports an error. An empty store shows no rows. The list shows one level and has no disabled rows.
+
+
+| Parameters | Contract |
+| --- | --- |
+| `storepath` | `{"dtype":"T","required":true}` |
+| `selectedPath` | `{"binding":"twoWay","default":null,"dtype":"T","nullable":true}` |
+| `action` | `{"dtype":"T","nullable":true}` |
+
+Child grammar: `''`; parent grammar: `None`.

@@ -229,6 +229,7 @@ export class PageBootstrap {
     #showPage() {
         for (const release of [...this.#waitReleases.splice(0), ...this.#holdReleases.splice(0)]) release();
         this.document.documentElement.removeAttribute('data-gramlot-loading');
+        this.document.documentElement.removeAttribute('data-gramlot-loading-theme');
         this.#loadingStyle.remove();
     }
 

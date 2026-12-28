@@ -1,3 +1,4 @@
+import {navigationText} from './navigation-messages.js';
 /** Optional chat viewport; interactive contents are ordinary live Source children. */
 import {defineCollection, defineComponent} from './registry.js';
 import {Container} from './container.js';
@@ -27,7 +28,7 @@ export const ChatMessages = defineComponent({
         }
         connectedCallback() {
             this.setAttribute('role','log');
-            this.setAttribute('aria-label','Conversation messages');
+            this.setAttribute('aria-label',navigationText(this.ownerDocument, 'Conversation messages'));
             this.setAttribute('aria-live','polite');
             this.tabIndex=0;
         }

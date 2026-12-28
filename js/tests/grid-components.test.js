@@ -1,3 +1,5 @@
+import {controlMessages} from '../src/components/control-messages.js';
+import {gridText} from '../src/components/grid-messages.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
@@ -28,12 +30,13 @@ function struct() {
     return bag;
 }
 
-function fixture(t, {mode = 'attributes', inline = false, address=false, amountAttrs = {}, two = false, empty = false, hierarchical, rowHeaders = false, rowResize = false, selfDragRows = false, locale = 'en-US', attrs = {}} = {}) {
+function fixture(t, {mode = 'attributes', inline = false, address=false, amountAttrs = {}, two = false, empty = false, hierarchical, rowHeaders = false, rowResize = false, selfDragRows = false, locale = 'en-US', language = null, attrs = {}} = {}) {
     t.mock.timers.enable({apis:['setTimeout']});
     const flush = () => t.mock.timers.tick(0);
-    const {window} = new JSDOM('<main id="gramlot-root"></main>');
+    const {window} = new JSDOM('<main id="gramlot-root"></main>',
+        language ? {url:'https://example.test/?lang=' + language} : {});
     const layout = layoutWindow(window);
-    const app = new Gramlot({document: window.document, transport: false, collections: [inputs, layoutComponents, grid], locale});
+    const app = new Gramlot({document: window.document, transport: false, sourceLanguage: language ? 'en' : null, collections: [inputs, layoutComponents, grid], locale});
     t.after(() => {app.dispose(); window.close();});
     const rows = new Bag();
     if (!empty) rows.setItem('r1', mode === 'values' ? new Bag({code: address ? {city:'Rome'} : 'A', amount: 12.5}) : null,
@@ -1799,4 +1802,48 @@ test('subBagCell opens a missing field without writing to other rows or the root
     assert.equal(f.rows.getItem('new.code.city'),'Sydney');
     assert.equal(f.app.data.getNode('city'),null);
     assert.equal(button.textContent,'City: Sydney');
+});
+
+test('grid language localizes sort and filter labels once, leaving column titles, sort tokens and values intact', t => {
+    const title = 'Total {direction} <b> & {column}';
+    const f = fixture(t, {inline:true, language:'it', amountAttrs:{title}, attrs:{columnFilters:true}});
+    const root = f.host.shadowRoot;
+    const header = root.querySelector('th[data-field="amount"]');
+    assert.equal(header.querySelector('.column-filter').getAttribute('aria-label'), 'Filtra ' + title);
+    header.dispatchEvent(new f.window.MouseEvent('click', {bubbles:true}));
+    f.flush();
+    assert.equal(header.getAttribute('aria-sort'), 'ascending');
+    assert.equal(header.getAttribute('aria-label'), title + ', ordinamento 1, crescente');
+    assert.equal(f.source._internal.gridCollectionView.sortedBy, 'amount:a');
+    assert.deepEqual(f.cells(), ['A', '12.50']);
+    assert.equal(f.rows.getNode('r1').getAttr('amount'), 12.5);
+    f.window.HTMLElement.prototype.showPopover = function () {};
+    f.window.HTMLElement.prototype.hidePopover = function () {};
+    root.querySelector('.column-filter[data-field="code"]').click(); f.flush();
+    const inner = f.host.querySelector('gramlot-grid');
+    assert.ok(inner.shadowRoot.querySelector('th[data-field="caption"]'));
+    assert.equal(inner.shadowRoot.querySelector('td[data-field="caption"]').textContent,'A');
+    assert.match(f.app.data.getItem(f.source.workspaceDatapath + '.columnFilter.summary'), /^Valori selezionati/);
+});
+
+test('grid localizes the empty state and preserves an explicit emptyText', t => {
+    const f = fixture(t, {language:'zh', empty:true});
+    assert.deepEqual(f.cells(), ['没有行']);
+    f.source.setAttr({emptyText:'No rows'}); f.flush();
+    assert.deepEqual(f.cells(), ['No rows']);
+});
+
+test('counts select a fresh category in each language and interpolate only once', () => {
+    const doc = {documentElement:{lang:'pl'}};
+    for (const [count, expected] of [[1,'1 pole'], [2,'2 pola'], [5,'5 pól'], [22,'22 pola']])
+        assert.equal(gridText(doc, '{#} field', {count}), expected);
+    const key = '{#} field: {name}';
+    const text = controlMessages({[key]:{pl_few:'', pl_other:'wrong', en_one:key, en_other:'{#} fields: {name}'}});
+    assert.equal(text(doc, key, {count:2, name:'{#} {name}'}), '2 fields: {#} {name}');
+    assert.equal(text(doc, key, {count:1, name:'A'}), '1 field: A');
+    assert.throws(() => text(doc, key, {count:-1}), TypeError);
+    doc.documentElement.lang = 'it';
+    assert.equal(gridText(doc, '{#} field', {count:1234}), '1.234 campi');
+    doc.documentElement.lang = 'zh';
+    assert.equal(gridText(doc, '{#} field', {count:1}), '1 个字段');
 });

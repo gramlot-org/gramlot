@@ -751,6 +751,14 @@
           "--gramlot-grid-header-weight": {"type": "font-weight"},
           "--gramlot-grid-row-header-width": {"type": "length"}
         },
+        "List": {
+          "--gramlot-grid-list-row-height": {"type": "length"},
+          "--gramlot-grid-list-cell-padding": {"type": "padding"},
+          "--gramlot-grid-list-row-border-color": {"type": "color"},
+          "--gramlot-grid-list-header-background": {"type": "color"},
+          "--gramlot-grid-list-header-color": {"type": "color"},
+          "--gramlot-grid-list-header-weight": {"type": "font-weight"}
+        },
         "Row": {
           "--gramlot-grid-row-alt-background": {"type": "color"},
           "--gramlot-grid-row-border-color": {"type": "color"},

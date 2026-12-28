@@ -1,3 +1,17 @@
+import messages from './choice-messages.json' with {type:'json'};
+
+// UI language belongs to the page. Never look up a row caption or a user value.
+export function choiceText(context, key) {
+    return messages[key][context.language] ?? key;
+}
+
+export class InvalidChoice extends TypeError {}
+
+export function choiceFailure(context, error, lookup) {
+    if (error instanceof InvalidChoice) return choiceText(context, 'Invalid or duplicate options.');
+    return lookup ? choiceText(context, 'Lookup unavailable') : choiceText(context, 'Search unavailable');
+}
+
 // Only text codes representable by the choice grammar can be exposed verbatim.
 export function enumChoices(items) {
     if (!items?.length || !items.every(item => typeof item === 'string' && item && !/[:,]/.test(item))) return null;

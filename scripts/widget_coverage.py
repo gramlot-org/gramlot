@@ -8,7 +8,7 @@ from widget_coverage_inputs import COVERAGE as INPUTS
 from widget_coverage_layout import COVERAGE as LAYOUT
 from widget_coverage_specialized import COVERAGE as SPECIALIZED
 
-STRUCTURAL = {key: SPECIALIZED[key] for key in ("struct", "column", "colgroup", "subBagCell")}
+STRUCTURAL = {key: SPECIALIZED[key] for key in ("struct", "column", "colgroup", "subBagCell", "cellTemplate")}
 SPECIALIZED = {key: value for key, value in SPECIALIZED.items() if key not in STRUCTURAL}
 COVERAGE = {}
 for records in (INPUTS, LAYOUT, SPECIALIZED):
@@ -38,7 +38,7 @@ def coverage_documents(root, collections, ids, guides):
     manual = ['# Widget coverage matrix\n\nDocument ID: **GC-460**.\n',
               '<a id="gc-460-005"></a>\n## Scope and evidence\n',
               f'This audit covers all **{len(entries)} component declarations in {len(collections)} packaged collections**. '
-              'The reviewed core baseline is `2b1f2d80`; lesson references use examples `c59a19c`. The knob, star rating, multiValueEditor, QR and linear barcode entries document the local development preview. '
+              'The reviewed core baseline is `2b1f2d80`; lesson references use examples `c59a19c`. The knob, star rating, multiValueEditor, QR, linear barcode and navigationList entries document the local development preview. '
               'The inventory comes from packaged grammars; the behavior paragraphs were reviewed against implementation and test assertions on 2026-11-04. '
               'The reference documents purpose, parameters/defaults, Data, interaction/events, composition and limits for each declaration. '
               'An explicitly absent callback or unsupported behavior is part of the contract, not a missing implementation to invent.\n',
@@ -48,7 +48,7 @@ def coverage_documents(root, collections, ids, guides):
               'A statement that no callback is declared concerns component-specific callback parameters; ordinary Source event handling remains available. '
               'Example links are confined to the appendix and are teaching evidence, not a substitute for behavioral qualification.\n',
               'HTML/SVG tags and ordinary Source/CSS attributes are shared grammar rather than additional widgets. '
-              'Grid `struct`, `column`, `subBagCell` and `colgroup` declarations are covered by the structural reference; '
+              'Grid `struct`, `column`, `cellTemplate`, `subBagCell` and `colgroup` declarations are covered by the structural reference; '
               'ChatPane is the composition around `chatMessages`, not a separate component declaration. '
               'Third-party collections must maintain their own inventory and documentation.\n',
               '<a id="gc-460-010"></a>\n## Manual coverage by component\n',
@@ -94,7 +94,7 @@ def coverage_documents(root, collections, ids, guides):
                     if not (root / path).is_file():
                         raise ValueError(f'Missing {kind} evidence for {widget}: {path}')
             def evidence_path(path):
-                if widget in ('canvasSvg', 'remoteSelect', 'slider2d', 'knob', 'starRating', 'multiValueEditor', 'bagNodeEditor', 'bagEditor', 'qrCode', 'barCode'):
+                if widget in ('canvasSvg', 'remoteSelect', 'slider2d', 'knob', 'starRating', 'multiValueEditor', 'bagNodeEditor', 'bagEditor', 'qrCode', 'barCode', 'navigationList'):
                     return f'`{path}`'
                 return f'[{Path(path).name}]({REPOSITORY}{path})'
             manual += [f'\n<a id="gc-460-{widget.lower()}"></a>\n### `{widget}`\n',

@@ -1,4 +1,100 @@
 # 070 · Release and current development status
+<a id="gc-070-hosted-toolbar"></a>
+### Hosted toolbar, control labels and brightness · 2026-12-28
+
+The owner confirmed the #396 names in GC-225 (“Sì, confermo questi nomi”).
+Studio reported 38 passing checks and Chromium and WebKit trials with Ide
+and Blocks (HTML Composer). Studio kept the embedded Ide under its own
+PageStore endpoint. The core retains its endpoint checks. The two designers
+are outside this trial. The joint candidate also covers #390 and brightness.
+On top of develop 7cd8b11a, 95 focused tests passed with genro-bag 0.34.0.
+Chromium and WebKit passed the nine brightness levels in Light and Dark
+and the English and Italian #390 checks. The core catalog check reported
+428 active messages and zero missing cells. The local checks reused generated
+grammar assets from the same develop revision. GramlotX passed six cases
+in isolation. Studio found stale controls on navigation to about:blank.
+The browser keeps the frame window when replacing the document. FrameMessages
+now retires the previous connection on load without discarding a new greeting.
+The regression failed before the fix and passed in Chromium and WebKit after it,
+including a plain document and reconnection. Run 52242380568 was cancelled
+before packaging. Studio and GramlotX passed the application rechecks on
+3d05d32a in Chromium and WebKit, including disconnect and reconnect.
+Studio used server 0.7.1. GramlotX used isolated prototypes. Run 52243376479
+was stopped before packaging to include final release documentation in PyPI
+metadata. The owner authorized publication after qualification in the
+coordination session on 2026-12-28. No application deployment.
+The #390 browser check now waits for the menu items. In run 52246996642
+the browser checks passed but a wheel test imported the repository script.
+It now imports the same functions from gramlot.localization. The installed
+npm suite also exercises the hosted toolbar, frame messages and FrameGrid.
+
+[Package qualification](https://github.com/gramlot-org/gramlot/actions/runs/52251114904)
+passed on 1e1fc363 (1,906 s measured, peak additional disk use 4,268 MiB).
+Python 3.12.16 and Node 22.24.0 with npm 10.9.9 passed the installed
+distribution checks (198 Python tests, one expected failure, 739 JS tests).
+All three downloaded files matched the run hashes recorded in
+`.github/release-notes/v0.7.2.sha256`. Promotion is separate from qualification.
+
+<a id="gc-070-grid-list-templates"></a>
+### Grid list and cell templates · 2026-12-27
+
+[Issue #394](https://github.com/gramlot-org/gramlot/issues/394) adds two
+independent options to Grid and frameGrid: `variant="list"` and a
+`cellTemplate` inside a column. The isolated [joint trial](https://github.com/gramlot-org/gramlot/actions/runs/52159015724)
+regenerated the reference and catalog. All 102 focused Python checks and
+eight joint browser cases passed. Two scroll tests failed because jsdom
+reported zero scroll height. Both passed locally with the Grid layout
+height. [Full qualification](https://github.com/gramlot-org/gramlot/actions/runs/52159621736)
+passed on d3c89d2c in 27m35s, including recycling with 500 additional rows
+in Chromium and WebKit. All three jobs passed, with 773 Python tests
+and five expected failures, 523 subtests and 2,708 JavaScript tests.
+The owner confirmed both APIs in GC-225 for #393 and #394 in this session
+(“sì confermo le API”) and authorized a joint PR and merge into develop
+after successful CI. The regular suite includes both browser checks. No release.
+
+<a id="gc-070-theme-first-paint"></a>
+### Initial theme during page loading · 2026-12-27
+
+[Issue #391](https://github.com/gramlot-org/gramlot/issues/391) covers the
+first paint and reveal on both system schemes. Python and JavaScript share
+a nonce-authorized head script for the saved or inherited scheme. The full
+profile remains under PageTheme control. Targeted HTML checks and the [hosted trial](https://github.com/gramlot-org/gramlot/actions/runs/52096222785)
+passed. All 24 Chromium and WebKit combinations across Python, Node and
+Rust covered cold load, reload, late frames, lesson changes and a direct
+lesson URL. A standalone lesson without a saved profile follows the system.
+The trial adds only a test harness and workflow steps to the candidate.
+[PR #392](https://github.com/gramlot-org/gramlot/pull/392) targets develop.
+No release or deployment of this correction.
+
+<a id="gc-070-navigation-list"></a>
+### Navigation list · 2026-12-27 · #393
+
+The joint candidate includes `navigationList` and both examples.
+See GC-350 and approved names in GC-225. The joint trial above passed
+102 focused Python and 21 JS checks, four standalone navigation cases
+and eight joint browser cases across light and dark schemes at 360 and
+1,280 pixels. The generated reference and catalog styles were checked.
+Names approved together with #394. No package release.
+
+<a id="gc-070-localization-develop27"></a>
+### Gallery integration · 2026-12-27
+
+[Hosted browser qualification](https://github.com/gramlot-org/gramlot-examples/actions/runs/52075329146)
+passed all 4,959 visits in nine languages with 184 Python, 184 Node and
+183 Rust lessons. The owner authorized develop integration and publication
+of all three Galleries coordinated with the Master. Requalification against
+the Studio transfer and optional monitor is in progress. Promotion requires
+the tested images and matching editorial bundle. No package release.
+
+<a id="gc-070-localization-integration27"></a>
+### Published localization packages · 2026-12-27
+
+The owner requested integration and qualification across the three Galleries
+after the [library release](https://github.com/genro-org/genro-localization/actions/runs/52062143747).
+The development core provides the collector with the localization extra.
+CI checks without writing. Python and Node package probes agreed on the
+Chinese greeting and the data binding explanation in eight languages.
+Browser qualification on the integrated core is pending. No Gallery rollout.
 
 <a id="gc-070-core-071"></a>
 ### Core release candidate · 2026-12-26

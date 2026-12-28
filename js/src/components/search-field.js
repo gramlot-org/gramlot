@@ -1,3 +1,4 @@
+import {navigationText} from './navigation-messages.js';
 import {SVG_NS} from '../renderer/attributes.js';
 
 /** Shared shadow presentation for the grid filter and the search variant of text and choice fields. */
@@ -62,7 +63,7 @@ export function searchField(Base, clearValue) {
             if (variant === 'search') {
                 // Even an explicitly empty placeholder must participate in :placeholder-shown.
                 if (!this.control.hasAttribute('placeholder')) this.control.placeholder = '';
-                const {lens, clear} = this.#search = searchControls(this.ownerDocument,'Clear search');
+                const {lens, clear} = this.#search = searchControls(this.ownerDocument,navigationText(this.ownerDocument, 'Clear search'));
                 if (this.clearChoice) {
                     clear.removeAttribute('title');
                     clear.replaceChildren(this.clearChoice.firstElementChild.cloneNode(true));

@@ -1,3 +1,4 @@
+import {navigationText} from './navigation-messages.js';
 /** Shared popup/permanent menu presentation. Source and execution stay in bindings. */
 import {labelboxContent, labelboxPresentation} from '../view/labelbox.js';
 import {projectToolbarIconStyle} from './toolbar-icon-style.js';
@@ -161,8 +162,8 @@ export function MenuContainer(HTMLElement) {
         }
         setStatus(status) {
             this.status = status;
-            this.#message.textContent = statusText[status] ?? '';
-            this.#retry.textContent = 'Retry';
+            this.#message.textContent = statusText[status] ? navigationText(this.ownerDocument, statusText[status]) : '';
+            this.#retry.textContent = navigationText(this.ownerDocument, 'Retry');
             this.#retry.hidden = status !== 'error';
             this.setAttribute('aria-busy', String(status === 'loading'));
             for (const item of this.items) item.refreshAvailability();

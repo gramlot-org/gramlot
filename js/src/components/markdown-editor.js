@@ -1,3 +1,4 @@
+import {editorText} from './editor-messages.js';
 import {controlElement} from './bases.js';
 import {loadLibrary} from '../libraries.js';
 import {defineComponent} from './registry.js';
@@ -32,7 +33,7 @@ function MarkdownControl(MarkdownElement) {
         load() {
             const generation=++this.#generation;
             this.engine?.destroy();this.engine=null;
-            this.control.textContent='Loading Markdown editor…';
+            this.control.textContent=editorText(this.ownerDocument, 'Loading Markdown editor…');
             this.ready=(engineModule ??= loadLibrary('prosemirror',this.ownerDocument,()=>import('./prose-mirror-engine.js'))).then(module=>{
                 if (generation!==this.#generation || !this.isConnected) return;
                 this.control.textContent='';
@@ -40,7 +41,7 @@ function MarkdownControl(MarkdownElement) {
                 this.editorStateChanged();
             }).catch(error=>{
                 if (generation!==this.#generation) return;
-                this.control.textContent=`Markdown editor could not start: ${error.message}`;
+                this.control.textContent=editorText(this.ownerDocument, 'Could not start {editor}.', {editor: editorText(this.ownerDocument, 'Markdown editor')});
                 this.control.setAttribute('role','alert');
                 throw error;
             });

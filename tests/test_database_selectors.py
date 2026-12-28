@@ -316,3 +316,48 @@ def test_linked_form_palette():
     assert window.attr["title"] == "Edit row"
     assert window.attr["open"] == "^.controller.open"
     assert window.attr["beforeClose"] == "gramlot_form.formStoreBeforeClose"
+
+
+def test_db_select_localizes_marked_model_headers_on_the_wire():
+    import asyncio
+    from genro_tytx import to_tytx
+    from gramlot.documents import read_answer
+
+    class Model(Database):
+        def query(self, table, columns, where, order_by, limit):
+            query = super().query(table, columns, where, order_by, limit)
+            query.columns[1].update(name_long="Customer::[en]")
+            query.columns[2].update(name_short="State::[en]", name_long="State name::[en]")
+            return query
+
+    class Server(GramlotServer):
+        sourceLanguage = "en"
+
+        @staticmethod
+        def localizer(language):
+            messages = {"Customer::[en]": "Cliente", "State::[en]": "Stato"}
+            return lambda key: messages[key] if language == "it" else None
+
+        def resolve_page(self, path):
+            return DbPage
+
+        def resolve_resources(self, path, cls):
+            return {"css": [], "js": []}
+
+    async def verify():
+        server = Server()
+        application = type("App", (), {"db": Model(), "db_capabilities": db_capabilities(base=True)})()
+        server.application = application
+        page_id = (await server.open_page("/")).page_id
+        for language, headers in (("it", ["Cliente", "Stato"]), ("en", ["Customer", "State"])):
+            request = dict(id="1", pageId=page_id, contentType="data", name="dbSelect", language=language,
+                           params=dict(table="invc.customer", select_id=0, auxColumns="@state.name"))
+            answer, _ = read_answer(await server.call(to_tytx(request)))
+            result = answer["value"]
+            assert result["headers"] == headers
+            assert result["columns"] == ["name", "_state_name"]
+            assert result["identifier"] == "id" and result["caption"] == "name"
+            assert result["rows"] == [{"id": 0, "name": "Rome", "_state_name": None}]
+        server.close_all()
+
+    asyncio.run(verify())

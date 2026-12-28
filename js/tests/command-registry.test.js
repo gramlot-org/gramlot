@@ -35,3 +35,14 @@ test('resource and dependency declarations retain URL objects and reject strings
     assert.equal(extension.assets.logo, url);
     assert.throws(() => defineCollection({name:'bad', components:[], css:['./style.css']}), /URL objects/);
 });
+
+test('grid catalog retains source labels while page commands use the document language', async () => {
+    const {default:grid} = await import('../src/components/grid.js');
+    const catalog = new CommandRegistry(), page = new CommandRegistry();
+    grid.registerCommands({commands:catalog});
+    const ownerDocument = {documentElement:{lang:'it'}};
+    grid.registerCommands({commands:page, src:{renderer:{destination:{ownerDocument}}}});
+    assert.equal(catalog.toDocument().groups.grid.commands.export.label, 'Export');
+    assert.equal(page.get('grid:export').label, 'Esporta');
+    assert.equal(page.get('grid:export').publish, catalog.get('grid:export').publish);
+});

@@ -64,24 +64,32 @@ let browser;
 try {
     for (const engineName of engines.length ? engines : ['chromium']) {
         browser = await playwright[engineName].launch({headless: true});
-        for (const [language, server] of servers) for (const mode of ['light', 'dark']) {
-            const label = `${engineName} ${language} ${mode}`;
+        for (const [language, server] of servers) for (const [mode, saved] of [
+            ['light', null], ['dark', null], ['light', 'dark'], ['dark', 'light'],
+            ['light', 'auto'], ['dark', 'auto']
+        ]) {
+            const expected = saved && saved !== 'auto' ? saved : mode;
+            const label = `${engineName} ${language} ${mode} saved=${saved}`;
             const page = await browser.newPage({colorScheme: mode});
             const errors = [];
             page.on('pageerror', error => errors.push(error.message));
             page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
+            if (saved) await page.addInitScript(theme => {
+                localStorage.setItem('gramlot.index.theme:' + location.pathname,
+                    JSON.stringify({style:{name:'Standard'},theme}));
+            }, saved);
             await page.addInitScript(SAMPLER);
             await page.goto(`${server.url}/startup-hold`);
             await page.waitForFunction(() => window.gramlot?.state === 'started'
                 && !document.documentElement.hasAttribute('data-gramlot-loading'), null, {timeout: 10000});
             // The starting HTML holds the page: the first frame has the marker and the theme background of the mode.
             const samples = await page.evaluate(() => window.holdSamples);
-            assert.deepEqual([samples[0].marker, samples[0].background], ['hidden', BACKGROUNDS[mode]],
+            assert.deepEqual([samples[0].marker, samples[0].background], ['hidden', BACKGROUNDS[expected]],
                 `${label}: the first frame is held, with the theme background`);
             const held = samples.filter(sample => sample.marker !== null);
-            assert.deepEqual(held.filter(sample => sample.background !== BACKGROUNDS[mode]), [],
+            assert.deepEqual(held.filter(sample => sample.background !== BACKGROUNDS[expected]), [],
                 `${label}: the theme background while the page is held`);
-            if (mode === 'dark') assert.ok(samples.every(sample => sample.background !== 'rgb(255, 255, 255)'), `${label}: no white frame`);
+            if (expected === 'dark') assert.ok(samples.every(sample => sample.background !== 'rgb(255, 255, 255)'), `${label}: no white frame`);
             const shown = samples.filter(sample => sample.visible);
             assert.ok(shown.length > 0, `${label}: the page shows`);
             assert.deepEqual(shown.filter(sample => sample.detail !== 'detail of ready'), [],

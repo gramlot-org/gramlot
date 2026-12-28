@@ -73,15 +73,14 @@ class CallTests(unittest.TestCase):
 
     def test_starting_html_holds_the_page_with_the_theme_mode_and_background(self):
         # Issue #126: the same text as js/tests/gramlot-server.test.js, byte for byte.
-        from gramlot.server.page_loading import PAGE_LOADING_STYLE
+        from gramlot.server.page_loading import LOADING_THEME_SCRIPT, PAGE_LOADING_STYLE, THEME_BACKGROUND_STYLES
         opened = asyncio.run(GramlotFileServer(PAGES).open_page("/"))
         self.assertIn('<html data-gramlot-library-source="cdn" data-gramlot-theme-root="/themes/" '
                       'data-gramlot-loading="hidden"><head><meta charset="utf-8"/>'
                       '<meta name="viewport" content="width=device-width,initial-scale=1"/>'
                       f'<style>{PAGE_LOADING_STYLE}</style>'
-                      '<style>:root[data-gramlot-loading]{color-scheme:light dark;background:#ffffff;}'
-                      '@media (prefers-color-scheme:dark){:root[data-gramlot-loading]{background:#141414;}}</style>'
-                      '<title>', opened.html)
+                      f'<script nonce="{opened.nonce}">{LOADING_THEME_SCRIPT}</script>'
+                      f'<style>{THEME_BACKGROUND_STYLES["gramlot-base"]}</style><title>', opened.html)
         for theme in (False, "gramlot-index"):
             page_class = type("ThemePage", (Page,), {"css_theme": theme, "main": lambda self, root: None})
             html = asyncio.run(memory_server(page_class).open_page("/")).html
@@ -636,3 +635,138 @@ def test_language_selector_inherited_slot_and_source_language_per_request():
         choices, = line.value.nodes
         assert [node.attr["caption"] for node in choices.value.nodes if node.node_tag == "menuline"] == ["Italiano", "العربية"]
         assert button.value == label
+
+
+def test_localized_data_and_rpc_are_request_scoped():
+    data = Bag()
+    data.set_item("e01", "Save::[en]", key="frame|/page", trail=["Save::[en]", "Save"])
+    original = data.to_tytx()
+
+    class Owner(Page):
+        def main(self, root):
+            root.dataSetter(".index", data)
+
+        @endpoint
+        def rows(self):
+            return data
+
+        @endpoint
+        def items(self):
+            return {"Save::[en]": ["Save::[en]", "Save", "^.name", 3, None]}
+
+    server = memory_server(Owner)
+    server.sourceLanguage = "en"
+    seen = []
+    def lookup(lang):
+        def translate(key):
+            seen.append((lang, key))
+            return {"it": "Salva", "zh": "保存"}[lang]
+        return translate
+    server.localizer = lookup
+    page_id = open_page(server)
+    for lang, label in (("zh", "保存"), ("it", "Salva")):
+        for name in ("main", "rows", "items"):
+            seen.clear()
+            request = to_tytx(dict(id="1", pageId=page_id, name=name, params={}, language=lang,
+                                   contentType="source" if name == "main" else "data"))
+            result = decode_answer(asyncio.run(server.call(request)))["value"]
+            if name == "items":
+                assert result == {"Save::[en]": [label, "Save", "^.name", 3, None]}
+            else:
+                bag = result.nodes[0].attr["value"] if name == "main" else result
+                row, = bag.nodes
+                assert (row.label, row.value) == ("e01", label)
+                assert row.attr == {"key": "frame|/page", "trail": [label, "Save"]}
+            assert seen == [(lang, "Save::[en]")]
+            assert data.to_tytx() == original
+
+
+def test_identity_change_during_localized_call():
+    async def exercise():
+        pending, ready = asyncio.Event(), asyncio.Event()
+
+        class Owner(Page):
+            @endpoint(auth="editor")
+            async def rows(self):
+                ready.set()
+                if self.language == "it":
+                    await pending.wait()
+                return {"errors": "Save::[en]", "name": "Save", "count": 2}
+
+        server = memory_server(Owner)
+        seen = []
+
+        def evaluate(rule, *, owner, identity):
+            if rule == identity:
+                return None
+            return "not_authenticated" if identity is None else "not_authorized"
+
+        def lookup(language):
+            def translate(key):
+                seen.append((language, key))
+                return {"it": "Salva", "zh": "保存"}[language]
+            return translate
+
+        server.evaluate_auth = evaluate
+        server.sourceLanguage = "en"
+        server.localizer = lookup
+        page_id = (await server.open_page("/", owner="one")).page_id
+
+        async def request(request_id, identity, language):
+            text = to_tytx(dict(id=request_id, pageId=page_id, language=language,
+                                contentType="data", name="rows", params={}))
+            return decode_answer(await server.call(text, identity=identity, owner="one"))
+
+        first = asyncio.create_task(request("1", "editor", "it"))
+        await ready.wait()
+        assert (await request("2", "reader", "zh"))["error"]["code"] == "not_authorized"
+        assert (await request("3", None, "zh"))["error"]["code"] == "not_authenticated"
+        assert seen == []
+        pending.set()
+        assert (await first)["value"] == {"errors": "Salva", "name": "Save", "count": 2}
+        assert (await request("4", "editor", "zh"))["value"] == {"errors": "保存", "name": "Save", "count": 2}
+        assert seen == [("it", "Save::[en]"), ("zh", "Save::[en]")]
+
+    asyncio.run(asyncio.wait_for(exercise(), timeout=5))
+
+
+def test_localized_rpc_templates_are_rendered_once():
+    template = "{name} saved {#} file::[en/save]"
+
+    class Owner(Page):
+        @endpoint
+        def save(self, name, count):
+            return {"code": "saved", "count": count, "messages": [
+                self.localizer(template, {"name": name, "count": n}) for n in (1, count)
+            ], "ordinary": "Save::[en]"}
+
+        @endpoint
+        def items(self):
+            bag = Bag()
+            bag.set_item("row", self.localizer(template, {"name": "Save::[en]", "count": 2}))
+            return bag
+
+        @endpoint
+        def invalid(self):
+            return self.localizer("unmarked", {})
+
+    server = memory_server(Owner)
+    server.sourceLanguage = "en"
+
+    def lookup(language):
+        def render(key, values=None):
+            if values is None:
+                assert key == "Save::[en]"
+                return "保存"
+            assert key == template
+            return f"{values['count']} 个文件，操作人：{values['name']}"
+        return render
+
+    server.localizer = lookup
+    page_id = open_page(server)
+    name = "{#} {name} Save::[en]"
+    result = call(server, page_id, "data", "save", {"name": name, "count": 2})["value"]
+    assert result == {"code": "saved", "count": 2, "ordinary": "保存",
+                      "messages": [f"{n} 个文件，操作人：{name}" for n in (1, 2)]}
+    assert call(server, page_id, "data", "items")["value"].get_item("row") == "2 个文件，操作人：Save::[en]"
+    assert call(server, page_id, "data", "invalid")["error"]["code"] == "application_error"

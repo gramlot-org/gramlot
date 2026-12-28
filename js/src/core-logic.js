@@ -7,6 +7,7 @@ import {FormStoreLogic} from './form-store.js';
 import {IndexLogic} from './index-page-runtime.js';
 import {chatComposerState} from './chat.js';
 import {SearchLogic} from './search-field.js';
+import {HostedToolbarLogic} from './hosted-toolbar.js';
 
 /** The ChatPane composer methods; `this.page` is the Gramlot instance of the group. */
 class ChatLogic {
@@ -19,4 +20,5 @@ export const CORE_LOGIC_GROUPS = new Map([
     ['gramlot_index', {logicClass: IndexLogic, resource: 'gramlot:index'}],
     ['gramlot_search', {logicClass: SearchLogic, resource: 'gramlot:search'}],
     ['gramlot_chat', {logicClass: ChatLogic, resource: 'gramlot:chat'}],
+    ['gramlot_hosted', {logicClass: HostedToolbarLogic, resource: 'gramlot:hosted'}],
 ]);

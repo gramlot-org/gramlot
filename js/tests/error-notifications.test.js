@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {Gramlot} from '../src/index.js';
+import {Gramlot, RpcError} from '../src/index.js';
 
 const settle=()=>new Promise(resolve=>setImmediate(resolve));
 function fixture(t) {
@@ -75,4 +75,58 @@ test('error bursts are bounded and dismissed errors stay quiet for this page',as
     assert.equal(document.querySelector('[role=alert]'),null);
     app.src.binding.reportError(new Error('New failure'),'Action failed');await settle();
     assert.equal(document.querySelectorAll('article').length,1);
+});
+
+test('notification controls use the page language and preserve literal diagnostics', async t => {
+    const {app,document}=fixture(t);
+    document.documentElement.lang='it';
+    for (let i=0;i<6;i++) app.src.binding.reportError(new Error('^literal {#} '+i),'Title');
+    await settle();
+    const panel=document.querySelector('.gramlot-error-notifications');
+    assert.equal(panel.getAttribute('aria-label'),'Notifiche di errore');
+    assert.equal(panel.querySelector('button').getAttribute('aria-label'),'Ignora notifica');
+    assert.equal(panel.querySelector('summary').textContent,'Dettagli');
+    assert.equal(panel.querySelector('p').textContent,'^literal {#} 0');
+    assert.equal(panel.querySelector('[role=status]').textContent,'1 altro errore');
+    app.src.binding.reportError(new Error('New'),'Title');
+    await settle();
+    assert.equal(panel.querySelector('[role=status]').textContent,'2 altri errori');
+});
+
+test('RPC notifications use public messages and retain separate literal diagnostics', async t => {
+    const {app,document}=fixture(t);
+    document.documentElement.lang='it';
+    const report = (code, message) => {
+        const error = new RpcError({code, name:'RemoteFailure', message});
+        app.src.binding.reportError(error, 'Request');
+        assert.equal(error.message, message);
+    };
+    for (const [code, expected] of [
+        ['not_found','L’operazione richiesta non è disponibile.'],
+        ['page_expired','La pagina è scaduta. Ricaricala per continuare.'],
+        ['not_authenticated','Accedi per continuare.'],
+        ['not_authorized','Non hai i permessi per eseguire questa operazione.'],
+        ['invalid_request','Il server ha rifiutato la richiesta.'],
+        ['application_error','Il server non ha potuto completare l’operazione.']
+    ]) {
+        const diagnostic = '^.secret {#} <img> ::[en] ' + code;
+        report(code, diagnostic);
+        report(code, diagnostic);
+        await settle();
+        const notice = document.querySelector('[role=alert]');
+        assert.equal(document.querySelectorAll('article').length,1);
+        assert.equal(notice.querySelector('strong').textContent,'Richiesta non riuscita');
+        assert.equal(notice.querySelector('p').textContent,expected);
+        assert.equal(notice.querySelector('details').open,false);
+        assert.ok(notice.querySelector('pre').textContent.includes(diagnostic));
+        assert.equal(notice.querySelector('img'),null);
+        notice.querySelector('button').click();
+        report(code, diagnostic);
+        await settle();
+        assert.equal(document.querySelector('[role=alert]'),null);
+    }
+    report('application_error','First');
+    report('application_error','Second');
+    await settle();
+    assert.equal(document.querySelectorAll('article').length,2);
 });

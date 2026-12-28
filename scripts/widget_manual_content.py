@@ -209,6 +209,10 @@ complete non-fitting suffix enters the vertical popup.
 presentation, not an implicit toggle writer. Resolver menus require an application
 endpoint and own their loading/cache contract. See [groups and overflow](350-menus-toolbars-and-windows.md#gc-350-025)
 and [resolver submenus](350-menus-toolbars-and-windows.md#gc-350-030).
+
+Use `navigationList` for destinations that need a title, a description and an icon.
+Its rows come from a Data Bag. Use `menu` for commands. See
+[navigation lists](350-menus-toolbars-and-windows.md#gc-350-navigation-list).
 """,
     "layout": """
 ## Compose retained content and bind only the state you need
@@ -808,6 +812,37 @@ to open the controls. Their relative paths start at the selected row's
 remain in Data. The popup does not save to a server. It belongs to its
 Grid, including inside a linked Form. The Grid configurator uses this
 same declaration for column styles, both column set styles and range styles.
+
+<a id="gc-445-cell-template"></a>
+#### Show several fields in one cell
+
+Put one `cellTemplate` inside a `column` to show Source content in its cells.
+
+```python
+columns = pane.grid(storepath=".people", rowMode="values", variant="list").struct()
+person = columns.column("name", name="Person", width="16rem").cellTemplate(fields="handle")
+person.div("^.name", font_weight="600")
+person.div("^.handle")
+columns.column("workspace", name="Workspace")
+```
+
+Relative pointers start at the row. Use `^.handle` with `rowMode="values"`
+and `^.?handle` with `rowMode="attributes"`. List in `fields` each other field
+that the template reads. These fields need no column. An undeclared field is
+an error. Code in an `action` is not checked.
+
+The column field stays the only source for sort, filter, search, export, print
+and editing. Conditional styles apply to the cell and are independent of the
+template. Text in the template selects the row. A link, button or input in the
+template owns its clicks and keys. Give each action a name that identifies its row.
+
+The Grid mounts the template for each rendered row. It releases the template
+when the row leaves the window. Keep all state in Data. The template does not
+accept `id`, `nodeId`, default values or data elements. It requires an inline
+`struct`. A hierarchical or check column does not accept a template.
+
+`variant="list"` is a separate choice. It changes the presentation only and
+also works without templates. See [Grid list presentation](096-themes-and-css.md#gc-096-grid-list).
 
 <a id="gc-445-cell-ranges"></a>
 #### Conditional cell styles

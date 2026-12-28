@@ -1,6 +1,6 @@
 {
   "name": "@gramlot/gramlot",
-  "version": "0.7.1",
+  "version": "0.7.2",
   "description": "Declarative HTML/SVG interfaces with live data binding, authored in JavaScript or Python.",
   "license": "Apache-2.0",
   "repository": {
@@ -11,6 +11,7 @@
   "type": "module",
   "scripts": {
     "test": "node --test --test-concurrency=2 tests/*.test.js tests/binding-contracts/gramlot-quiet-write.test.mjs tests/upstream-regressions/builder-symbolic-attribute.test.mjs",
+    "build:localized": "python3 ../scripts/localize.py && npm run build",
     "build": "node scripts/build-runtime.mjs",
     "test:contrast": "node tests/contrast/run.mjs",
     "test:server": "node --test tests/gramlot-server.test.js",

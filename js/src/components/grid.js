@@ -1,4 +1,7 @@
+import {gridText} from './grid-messages.js';
 import {GridSubBagCell} from './grid-sub-bag-cell.js';
+import {GridCellTemplates, fromTemplateControl, pathElement} from './grid-cell-template.js';
+import {gridListStyles} from './grid-list-styles.js';
 import {WindowSelection} from './window-selection.js';
 import {FormattedContent} from '../boolean-format.js';
 import {renderFormatted} from '../formatted-content.js';
@@ -47,6 +50,7 @@ export const Grid = defineComponent({
         }
     }],
     name: 'grid', tag: 'gramlot-grid', base: Container, dragSource: true, sourceContext: true, subTags: 'struct,div,menu',
+    variants: [{name:'list', css:gridListStyles}],
     parameters: {draggable: {dtype:'B', default:false, binding:'read'}, columnFilters: {dtype:'B', default:false, binding:'read'}, setFilter: {dtype:'T', default:'', binding:'read'}, windowInfo: {dtype:'X', nullable:true, default:null, binding:'read'},
         saveMethod: {dtype:'T', nullable:true, default:null},
         loading: {dtype:'B', default:false, binding:'read'},
@@ -83,8 +87,8 @@ export const Grid = defineComponent({
         #selection;
         /** Click selects (single); Ctrl/Cmd+click toggles and Shift+click extends (multi). Double-click still edits. */
         #selectRow = event => {
-            const label = this.#labelOf(event.target.closest('tr[data-row]'));
-            if (label === null || this.#selection.mode === 'none') return;
+            const label = this.#labelOf(pathElement(event, 'tr[data-row]'));
+            if (label === null || this.#selection.mode === 'none' || fromTemplateControl(event)) return;
             try {
                 this.#selection.select(label, {toggle:event.ctrlKey || event.metaKey, range:event.shiftKey});
                 this.#renderSelection();
@@ -92,7 +96,7 @@ export const Grid = defineComponent({
         };
         /** Without an open editor: Up/Down move the current row, Shift extends (multi), Ctrl/Cmd+A selects all visible rows. */
         #selectionKey = event => {
-            if (this.#selection.mode === 'none' || event.altKey) return;
+            if (this.#selection.mode === 'none' || event.altKey || fromTemplateControl(event)) return;
             const all = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a';
             const step = {ArrowUp:-1, ArrowDown:1}[event.key];
             if (!all && (step === undefined || event.ctrlKey || event.metaKey)) return;
@@ -100,7 +104,7 @@ export const Grid = defineComponent({
             try {
                 if (all) this.#selection.selectAll();
                 else {
-                    const field = event.target.closest?.('td[data-field]')?.dataset.field;
+                    const field = pathElement(event, 'td[data-field]')?.dataset.field;
                     const label = this.#selection.move(step, event.shiftKey);
                     if (label !== null) this.#revealRow(label, field);
                 }
@@ -109,8 +113,8 @@ export const Grid = defineComponent({
         };
         #editCell = event => {
             if (event.type === 'keydown' && !['Enter','F2'].includes(event.key)) return;
-            const cell = event.target.closest('td[data-field]');
-            if (!cell || !this.#structure || event.target.closest('button.tree-cell')) return;
+            const cell = pathElement(event, 'td[data-field]');
+            if (!cell || !this.#structure || pathElement(event, 'button.tree-cell') || fromTemplateControl(event)) return;
             const row = this.#labelOf(cell.parentElement);
             const column = this.#structure.columns.find(column => column.field === cell.dataset.field);
             if (row !== null && this.#cellEditor.canEdit(row, column)) {
@@ -123,6 +127,7 @@ export const Grid = defineComponent({
         #windowRequest;
         #context;
         #subBagCell = new GridSubBagCell();
+        #cellTemplates;
         #structure;
         #rangeStyles;
         #structureDirty = true;
@@ -201,7 +206,7 @@ export const Grid = defineComponent({
             // Two layout tables expose one logical read-only table, with explicit row groups.
             // The header is outside the only user-scrollable viewport.
             this.control.setAttribute('role', 'table');
-            this.control.setAttribute('aria-label', 'Grid');
+            this.control.setAttribute('aria-label', gridText(this.ownerDocument, 'Grid'));
             this.control.setAttribute('part', 'table');
             const headerFrame = doc.createElement('div');
             headerFrame.className = 'header-frame'; headerFrame.setAttribute('part', 'header');
@@ -232,7 +237,7 @@ export const Grid = defineComponent({
             this.#loadingStatus = doc.createElement('div');
             this.#loadingStatus.className = 'loading-status';
             this.#loadingStatus.setAttribute('role', 'status');
-            this.#loadingStatus.setAttribute('aria-label', 'Loading…');
+            this.#loadingStatus.setAttribute('aria-label', gridText(this.ownerDocument, 'Loading…'));
             this.#loadingStatus.hidden = true;
             const spinner = doc.createElementNS(SVG_NS, 'svg');
             spinner.setAttribute('viewBox', '0 0 24 24'); spinner.setAttribute('aria-hidden', 'true');
@@ -303,6 +308,7 @@ export const Grid = defineComponent({
             this.#body.removeEventListener('click', this.#selectRow);
             this.#bodyViewport.removeEventListener('keydown', this.#selectionKey);
             this.#subBagCell.disconnect();
+            this.#cellTemplates?.disconnect();
             this.#cellEditor?.disconnect();
             this.#checkSets?.disconnect();
             this.#metadataRegistration?.close();
@@ -500,6 +506,7 @@ export const Grid = defineComponent({
         get totalErrors() { return this.#footer.errors; }
         setSourceContext(context) {
             this.#context = context;
+            this.#cellTemplates = new GridCellTemplates(context.sourceNode, this.#body);
             this.#formulas = new GridFormulas(context.sourceNode);
             this.#footer = new GridFooter(context.sourceNode, context.format, this.#bodyViewport.parentElement);
             this.#selection = new GridSelection(context, {view:() => ({getRows:() => this.#selectableRows()}), store:() => this.#collectionStore(),
@@ -539,6 +546,11 @@ export const Grid = defineComponent({
         #labelOf(tr) {
             return tr && this.#rows.get(tr.dataset.row) === tr && !this.#hierarchy?.entries.get(tr.dataset.row)?.virtual ? tr.dataset.row : null;
         }
+        /**
+         * A variant changes the CSS only: the element, its scroll and its selection stay. The new row
+         * height changes the geometry key, so the next layout measures the rows again.
+         */
+        setVariant() { this.#scheduleLayout(); }
         projectAttributes(attrs, adapt, changedPath = null) {
             const rest = super.projectAttributes(attrs, adapt);
             // The structure is read again at its address when a change reaches it, or on a full projection.
@@ -826,7 +838,7 @@ export const Grid = defineComponent({
                     const direction = criteria[index].direction === 'a' ? 'ascending' : 'descending';
                     header.dataset.sortDirection = direction; header.dataset.sortPriority = String(index + 1);
                     if (index === 0) header.setAttribute('aria-sort', direction);
-                    header.setAttribute('aria-label', `${label}, sort ${index + 1}, ${direction}`);
+                    header.setAttribute('aria-label', gridText(this.ownerDocument, '{label}, sort {priority}, {direction}', {label, priority: index + 1, direction: gridText(this.ownerDocument, direction)}));
                 }
             }
         }
@@ -857,7 +869,7 @@ export const Grid = defineComponent({
                     cell.draggable = true; cell.tabIndex = 0;
                     cell.setAttribute('aria-label', column.title ?? column.name);
                     const nested=this.#context.sourceNode._internal.subBagCells?.has(column.field);
-                    cell.title = column.check || nested || this.#hierarchy ? `${column.title ?? column.name} · Drag to reorder` : sortHint;
+                    cell.title = column.check || nested || this.#hierarchy ? gridText(this.ownerDocument, '{column} · Drag to reorder', {column: column.title ?? column.name}) : gridText(this.ownerDocument, sortHint);
                     if (!this.#hierarchy) {
                         const indicator = doc.createElementNS(SVG_NS, 'svg');
                         indicator.classList.add('sort-indicator'); indicator.setAttribute('viewBox', '0 0 16 16');
@@ -871,8 +883,8 @@ export const Grid = defineComponent({
                     handle.setAttribute('role', 'separator');
                     handle.setAttribute('aria-orientation', 'vertical');
                     handle.setAttribute('aria-valuemin', '40');
-                    handle.setAttribute('aria-label', `Resize ${column.name}`);
-                    handle.title = resizeColumnHint;
+                    handle.setAttribute('aria-label', gridText(this.ownerDocument, 'Resize {column}', {column: column.name}));
+                    handle.title = gridText(this.ownerDocument, resizeColumnHint);
                     cell.append(handle);
                 }
                 return cell;
@@ -890,8 +902,8 @@ export const Grid = defineComponent({
                 const handle = doc.createElement('span');
                 handle.className = 'column-resize'; handle.tabIndex = 0;
                 handle.setAttribute('role', 'separator'); handle.setAttribute('aria-orientation', 'vertical');
-                handle.setAttribute('aria-label', 'Resize row numbers');
-                handle.title = resizeColumnHint;
+                handle.setAttribute('aria-label', gridText(this.ownerDocument, 'Resize row numbers'));
+                handle.title = gridText(this.ownerDocument, resizeColumnHint);
                 corner.append(probe, handle); top.append(corner);
             }
             let index = 0;
@@ -957,7 +969,7 @@ export const Grid = defineComponent({
         }
 
         #deleteCaption() {
-            return this.parameters.delrow_label ?? 'Delete row';
+            return this.parameters.delrow_label ?? gridText(this.ownerDocument, 'Delete row');
         }
 
         #renderRowAction(tr, label, columnCount) {
@@ -1026,10 +1038,10 @@ export const Grid = defineComponent({
                             handle.className = 'row-height-handle'; handle.tabIndex = 0;
                             handle.setAttribute('role', 'separator');
                             handle.setAttribute('aria-orientation', 'horizontal');
-                            handle.title = 'Drag to resize row · Double-click or Home resets · Arrow keys adjust height';
+                            handle.title = gridText(this.ownerDocument, 'Drag to resize row · Double-click or Home resets · Arrow keys adjust height');
                             heading.append(handle);
                         }
-                        handle.setAttribute('aria-label', `Resize row ${start + keep.size + 1}`);
+                        handle.setAttribute('aria-label', gridText(this.ownerDocument, 'Resize row {row}', {row: start + keep.size + 1}));
                     } else handle?.remove();
                 } else heading?.remove();
                 const offset = Number(this.#rowHeaders);
@@ -1079,6 +1091,7 @@ export const Grid = defineComponent({
                 previous = tr; keep.add(label);
             }
             for (const [label, tr] of this.#rows) if (!keep.has(label)) { tr.remove(); this.#rows.delete(label); }
+            this.#cellTemplates.prune();
             if (!rows.length && this.#rowLayout.count === 0 && !this.parameters.loading) {
                 const tr = this.ownerDocument.createElement('tr'), td = this.ownerDocument.createElement('td');
                 tr.setAttribute('role', 'row'); tr.setAttribute('aria-rowindex', String(this.#headerRows + 1));
@@ -1086,7 +1099,7 @@ export const Grid = defineComponent({
                 td.className = 'empty'; td.colSpan = this.#columnCount(columns);
                 // The text box has the visible width and stays at the left edge, so the text is centred on what the user sees.
                 const text = this.ownerDocument.createElement('div');
-                text.className = 'empty-text'; text.textContent = this.parameters.emptyText ?? 'No rows';
+                text.className = 'empty-text'; text.textContent = this.parameters.emptyText ?? gridText(this.ownerDocument, 'No rows');
                 td.append(text); tr.append(td); this.#body.append(tr);
             }
         }
@@ -1148,6 +1161,7 @@ export const Grid = defineComponent({
                     this.#subBagCell.project(this.#context.sourceNode,content,node.label,subBag,text);
                     return;
                 }
+                if (this.#cellTemplates.project(content,column.field,node.label)) return;
                 if (columnControl && columnControl(this,content,column.field,row.dataset.row)) return;
                 if (column.check) {
                     this.#checkSets.project(content,node,column);

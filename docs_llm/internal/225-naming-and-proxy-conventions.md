@@ -11,6 +11,11 @@ the root for both field validation and query compilation.
 bound to the field Bag, e.g. `pane.textbox(value='^.city', lbl='City')`
 (decision 2fc36238). The spelling follows the legacy helper.
 
+<a id="gc-225-grid-list-templates"></a>
+**Grid list and cell template.** Approved names for #394 (owner confirmation in GC-070): `grid(variant='list')`, `column(...).cellTemplate(fields='handle')`
+and the theme variables `--gramlot-grid-list-*`. `variant` is the existing
+component parameter. `cellTemplate` follows the spelling of `subBagCell`.
+
 
 <a id="gc-225-linked-form-palette"></a>
 **Linked Form palette.** Owner confirmed “ok” in response to
@@ -4002,6 +4007,12 @@ such as `customers`, the method name is `slot_customers`. Resolve it on the curr
 Page (GC-000 §11.151), using `slot_customers(bar)` for `customers` and
 `slot_customers(bar, "active")` for `customers@active` in both languages.
 
+<a id="gc-225-hosted-toolbar"></a>
+Hosted toolbar (2026-12-28, #396). The owner confirmed these names (GC-070). The core logic group is `gramlot_hosted`, with the prefix of
+`gramlot_form` and `gramlot_index`. Its methods are `offer`, `host` and `activate`.
+The family channel is `hostedToolbar`. The class is `HostedToolbar` in
+`hosted-toolbar.js`. `accepted_path` follows `destination_path` and `result_path`.
+
 Page access (2026-12-08, GC-000 §11.150). Use `page` on the root GramlotBuilder.
 Source Bags use the existing node spelling `root_builder` (Python) or
 `rootBuilder` (JavaScript), including the root passed to main.
@@ -4186,6 +4197,15 @@ Use `frameGrid(toolbar="addrow,duprow,delrow,*,searchOn")` and the existing
 `slot_<name>` convention. Use `addrow_defaults` for one mapping or an ordered
 list of (caption, mapping) pairs. Keep `export`, `printRows`, `advancedTools`,
 `gridsemaphore` and `chart` as spelled on frameGrid. No new runtime marker.
+
+<a id="gc-225-navigation-list"></a>
+### Navigation list · 2026-12-27 · #393
+
+Approved for #393 (owner confirmation in GC-070). The buttons component `navigationList`
+uses `gramlot-navigation-list`. It keeps the existing names `storepath`,
+`selectedPath` and `action`. The action receives `item`, `path` and `event`.
+Item attributes are `title`, `description`, `icon` and `icon_color`.
+`icon_color` is the accent of the icon tile. No alias exists.
 
 <a id="gc-225-stack-buttons"></a>
 ### Stack buttons · 2026-12-23

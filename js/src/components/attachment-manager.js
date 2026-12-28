@@ -1,3 +1,4 @@
+import {navigationText} from './navigation-messages.js';
 /** Application-owned attachment operations, composed with the shared upload queue. */
 import {buttonStyle} from './button-styles.js';
 import {Bag} from '@genrojs/bag';
@@ -39,10 +40,10 @@ export const AttachmentManager = defineComponent({
             style.textContent=':host{display:block} .attachments{display:grid;gap:.75em} .attachment-list{padding-inline-start:1.2em} .preview img{max-width:100%;max-height:240px} .preview pre{font-family:var(--gramlot-sys-typescale-code-font,monospace)} .preview a{color:var(--gramlot-action,LinkText)}' + buttonStyle('.attachments button');
             const box=doc.createElement('div'); box.className='attachments';
             this.uploader=doc.createElement('gramlot-uploader');
-            const heading=doc.createElement('strong'); heading.textContent='Attachments';
-            this.list=doc.createElement('ul'); this.list.className='attachment-list'; this.list.setAttribute('aria-label','Attachments');
-            this.preview=doc.createElement('div'); this.preview.className='preview'; this.preview.setAttribute('aria-label','Attachment preview');
-            this.removeButton=doc.createElement('button'); this.removeButton.type='button'; this.removeButton.textContent='Remove attachment';
+            const heading=doc.createElement('strong'); heading.textContent=navigationText(this.ownerDocument, 'Attachments');
+            this.list=doc.createElement('ul'); this.list.className='attachment-list'; this.list.setAttribute('aria-label',navigationText(this.ownerDocument, 'Attachments'));
+            this.preview=doc.createElement('div'); this.preview.className='preview'; this.preview.setAttribute('aria-label',navigationText(this.ownerDocument, 'Attachment preview'));
+            this.removeButton=doc.createElement('button'); this.removeButton.type='button'; this.removeButton.textContent=navigationText(this.ownerDocument, 'Remove attachment');
             this.message=doc.createElement('div'); this.message.setAttribute('role','status');
             box.append(this.uploader,heading,this.list,this.preview,this.removeButton,this.message); this.control.append(box); this.shadowRoot.append(style);
             this.removeButton.addEventListener('click',()=>void this.#remove());
@@ -96,9 +97,9 @@ export const AttachmentManager = defineComponent({
             if (!result) return;
             if (result.getItem('kind') === 'image') {
                 const image=this.ownerDocument.createElement('img'); image.src=result.getItem('src');
-                image.alt='Attachment preview'; this.preview.append(image);
+                image.alt=navigationText(this.ownerDocument, 'Attachment preview'); this.preview.append(image);
             } else if (result.getItem('kind') === 'link') {
-                this.preview.append(this.#downloadLink(result.getItem('href'),result.getItem('filename'),result.getItem('filename') || 'Download attachment'));
+                this.preview.append(this.#downloadLink(result.getItem('href'),result.getItem('filename'),result.getItem('filename') || navigationText(this.ownerDocument, 'Download attachment')));
             } else {
                 const pre=this.ownerDocument.createElement('pre'); pre.textContent=result.getItem('text'); this.preview.append(pre);
             }
@@ -123,7 +124,7 @@ export const AttachmentManager = defineComponent({
                     this.#contextKey=null; this.#generation++; this.#removeToken=null; this.#selected=null;
                     this.#list=new Bag(); this.#setState('preview',null); this.#renderPreview(); this.#render();
                 }
-                this.#message(error.message);
+                this.#message(navigationText(this.ownerDocument, 'Could not load attachments.'));
             }
         }
         async #refresh() {
@@ -142,7 +143,7 @@ export const AttachmentManager = defineComponent({
                 this.#list=result;
                 if (this.#selected && !this.#list.getNode(this.#selected)) { this.#selected=null; this.#previewSequence++; this.#setState('preview',null); this.#renderPreview(); }
                 this.#message(''); this.#render();
-            } catch (error) { if (generation === this.#generation && sequence === this.#listSequence && !this.#disposed) this.#message(`Attachments: ${error.message}`); }
+            } catch (error) { if (generation === this.#generation && sequence === this.#listSequence && !this.#disposed) this.#message(navigationText(this.ownerDocument, 'Could not load attachments.')); }
         }
         #render() {
             if (!this.parameters || !this.#context) return;
@@ -172,7 +173,7 @@ export const AttachmentManager = defineComponent({
                     (['text','message'].includes(kind) && typeof text === 'string'))) throw new TypeError('Invalid attachment preview');
                 this.#setState('preview',result); this.#renderPreview();
                 this.#message('');
-            } catch (error) { if (generation === this.#generation && sequence === this.#previewSequence && !this.#disposed) this.#message(`Preview: ${error.message}`); }
+            } catch (error) { if (generation === this.#generation && sequence === this.#previewSequence && !this.#disposed) this.#message(navigationText(this.ownerDocument, 'Could not preview the attachment.')); }
         }
         async #remove() {
             if (!this.#selected || !this.parameters.ready || this.parameters.disabled || this.#removeToken) return;
@@ -183,7 +184,7 @@ export const AttachmentManager = defineComponent({
                 if (generation !== this.#generation || this.#disposed) return;
                 if (removed !== true) throw new Error('Attachment was not removed');
                 this.#selected=null; this.#setState('preview',null); this.#renderPreview(); await this.#refresh();
-            } catch (error) { if (generation === this.#generation && !this.#disposed) this.#message(`Remove: ${error.message}`); }
+            } catch (error) { if (generation === this.#generation && !this.#disposed) this.#message(navigationText(this.ownerDocument, 'Attachment was not removed.')); }
             finally { if (this.#removeToken === token) { this.#removeToken=null; this.#render(); } }
         }
     }

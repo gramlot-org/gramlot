@@ -4,6 +4,7 @@ import {assertTransportData} from './references.js';
 import {invokeHook} from './binding/hooks.js';
 import {randomId} from './random-id.js';
 import {EXT_DATA_CHANGE, DataSubscriptions} from './data-subscriptions.js';
+import {HostedToolbar} from './hosted-toolbar.js';
 
 const TYPE = 'gramlot:message';
 
@@ -16,7 +17,7 @@ export class FrameMessages {
     #closed = false;
     // The browser windows that `openWindow` opened: window → the Source node of the iframe of the page.
     #windows = new WeakMap();
-    #listener; #load; #hide; #show; #watch; #subscriptions;
+    #listener; #load; #hide; #show; #watch; #subscriptions; #hostedToolbar;
 
     #embedded;
     constructor(app, document, embedded = false) {
@@ -28,7 +29,13 @@ export class FrameMessages {
         this.#load = event => {
             if (event.target?.localName !== 'iframe') return;
             const peer = this.#child(event.target);
-            if (peer) this.#hello(peer);
+            if (!peer) return;
+            // Navigation preserves WindowProxy. The old close may be lost or arrive
+            // after src has changed. Keep a new session that already greeted us.
+            const previous = this.#peers.get(peer.window);
+            if (previous && (previous.origin !== peer.origin ||
+                previous.document !== event.target.contentDocument)) this.#forget(peer.window);
+            this.#hello(peer);
         };
         this.#hide = event => { if (!event.persisted) this.#app.dispose({beacon: true}); };
         this.#show = () => this.ready();
@@ -39,6 +46,7 @@ export class FrameMessages {
             document.addEventListener('load', this.#load, true);
         }
         this.#subscriptions = new DataSubscriptions(app, this);
+        this.#hostedToolbar = new HostedToolbar(app, this);
     }
 
     #watchFamily() {
@@ -70,6 +78,8 @@ export class FrameMessages {
     get origin() { return this.#origin(this.#document.baseURI); }
     /** The subscriptions of this page to the Data of the other pages (`dataSubscriber`). */
     get subscriptions() { return this.#subscriptions; }
+    /** The toolbar that this page shares with its parent page or with the pages in its iframes. */
+    get hostedToolbar() { return this.#hostedToolbar; }
     /** The iframe element that `target` names: the id of the element or its Source node. */
     frameElement(target) {
         const node = sourceTarget(target);
@@ -106,6 +116,7 @@ export class FrameMessages {
         }
         // This page is started: register its `dataSubscriber` paths in the pages that are ready.
         this.#subscriptions.sync();
+        this.#hostedToolbar.sync();
     }
 
     /**
@@ -198,6 +209,7 @@ export class FrameMessages {
         }
         this.#closed = true;
         this.#subscriptions.dispose();
+        this.#hostedToolbar.dispose();
         this.#channels.clear();
         this.#window.removeEventListener('message', this.#listener);
         this.#window.removeEventListener('pagehide', this.#hide);
@@ -297,7 +309,7 @@ export class FrameMessages {
         const opaque = sandbox !== null && !sandbox.split(/\s+/).includes('allow-same-origin');
         const origin = opaque ? 'null' : this.#origin(frame.hasAttribute('srcdoc')
             ? this.#document.baseURI : frame.getAttribute('src') || this.#document.baseURI);
-        return {window: frame.contentWindow, origin, node, parent: false, kind: 'iframe'};
+        return {window: frame.contentWindow, document: frame.contentDocument, origin, node, parent: false, kind: 'iframe'};
     }
     #origin(address) {
         const url = new URL(address, this.#document.baseURI);
