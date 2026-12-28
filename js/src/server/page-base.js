@@ -189,6 +189,7 @@ export class Page extends withPageServices(Exposed) {
     static sourceBuilder = GramlotBuilder;
 
     slot_searchOn(bar, options) { gridSlot(bar, 'searchOn', options); }
+    slot_picker(bar, options) { gridSlot(bar, 'picker', options); }
     slot_addrow(bar, options) { gridSlot(bar, 'addrow', options); }
     slot_duprow(bar, options) { gridSlot(bar, 'duprow', options); }
     slot_delrow(bar, options) { gridSlot(bar, 'delrow', options); }

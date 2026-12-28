@@ -10,15 +10,16 @@ export class GridRowInteraction {
     #drag = null;
     #store;
     #dragEnabled;
+    #externalDrag;
     #layoutChanged;
     /** `labelForRow(tr)` gives the row key of a rendered row, or null; `store()` the collection view. */
-    constructor(body, control, layout, labelForRow, store, dragEnabled, layoutChanged) {
+    constructor(body, control, layout, labelForRow, store, dragEnabled, layoutChanged, externalDrag) {
         this.#body = body;
         this.#control = control;
         this.#layout = layout;
         this.#labelForRow = labelForRow;
         this.#store = store;
-        this.#dragEnabled = dragEnabled;
+        this.#dragEnabled = dragEnabled; this.#externalDrag = externalDrag;
         this.#layoutChanged = layoutChanged;
     }
     get resizing() { return this.#gesture !== null; }
@@ -53,6 +54,7 @@ export class GridRowInteraction {
         this.#body.removeEventListener('dragend', this.#dragEnd);
     }
     #dragStart = event => {
+        if (this.#externalDrag()) return;
         const row = event.target.closest('tr');
         const label = this.#labelForRow(row);
         if (!this.#dragEnabled() || label === null || this.#gesture || event.target.closest('.row-height-handle')) {

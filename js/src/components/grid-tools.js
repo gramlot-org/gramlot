@@ -1,3 +1,4 @@
+import {GridPicker} from './grid-picker.js';
 import {gridText} from './grid-messages.js';
 import {openConfigurator} from './grid-configurator.js';
 import {gridColumnPalette} from './grid-column-palette.js';
@@ -194,6 +195,7 @@ export const GRID_COMMANDS = Object.freeze({
     export: {label:'Export', publish:'export', icon:'download', tooltip:'Export the grid rows'},
     printRows: {label:'Print', publish:'printRows', icon:'print', tooltip:'Print the grid rows'},
     lineNumbers: {label:'Line numbers', publish:'lineNumbers', tooltip:'Show or hide the row numbers'},
+    picker: {label:'Pick records', publish:'picker', icon:'search', tooltip:'Pick records'},
     addrow: {label:'New row', publish:'addrow', tooltip:'Add a row'},
     duprow: {label:'Duplicate', publish:'duprow', icon:'duplicate', tooltip:'Duplicate the selected rows'},
     delrow: {label:'Delete', publish:'delrow', tooltip:'Delete the selected rows'},
@@ -204,7 +206,7 @@ export const GRID_COMMANDS = Object.freeze({
 });
 
 // Commands that change rows: they require at least one editable column.
-const EDIT_COMMANDS = new Set(['grid:saveChangedRows', 'grid:addrow', 'grid:duprow', 'grid:delrow']);
+const EDIT_COMMANDS = new Set(['grid:picker', 'grid:saveChangedRows', 'grid:addrow', 'grid:duprow', 'grid:delrow']);
 // Commands that act on the selected rows: they require a selection mode.
 const SELECTION_COMMANDS = new Set(['grid:duprow', 'grid:delrow']);
 
@@ -252,6 +254,7 @@ export class GridTools {
     #context;
     #host;
     #handles = [];
+    #picker;
 
     /**
      * `host` gives `columns()`, `rows(scope, closedBranches)` (the rows of a ROW_SCOPES scope, in view order),
@@ -269,8 +272,10 @@ export class GridTools {
     connect() {
         if (this.#handles.length) return;
         if (this.source.getAttr('onDrag') === 'gridFields.header' || this.source.getAttr('onDrop') === 'gridFields.group') registerFieldsTree(this.runtime);
+        if (this.source.getAttr('onDrop') === 'gridPicker.drop')
+            this.#picker = new GridPicker(this.runtime, this.source, row => this.addRow(row));
         const subscriptions = this.runtime.subscriptions;
-        const handlers = {export:message => this.exportCommand(message), printRows:message => this.printCommand(message),
+        const handlers = {picker:message => this.#picker.open(message), export:message => this.exportCommand(message), printRows:message => this.printCommand(message),
             lineNumbers:() => this.toggleLineNumbers(), addrow:message => this.addRow(message.parameters.defaults ?? {}),
             duprow:() => this.duplicateRows(), delrow:() => this.deleteRows(), chart:() => this.openChart(),
             saveChangedRows:() => this.source.saveChangedRows(),
@@ -288,6 +293,7 @@ export class GridTools {
     }
 
     disconnect() {
+        this.#picker?.close();
         for (const handle of this.#handles) this.runtime.subscriptions.unsubscribe(handle);
         this.#handles = [];
     }

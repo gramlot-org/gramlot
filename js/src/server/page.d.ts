@@ -97,6 +97,7 @@ export class Page extends Exposed {
     /** The builder class that authors the Source of the page. */
     static sourceBuilder: typeof GramlotBuilder;
     slot_searchOn(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_picker(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
     slot_addrow(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
     slot_duprow(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
     slot_delrow(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;

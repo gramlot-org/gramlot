@@ -1,4 +1,27 @@
 # 070 · Release and current development status
+<a id="gc-070-grid-picker"></a>
+### FrameGrid picker · 2026-12-28 · #400
+
+Drops now use the Add behavior so users can keep picking without reopening the palette.
+Three focused tests passed. Chromium and WebKit verified two consecutive drops
+on invoice 104 followed by explicit Add and close.
+
+The owner confirmed the contract in GC-225. The isolated candidate based
+on 3af44e688907 (including #398) uses a native searchable palette, check sets and grid drag
+and drop. Both paths recheck resident keys and use the grid's add-row
+operation. GC-445 describes source fields, filters, mapping and defaults.
+The separate Python Gallery pilot based on cf82fdb owns the invoice row
+controller and SQLite test database. It does not access production data.
+
+Focused local runs passed 47 Python and 175 JS tests, including rechecking
+an assigned key with both row modes. Chromium and WebKit exercised the
+resident catalog and invoice pilot, keyboard, emulated narrow touch,
+duplicate exclusion, repeats, removal, cancellation, read-only state,
+discard, quantity, totals, save and reload. The two-product total changed
+from 186.90 to 296.70 after increasing the lamp quantity to three.
+Both local HTTPS names served the Italian pilot. Physical phone testing
+and owner acceptance remain open. No release or deployment.
+
 <a id="gc-070-welcome-pane"></a>
 ### Shared Home · 2026-12-28 · #398
 

@@ -88,7 +88,7 @@ function gridViewMenu(bar) {
         menu.menuline({command:'grid:configuratorPalette',caption,icon,node_label:action,parameters:{action}});
 }
 
-export function gridSlot(bar, name, {defaults = null, label = null, searchOn = true, searchHelp = false,
+export function gridSlot(bar, name, {picker = null, defaults = null, label = null, searchOn = true, searchHelp = false,
     formats = null, printRows = false} = {}, frame = bar.parentNode?.parentNode) {
     const grid = frame?.nodeTag === 'framePane' ? frame.value.getNode('center.grid') : null;
     if (grid?.nodeTag !== 'grid' || grid.getAttr('frameTarget') !== true) {
@@ -98,6 +98,9 @@ export function gridSlot(bar, name, {defaults = null, label = null, searchOn = t
         node_label:'export', parameters:{formats:formats ?? [...EXPORT_FORMATS]}});
     if (name === 'searchOn') {
         bar.menuline({group:true, node_label:'search', class:'gramlot-grid-search'}).searchBox({searchOn, searchHelp});
+    } else if (name === 'picker') {
+        if (!picker) throw new TypeError('picker slot requires picker');
+        bar.menuline({command:'grid:picker',node_label:'picker',parameters:picker});
     } else if (name === 'addrow') {
         if (defaults !== null) validateRowDefaults(defaults);
         if (Array.isArray(defaults)) {
@@ -386,7 +389,7 @@ export class GramlotBuilder extends HtmlBuilder {
     }
 
     /** Compose real Source nodes; frame/grid/menu retain their existing runtime owners. */
-    frameGrid(parent, {storepath, rowMode, structpath, searchOn = false, searchHelp = false, chart = false,
+    frameGrid(parent, {storepath, rowMode, picker = null, structpath, searchOn = false, searchHelp = false, chart = false,
         export: exportRows = false, printRows = false, advancedTools = false, addrow = false, addrow_defaults = null, addrow_label = null,
         duprow = false, delrow = false, delrow_label = null, gridsemaphore = false, table = null, groupable = false, configurable = false, configuratorPalette = false, toolbar = null, ...attrs} = {}) {
         for (const tag of ['framePane', 'grid']) {
@@ -406,6 +409,15 @@ export class GramlotBuilder extends HtmlBuilder {
             if (names.includes('gridsemaphore') && gridsemaphore === false) gridsemaphore = true;
             if (names.includes('printRows') && printRows === false) printRows = true;
         }
+        const options = objectExtract(attrs, 'picker_*');
+        if (picker !== null) {
+            if (![picker,options.storepath,options.identifier,options.columns].every(v => typeof v === 'string' && v.trim()))
+                throw new TypeError('picker requires a target, storepath, identifier and columns');
+            if (Object.keys(options).some(k => !['storepath','identifier','columns','searchOn','filter','defaults','mapping','nodup'].includes(k)))
+                throw new TypeError('Unknown picker option');
+            if ('nodup' in options && typeof options.nodup !== 'boolean') throw new TypeError('picker_nodup requires a boolean');
+            if (toolbar !== null && !slots.includes('picker')) throw new TypeError('Include picker in the toolbar');
+        } else if (Object.keys(options).length || slots?.includes('picker')) throw new TypeError('picker options and slot require picker');
         const chartOptions = objectExtract(attrs, 'chart_*');
         const [frameAttrs, routed] = this.frameGridRoute(attrs);
         const twice = Object.keys(routed).find(name => ['storepath', 'rowMode'].includes(name) || name === 'structpath' && structpath != null);
@@ -453,6 +465,11 @@ export class GramlotBuilder extends HtmlBuilder {
                 onDrag:'gridFields.header', onDragEnd:'gridFields.end', dropTarget:true, dropTypes:'nodeattr',
                 dropTags:tag, dropEffect:'copy', onDrop:'gridFields.place'});
         }
+        if (picker !== null) {
+            if ('onDrop' in gridAttrs) throw new TypeError('picker requires the grid drop target');
+            Object.assign(gridAttrs,{dropTarget:true,dropTypes:'picker',dropTags:'picker_'+randomId(),
+                dropEffect:'copy',onDrop:'gridPicker.drop'});
+        }
         this.validateNodeValues('grid', null, gridAttrs);
         if (searchOn !== false) this.validateNodeValues('searchBox', null, {searchOn, searchHelp});
         const frame = parent.framePane(frameAttrs);
@@ -487,11 +504,12 @@ export class GramlotBuilder extends HtmlBuilder {
             pane.dataController({"func": "gridFields.reorder", "cells": "^.structure.view_0.rows_0", "state": "=.state", "_delay": 80});
         }
         if (toolbar === null) {
-            const enabled = {searchOn:searchOn !== false, addrow, duprow, delrow:delrow === true,
+            const enabled = {searchOn:searchOn !== false, picker:picker !== null, addrow, duprow, delrow:delrow === true,
                 export:exportFormats.length, printRows, advancedTools, gridsemaphore, configuratorPalette, configurable, chart};
             slots = Object.keys(enabled).filter(key => enabled[key]);
         }
         const parameters = {
+            picker:{picker:{target:picker,...options}},
             searchOn:{searchOn, searchHelp},
             addrow:{...(addrow_defaults === null ? {} : {defaults:addrow_defaults}), ...(addrow_label === null ? {} : {label:addrow_label})},
             delrow:delrow_label === null ? {} : {label:delrow_label},

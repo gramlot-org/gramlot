@@ -189,6 +189,9 @@ class Page(_PageServices):
     def slot_searchOn(self, bar, **options):
         grid_slot(bar, "searchOn", **options)
 
+    def slot_picker(self, bar, **options):
+        grid_slot(bar, "picker", **options)
+
     def slot_addrow(self, bar, **options):
         grid_slot(bar, "addrow", **options)
 

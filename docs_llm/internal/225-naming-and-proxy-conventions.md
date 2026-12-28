@@ -4248,3 +4248,13 @@ name in catalogue-scope.js. PageDocuments in page-documents.mjs names the
 JavaScript page file service used by Gallery and Studio. Studio alone owns
 VisualEditorDocuments and editor preview. Shared runtime modules keep their
 source paths in sharedModules.
+
+<a id="gc-225-grid-picker"></a>
+### FrameGrid picker · 2026-12-28 · #400
+
+Owner, “Sì, confermo il contratto proposto. Procedi con l’implementazione e fammelo provare sulle fatture.”
+The toolbar slot and target field switch are named `picker`. Use `grid:picker`,
+`GridPicker` in `grid-picker.js` and the existing grid Logic registration
+pattern. Python and JavaScript share `picker_storepath`, `picker_identifier`,
+`picker_columns`, `picker_searchOn`, `picker_filter`, `picker_mapping`
+(source to destination), `picker_defaults` and `picker_nodup` (true by default).
