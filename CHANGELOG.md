@@ -7,7 +7,7 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
-## [0.7.2] — Release candidate
+## [0.7.2] — 2026-12-28
 
 ### Added
 

@@ -17,7 +17,12 @@ The browser keeps the frame window when replacing the document. FrameMessages
 now retires the previous connection on load without discarding a new greeting.
 The regression failed before the fix and passed in Chromium and WebKit after it,
 including a plain document and reconnection. Run 52242380568 was cancelled
-before packaging. Full qualification and application rechecks pending. No release.
+before packaging. Studio and GramlotX passed the application rechecks on
+3d05d32a in Chromium and WebKit, including disconnect and reconnect.
+Studio used server 0.7.1. GramlotX used isolated prototypes. Run 52243376479
+was stopped before packaging to include final release documentation in PyPI
+metadata. The owner authorized publication after qualification in the
+coordination session on 2026-12-28. No application deployment.
 
 <a id="gc-070-grid-list-templates"></a>
 ### Grid list and cell templates · 2026-12-27
