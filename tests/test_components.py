@@ -359,7 +359,7 @@ def test_source_iterators_isolate_locales_and_skip_denied_references():
 
 
 def test_localization_export_uses_real_builder_signatures_and_private_observations():
-    from scripts.export_localization import observations, signatures
+    from gramlot.localization import observations, signatures
 
     builder = GramlotBuilder(sourceLanguage='it')
     schema = signatures(builder)

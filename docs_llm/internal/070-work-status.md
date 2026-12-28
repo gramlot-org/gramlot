@@ -23,6 +23,10 @@ Studio used server 0.7.1. GramlotX used isolated prototypes. Run 52243376479
 was stopped before packaging to include final release documentation in PyPI
 metadata. The owner authorized publication after qualification in the
 coordination session on 2026-12-28. No application deployment.
+The #390 browser check now waits for the menu items. In run 52246996642
+the browser checks passed but a wheel test imported the repository script.
+It now imports the same functions from gramlot.localization. The installed
+npm suite also exercises the hosted toolbar, frame messages and FrameGrid.
 
 <a id="gc-070-grid-list-templates"></a>
 ### Grid list and cell templates · 2026-12-27
