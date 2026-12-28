@@ -94,7 +94,7 @@ def coverage_documents(root, collections, ids, guides):
                     if not (root / path).is_file():
                         raise ValueError(f'Missing {kind} evidence for {widget}: {path}')
             def evidence_path(path):
-                if widget in ('canvasSvg', 'remoteSelect', 'slider2d', 'knob', 'starRating', 'multiValueEditor', 'bagNodeEditor', 'bagEditor', 'qrCode', 'barCode', 'navigationList'):
+                if widget in ('canvasSvg', 'remoteSelect', 'slider2d', 'knob', 'starRating', 'multiValueEditor', 'bagNodeEditor', 'bagEditor', 'qrCode', 'barCode', 'navigationList', 'welcomePane'):
                     return f'`{path}`'
                 return f'[{Path(path).name}]({REPOSITORY}{path})'
             manual += [f'\n<a id="gc-460-{widget.lower()}"></a>\n### `{widget}`\n',

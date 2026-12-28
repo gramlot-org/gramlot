@@ -4198,6 +4198,17 @@ Use `frameGrid(toolbar="addrow,duprow,delrow,*,searchOn")` and the existing
 list of (caption, mapping) pairs. Keep `export`, `printRows`, `advancedTools`,
 `gridsemaphore` and `chart` as spelled on frameGrid. No new runtime marker.
 
+<a id="gc-225-welcome-pane"></a>
+### Welcome pane · 2026-12-28 · #398
+
+The owner requested completion and integration of the #398 pilot on develop
+after reviewing the shared Studio and GramlotX Home design (GC-070).
+The layout component `welcomePane` uses `gramlot-welcome-pane`. Two direct
+`contentPane` children in reading order are a composition convention.
+The grammar permits arbitrary children. The host supplies the artwork,
+localized copy and data. A child `navigationList` retains its existing
+`storepath`, `selectedPath` and `action` contract.
+
 <a id="gc-225-navigation-list"></a>
 ### Navigation list · 2026-12-27 · #393
 

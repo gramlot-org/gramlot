@@ -2,6 +2,8 @@ import {navigationText} from './navigation-messages.js';
 /** Slotted layout components; Source owns children and Data owns field values. */
 import {defineComponent, defineCollection} from './registry.js';
 import {Labelbox} from './labelbox.js';
+import {WelcomePane} from './welcome-pane.js';
+export {WelcomePane};
 import {Container} from './container.js';
 import {randomId} from '../random-id.js';
 import {BorderContainer, ContentPane, FramePane} from './border-container.js';
@@ -207,4 +209,4 @@ export const GroupBox = defineComponent({
         }
     }
 });
-export default defineCollection({name: 'layout', components: [TransformPane, Dialog, FloatingPane, FramePane, TrayPane, FormTrayPane, Formlet, GroupBox, ContentPane, BorderContainer, StackContainer, StackButtons, TabContainer]});
+export default defineCollection({name: 'layout', components: [WelcomePane, TransformPane, Dialog, FloatingPane, FramePane, TrayPane, FormTrayPane, Formlet, GroupBox, ContentPane, BorderContainer, StackContainer, StackButtons, TabContainer]});

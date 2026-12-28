@@ -16,6 +16,26 @@ Use the shared Labelbox (`lbl`, `lbl_*`, `box_*`) around HTML or components. A `
 [All collections](345-widget-reference.md) · [Shared labels and validation](105-components.md#gc-105-020) · [Bindings](097-data-binding.md)
 
 
+<a id="gc-420-home"></a>
+## Resume work from a shared Home
+
+Use `welcomePane` for a Home that remains available after startup. By convention
+the first direct `contentPane` holds the introduction and the second holds
+actions. The grammar accepts arbitrary children. At narrow widths the panes
+stack in reading order. In right-to-left layouts the introduction starts on
+the right. Keep the toolbar, sidebar, routing and open documents in the host.
+
+Give each instance a Data context. This example uses a decorative illustration
+provided by the host. Select Notes to display its stable key below the title.
+
+[Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-layout).
+
+Supply translated text and meaningful alternative text for informative
+illustrations. Use one ordered Bag per group, update it as work changes,
+and bind an empty-state message when the list is empty. The host resolves
+the key and checks access before opening a document.
+
+
 <a id="gc-420-005"></a>
 <a id="gc-420-010"></a>
 
@@ -516,6 +536,32 @@ Collection: layout. Tracks translation, rotation and scale gestures; child Sourc
 | `max` | `{"binding":"read","default":3,"dtype":"R"}` |
 | `step` | `{"binding":"read","default":0.01,"dtype":"R"}` |
 | `onEnd` | `{"dtype":"T","nullable":true}` |
+
+Child grammar: `*`; parent grammar: `None`.
+
+<a id="gc-420-730"></a>
+<a id="gc-420-welcomepane"></a>
+### `welcomePane`
+
+Collection: layout. Places an introduction beside live actions and stacks them in reading order on narrow screens.
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-welcomepane).
+
+
+**Data contract.** The host supplies Data. Set datapath on the pane and use relative bindings in its descendants.
+
+
+**Interaction and events.** Actions belong to child controls. A navigationList can update selectedPath or call host Logic.
+
+
+**Composition.** Use two direct contentPane children in reading order for the introduction and action groups.
+
+
+**Limits and lifecycle.** The two panes are a convention. The grammar allows arbitrary children. The host owns history and access.
+
+No additional component-specific parameters.
+
 
 Child grammar: `*`; parent grammar: `None`.
 
