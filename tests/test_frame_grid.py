@@ -1,6 +1,7 @@
 """frameGrid composes the current frame and optional grid without a second runtime."""
 import json
 from pathlib import Path
+from runpy import run_path
 
 import pytest
 from gramlot import GramlotBuilder
@@ -24,6 +25,25 @@ def test_frame_grid_keeps_real_nodes_and_shared_frame_accessors():
     wire = builder.to_tytx()
     assert 'frameGrid' not in wire
     assert 'framePane' in wire and 'orders:refresh' in wire
+
+
+def test_the_presentation_variant_belongs_to_the_grid():
+    frame = GramlotBuilder(collections=COLLECTIONS).root.frameGrid(
+        storepath='.rows', rowMode='values', variant='^.variant')
+    assert frame.grid.attr['variant'] == '^.variant'
+    assert 'variant' not in frame.attr
+
+
+def test_the_list_template_example_builds_its_source():
+    root = Path(__file__).parents[1]
+    collections = [json.loads((root / f'src/gramlot/collections/{name}.json').read_text())
+                   for name in ('layout', 'grid', 'inputs', 'buttons')]
+    page = run_path(str(root / 'docs/public/examples/grid/list_templates.py'))['Page']()
+    builder = GramlotBuilder(page=page, collections=collections)
+    page.main(builder.root)
+    wire = builder.to_tytx()
+    assert wire.count('cellTemplate') >= 2
+    assert 'handle,avatar' in wire
 
 
 def test_external_structure_and_nested_frames_have_independent_grids():

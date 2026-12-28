@@ -50,6 +50,7 @@
     "menu": "A hierarchy presented as a popup or a permanent horizontal/vertical toolbar.",
     "menuline": "A command, separator, submenu parent or indivisible toolbar group.",
     "spacer": "Fixed or elastic space in a menu/toolbar; it does not publish a command.",
+    "navigationList": "Full-width rows of an ordered Data Bag that select a key or run an action.",
     "dialog": "A modal window containing a framePane; remains modal when collapsed or maximized.",
     "floatingPane": "A nonmodal window containing a framePane.",
     "formTrayPane": "Field cards with selection handles and palette-owned zoom and layer, using the shared tray geometry Bag.",

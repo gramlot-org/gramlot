@@ -274,6 +274,14 @@ Uses spacing in a toolbar composition.
 
 - [02_toolbar](https://github.com/gramlot-org/gramlot-examples/blob/c59a19c92af9a09d243b9547e1b75c02e5096e13/src/gramlot_examples/pages/05-menus/02_toolbar.md)
 
+<a id="gc-465-navigationlist"></a>
+### `navigationList`
+
+The [navigation list guide](350-menus-toolbars-and-windows.md#gc-350-navigation-list) contains a tool launcher and a settings chooser.
+
+No dedicated lesson identified in the reviewed catalogue.
+
+
 <a id="gc-465-setup-layout"></a>
 ## Layout and windows: setup
 
@@ -687,6 +695,16 @@ columns.column("name", name="Name")
 address = columns.subBagCell("address", name="Address", width="18em")
 address.textbox(value="^.city", lbl="City")
 address.textbox(value="^.postcode", lbl="Postcode")
+```
+
+
+Put one `cellTemplate` inside a `column` to show Source content in its cells.
+```python
+columns = pane.grid(storepath=".people", rowMode="values", variant="list").struct()
+person = columns.column("name", name="Person", width="16rem").cellTemplate(fields="handle")
+person.div("^.name", font_weight="600")
+person.div("^.handle")
+columns.column("workspace", name="Workspace")
 ```
 
 

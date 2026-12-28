@@ -192,6 +192,8 @@ jobs:
         run: |
           node scripts/verify_ant_theme_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
           node scripts/verify_button_components_browser.mjs "$PLAYWRIGHT_ENTRY"
+          node js/tests/navigation-list.browser.mjs
+          node js/tests/navigation-grid.browser.mjs
           node scripts/verify_selector_appearance_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
           node scripts/verify_formlet_labels_browser.mjs python "$PLAYWRIGHT_ENTRY" chromium webkit
           node scripts/verify_tree_browser.mjs "$PLAYWRIGHT_ENTRY"

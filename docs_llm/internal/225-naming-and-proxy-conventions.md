@@ -11,6 +11,11 @@ the root for both field validation and query compilation.
 bound to the field Bag, e.g. `pane.textbox(value='^.city', lbl='City')`
 (decision 2fc36238). The spelling follows the legacy helper.
 
+<a id="gc-225-grid-list-templates"></a>
+**Grid list and cell template.** Approved names for #394 (owner confirmation in GC-070): `grid(variant='list')`, `column(...).cellTemplate(fields='handle')`
+and the theme variables `--gramlot-grid-list-*`. `variant` is the existing
+component parameter. `cellTemplate` follows the spelling of `subBagCell`.
+
 
 <a id="gc-225-linked-form-palette"></a>
 **Linked Form palette.** Owner confirmed “ok” in response to
@@ -4186,6 +4191,15 @@ Use `frameGrid(toolbar="addrow,duprow,delrow,*,searchOn")` and the existing
 `slot_<name>` convention. Use `addrow_defaults` for one mapping or an ordered
 list of (caption, mapping) pairs. Keep `export`, `printRows`, `advancedTools`,
 `gridsemaphore` and `chart` as spelled on frameGrid. No new runtime marker.
+
+<a id="gc-225-navigation-list"></a>
+### Navigation list · 2026-12-27 · #393
+
+Approved for #393 (owner confirmation in GC-070). The buttons component `navigationList`
+uses `gramlot-navigation-list`. It keeps the existing names `storepath`,
+`selectedPath` and `action`. The action receives `item`, `path` and `event`.
+Item attributes are `title`, `description`, `icon` and `icon_color`.
+`icon_color` is the accent of the icon tile. No alias exists.
 
 <a id="gc-225-stack-buttons"></a>
 ### Stack buttons · 2026-12-23

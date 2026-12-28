@@ -20,7 +20,7 @@
     },
     "column": {
       "doc": null,
-      "sub_tags": "",
+      "sub_tags": "cellTemplate[:1]",
       "parent_tags": "struct,colgroup",
       "inherits_from": null,
       "ns": null,
@@ -823,6 +823,35 @@
             "annotation": {
               "kind": "dtype",
               "dtype": "B"
+            },
+            "has_default": true,
+            "default": null
+          }
+        ],
+        "accepts_var_keyword": false,
+        "accepts_var_positional": false
+      },
+      "_meta": {
+        "data_element": true
+      }
+    },
+    "cellTemplate": {
+      "doc": null,
+      "sub_tags": null,
+      "parent_tags": "column",
+      "inherits_from": null,
+      "ns": null,
+      "node_label": null,
+      "collection_key": null,
+      "attributes": {
+        "parameters": [
+          {
+            "name": "fields",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "T"
             },
             "has_default": true,
             "default": null

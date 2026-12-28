@@ -56,6 +56,10 @@ presentation, not an implicit toggle writer. Resolver menus require an applicati
 endpoint and own their loading/cache contract. See [groups and overflow](350-menus-toolbars-and-windows.md#gc-350-025)
 and [resolver submenus](350-menus-toolbars-and-windows.md#gc-350-030).
 
+Use `navigationList` for destinations that need a title, a description and an icon.
+Its rows come from a Data Bag. Use `menu` for commands. See
+[navigation lists](350-menus-toolbars-and-windows.md#gc-350-navigation-list).
+
 ## Choose a component
 
 - [`button`](#gc-415-button): An application action button using the existing action/Logic contract.
@@ -64,6 +68,7 @@ and [resolver submenus](350-menus-toolbars-and-windows.md#gc-350-030).
 - [`menu`](#gc-415-menu): A hierarchy presented as a popup or a permanent horizontal/vertical toolbar.
 - [`menuline`](#gc-415-menuline): A command, separator, submenu parent or indivisible toolbar group.
 - [`spacer`](#gc-415-spacer): Fixed or elastic space in a menu/toolbar; it does not publish a command.
+- [`navigationList`](#gc-415-navigationlist): Full-width rows of an ordered Data Bag that select a key or run an action.
 
 
 <a id="gc-415-005"></a>
@@ -346,5 +351,38 @@ Collection: **buttons**. Browser element: `gramlot-spacer`.
 | --- | --- | --- | --- | --- |
 | `size` | R or None | — | — | — |
 | `flex` | R or None | — | — | — |
+
+Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
+<a id="gc-415-725"></a>
+<a id="gc-415-navigationlist"></a>
+### `navigationList`
+
+Full-width rows of an ordered Data Bag that select a key or run an action.
+
+Collection: **buttons**. Browser element: `gramlot-navigation-list`.
+
+[Commands, hierarchy and toolbar layout](350-menus-toolbars-and-windows.md).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-navigationlist).
+
+
+**Data contract.** storepath names a Data Bag. Each direct node is one row and its label is the key. The node attributes title, description, icon and icon_color supply the row. selectedPath holds the key of the selected row and supports two-way binding.
+
+
+**Interaction and events.** A click, Enter or Space activates a row once. Activation writes selectedPath and then runs action with item, path and event. A held Enter key does not repeat the activation.
+
+
+**Composition.** The list accepts no Source children. Application attributes can stay on the Bag nodes, where action reads them through item.
+
+
+**Limits and lifecycle.** Each item requires a title. An item without a title or a store that is not a Bag reports an error. An empty store shows no rows. The list shows one level and has no disabled rows.
+
+| Specific parameter | Type | Default | Binding | Constraints |
+| --- | --- | --- | --- | --- |
+| `storepath` | T | — | — | required=true |
+| `selectedPath` | T or None | None | twoWay | — |
+| `action` | T or None | — | — | — |
 
 Child grammar: `''`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.

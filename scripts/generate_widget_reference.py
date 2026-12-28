@@ -70,6 +70,7 @@ DESCRIPTIONS = {
  'menu': 'A hierarchy presented as a popup or a permanent horizontal/vertical toolbar.',
  'menuline': 'A command, separator, submenu parent or indivisible toolbar group.',
  'spacer': 'Fixed or elastic space in a menu/toolbar; it does not publish a command.',
+ 'navigationList': 'Full-width rows of an ordered Data Bag that select a key or run an action.',
  'dialog': 'A modal window containing a framePane; remains modal when collapsed or maximized.',
  'floatingPane': 'A nonmodal window containing a framePane.',
  'formTrayPane': 'Field cards with selection handles and palette-owned zoom and layer, using the shared tray geometry Bag.',
@@ -149,7 +150,7 @@ FAMILIES = {
                               'colorpicker', 'filteringSelect', 'callbackSelect', 'comboBox', 'remoteSelect', 'dbSelect', 'dbComboBox'),
     'Numbers, dates and time': ('numberTextBox', 'horizontalSlider', 'verticalSlider', 'slider2d', 'knob', 'starRating',
                               'dateTextBox', 'dateCalendar', 'timeTextBox'),
-    'Buttons, menus and toolbars': ('button', 'toggleButton', 'dropDownButton', 'menu', 'menuline', 'spacer'),
+    'Buttons, menus and toolbars': ('button', 'toggleButton', 'dropDownButton', 'menu', 'menuline', 'spacer', 'navigationList'),
     'Forms and containers': ('editingStatus', 'formlet', 'groupBox', 'contentPane', 'borderContainer', 'framePane', 'stackContainer', 'stackButtons', 'tabContainer', 'trayPane', 'formTrayPane', 'transformPane'),
     'Dialogs and floating windows': ('dialog', 'floatingPane'),
     'System tools': ('multiValueEditor', 'bagNodeEditor', 'bagEditor', 'cssVariableEditor'),
@@ -282,7 +283,7 @@ The following is environment setup, not boilerplate to repeat in every lesson:
 
 [Collection setup code](465-widget-examples.md#gc-465-environment) is in the appendix.
 
-Buttons, menu, menuline and spacer belong to the built-in `buttons` grammar.
+Buttons, menu, menuline, spacer and navigationList belong to the built-in `buttons` grammar.
 The other families have prepared descriptors at `gramlot.collections.<name>`.
 The base HTML/SVG grammar remains available. `dialog` is the window component;
 `html_dialog` explicitly requests the browser's HTML tag.
@@ -308,6 +309,7 @@ connects these controls to runnable lessons and screenshots.
     stable['formTrayPane'] = 'gc-345-415'
     stable['windowSelection'] = 'gc-345-720'
     stable['stackButtons'] = 'gc-345-715'
+    stable['navigationList'] = 'gc-345-725'
     stable['terminal'] = 'gc-345-270'
     stable.update({name: f'gc-345-{505 + index * 5}' for index, name in enumerate(chart_types)})
     # IDs stay stable: gc-345-475 belonged to the removed Vizabi trial and is not reused.

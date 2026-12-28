@@ -43,11 +43,12 @@ function domPropertyName(name) {
  * names and style arrive adapted by the renderers (GramlotHtmlRenderer, GramlotSvgRenderer).
  */
 export class HtmlElement {
-    constructor({icons, format, metadataAttributes = [], invokeScript = null, callLogic = null, reportError = null, uploadContext = null} = {}) {
+    constructor({icons, format, metadataAttributes = [], invokeScript = null, invokeAction = null, callLogic = null, reportError = null, uploadContext = null} = {}) {
         this.icons = icons;
         this.format = format;
         this.uploadContext = uploadContext;
         this.invokeScript = invokeScript;
+        this.invokeAction = invokeAction;
         this.callLogic = callLogic;
         this.reportError = reportError;
         this.metadataAttributes = new Set([...META_ATTRIBUTES, '_text', ...metadataAttributes]);
@@ -157,6 +158,8 @@ export class HtmlElement {
                 // The tree's store, read from its storepath (`*S`, `*D` or a Data path) at each call.
                 treeStore: () => node.rootBuilder.binding.treeStore(node),
                 callLogic: (name, keywords) => this.callLogic(node, name, keywords),
+                // Run the node's `action` with its resolved attributes and `keywords`, as a button does.
+                invokeAction: keywords => this.invokeAction(node, keywords),
             });
         }
         const text = document.createTextNode(this.text(node));
