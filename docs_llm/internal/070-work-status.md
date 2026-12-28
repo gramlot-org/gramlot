@@ -11,8 +11,13 @@ On top of develop 7cd8b11a, 95 focused tests passed with genro-bag 0.34.0.
 Chromium and WebKit passed the nine brightness levels in Light and Dark
 and the English and Italian #390 checks. The core catalog check reported
 428 active messages and zero missing cells. The local checks reused generated
-grammar assets from the same develop revision. Fresh build, distribution
-qualification and the two application checks are pending. No release.
+grammar assets from the same develop revision. GramlotX passed six cases
+in isolation. Studio found stale controls on navigation to about:blank.
+The browser keeps the frame window when replacing the document. FrameMessages
+now retires the previous connection on load without discarding a new greeting.
+The regression failed before the fix and passed in Chromium and WebKit after it,
+including a plain document and reconnection. Run 52242380568 was cancelled
+before packaging. Full qualification and application rechecks pending. No release.
 
 <a id="gc-070-grid-list-templates"></a>
 ### Grid list and cell templates · 2026-12-27

@@ -29,7 +29,13 @@ export class FrameMessages {
         this.#load = event => {
             if (event.target?.localName !== 'iframe') return;
             const peer = this.#child(event.target);
-            if (peer) this.#hello(peer);
+            if (!peer) return;
+            // Navigation preserves WindowProxy. The old close may be lost or arrive
+            // after src has changed. Keep a new session that already greeted us.
+            const previous = this.#peers.get(peer.window);
+            if (previous && (previous.origin !== peer.origin ||
+                previous.document !== event.target.contentDocument)) this.#forget(peer.window);
+            this.#hello(peer);
         };
         this.#hide = event => { if (!event.persisted) this.#app.dispose({beacon: true}); };
         this.#show = () => this.ready();
@@ -303,7 +309,7 @@ export class FrameMessages {
         const opaque = sandbox !== null && !sandbox.split(/\s+/).includes('allow-same-origin');
         const origin = opaque ? 'null' : this.#origin(frame.hasAttribute('srcdoc')
             ? this.#document.baseURI : frame.getAttribute('src') || this.#document.baseURI);
-        return {window: frame.contentWindow, origin, node, parent: false, kind: 'iframe'};
+        return {window: frame.contentWindow, document: frame.contentDocument, origin, node, parent: false, kind: 'iframe'};
     }
     #origin(address) {
         const url = new URL(address, this.#document.baseURI);
