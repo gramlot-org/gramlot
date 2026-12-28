@@ -1,5 +1,7 @@
 import {gridText} from './grid-messages.js';
 import {GridSubBagCell} from './grid-sub-bag-cell.js';
+import {GridCellTemplates, fromTemplateControl, pathElement} from './grid-cell-template.js';
+import {gridListStyles} from './grid-list-styles.js';
 import {WindowSelection} from './window-selection.js';
 import {FormattedContent} from '../boolean-format.js';
 import {renderFormatted} from '../formatted-content.js';
@@ -48,6 +50,7 @@ export const Grid = defineComponent({
         }
     }],
     name: 'grid', tag: 'gramlot-grid', base: Container, dragSource: true, sourceContext: true, subTags: 'struct,div,menu',
+    variants: [{name:'list', css:gridListStyles}],
     parameters: {draggable: {dtype:'B', default:false, binding:'read'}, columnFilters: {dtype:'B', default:false, binding:'read'}, setFilter: {dtype:'T', default:'', binding:'read'}, windowInfo: {dtype:'X', nullable:true, default:null, binding:'read'},
         saveMethod: {dtype:'T', nullable:true, default:null},
         loading: {dtype:'B', default:false, binding:'read'},
@@ -84,8 +87,8 @@ export const Grid = defineComponent({
         #selection;
         /** Click selects (single); Ctrl/Cmd+click toggles and Shift+click extends (multi). Double-click still edits. */
         #selectRow = event => {
-            const label = this.#labelOf(event.target.closest('tr[data-row]'));
-            if (label === null || this.#selection.mode === 'none') return;
+            const label = this.#labelOf(pathElement(event, 'tr[data-row]'));
+            if (label === null || this.#selection.mode === 'none' || fromTemplateControl(event)) return;
             try {
                 this.#selection.select(label, {toggle:event.ctrlKey || event.metaKey, range:event.shiftKey});
                 this.#renderSelection();
@@ -93,7 +96,7 @@ export const Grid = defineComponent({
         };
         /** Without an open editor: Up/Down move the current row, Shift extends (multi), Ctrl/Cmd+A selects all visible rows. */
         #selectionKey = event => {
-            if (this.#selection.mode === 'none' || event.altKey) return;
+            if (this.#selection.mode === 'none' || event.altKey || fromTemplateControl(event)) return;
             const all = (event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'a';
             const step = {ArrowUp:-1, ArrowDown:1}[event.key];
             if (!all && (step === undefined || event.ctrlKey || event.metaKey)) return;
@@ -101,7 +104,7 @@ export const Grid = defineComponent({
             try {
                 if (all) this.#selection.selectAll();
                 else {
-                    const field = event.target.closest?.('td[data-field]')?.dataset.field;
+                    const field = pathElement(event, 'td[data-field]')?.dataset.field;
                     const label = this.#selection.move(step, event.shiftKey);
                     if (label !== null) this.#revealRow(label, field);
                 }
@@ -110,8 +113,8 @@ export const Grid = defineComponent({
         };
         #editCell = event => {
             if (event.type === 'keydown' && !['Enter','F2'].includes(event.key)) return;
-            const cell = event.target.closest('td[data-field]');
-            if (!cell || !this.#structure || event.target.closest('button.tree-cell')) return;
+            const cell = pathElement(event, 'td[data-field]');
+            if (!cell || !this.#structure || pathElement(event, 'button.tree-cell') || fromTemplateControl(event)) return;
             const row = this.#labelOf(cell.parentElement);
             const column = this.#structure.columns.find(column => column.field === cell.dataset.field);
             if (row !== null && this.#cellEditor.canEdit(row, column)) {
@@ -124,6 +127,7 @@ export const Grid = defineComponent({
         #windowRequest;
         #context;
         #subBagCell = new GridSubBagCell();
+        #cellTemplates;
         #structure;
         #rangeStyles;
         #structureDirty = true;
@@ -304,6 +308,7 @@ export const Grid = defineComponent({
             this.#body.removeEventListener('click', this.#selectRow);
             this.#bodyViewport.removeEventListener('keydown', this.#selectionKey);
             this.#subBagCell.disconnect();
+            this.#cellTemplates?.disconnect();
             this.#cellEditor?.disconnect();
             this.#checkSets?.disconnect();
             this.#metadataRegistration?.close();
@@ -501,6 +506,7 @@ export const Grid = defineComponent({
         get totalErrors() { return this.#footer.errors; }
         setSourceContext(context) {
             this.#context = context;
+            this.#cellTemplates = new GridCellTemplates(context.sourceNode, this.#body);
             this.#formulas = new GridFormulas(context.sourceNode);
             this.#footer = new GridFooter(context.sourceNode, context.format, this.#bodyViewport.parentElement);
             this.#selection = new GridSelection(context, {view:() => ({getRows:() => this.#selectableRows()}), store:() => this.#collectionStore(),
@@ -540,6 +546,11 @@ export const Grid = defineComponent({
         #labelOf(tr) {
             return tr && this.#rows.get(tr.dataset.row) === tr && !this.#hierarchy?.entries.get(tr.dataset.row)?.virtual ? tr.dataset.row : null;
         }
+        /**
+         * A variant changes the CSS only: the element, its scroll and its selection stay. The new row
+         * height changes the geometry key, so the next layout measures the rows again.
+         */
+        setVariant() { this.#scheduleLayout(); }
         projectAttributes(attrs, adapt, changedPath = null) {
             const rest = super.projectAttributes(attrs, adapt);
             // The structure is read again at its address when a change reaches it, or on a full projection.
@@ -1080,6 +1091,7 @@ export const Grid = defineComponent({
                 previous = tr; keep.add(label);
             }
             for (const [label, tr] of this.#rows) if (!keep.has(label)) { tr.remove(); this.#rows.delete(label); }
+            this.#cellTemplates.prune();
             if (!rows.length && this.#rowLayout.count === 0 && !this.parameters.loading) {
                 const tr = this.ownerDocument.createElement('tr'), td = this.ownerDocument.createElement('td');
                 tr.setAttribute('role', 'row'); tr.setAttribute('aria-rowindex', String(this.#headerRows + 1));
@@ -1149,6 +1161,7 @@ export const Grid = defineComponent({
                     this.#subBagCell.project(this.#context.sourceNode,content,node.label,subBag,text);
                     return;
                 }
+                if (this.#cellTemplates.project(content,column.field,node.label)) return;
                 if (columnControl && columnControl(this,content,column.field,row.dataset.row)) return;
                 if (column.check) {
                     this.#checkSets.project(content,node,column);

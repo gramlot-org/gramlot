@@ -142,7 +142,7 @@ COVERAGE = {
     "column": _record(
         "The required field identifies a row field under the chosen rowMode. For a relation, field retains the key and field_getter names the separate row field to display. A null caption renders blank. Project both fields on the server. Metadata configures caption, type and presentation. Enable local editing with edit=True or an editor options dictionary.",
         "The grid handles header and cell interactions. The column supplies configuration for the projected header, cells and optional editor.",
-        "Leaf declaration inside struct or colgroup, without a separate browser element.",
+        "Declare inside struct or colgroup. It has no separate browser element. It accepts one optional cellTemplate.",
         "Field identity must be unique. Attribute names and values are validated. formula, formula_<name>, calculated and hidden compute row fields (# and += per grid on its visible rows, never written; sorting, filtering or searching them is an error); totalize, footer_value and footer_format configure totals. Named `range_*` attributes define conditional cell styles. Other unknown keywords are rejected. Formulas and totals are an intermediate implementation whose final placement (data level or grid) is under review.",
         "js/src/binding/grid-struct.js js/src/components/grid-structure.js js/src/components/grid-grammar.json js/src/components/grid-formulas.js js/src/components/grid-footer.js",
         "tests/test_grid_authoring.py js/tests/grid-components.test.js js/tests/grid-editing.test.js js/tests/grid-formulas.test.js",
@@ -157,6 +157,15 @@ COVERAGE = {
         "js/src/binding/grid-struct.js js/src/components/grid-sub-bag-cell.js js/src/components/grid-rows.js",
         "tests/test_grid_authoring.py js/tests/grid-components.test.js",
         "pages/05-grid/01_basic.md", "See the Grid structure guide for the address example.",
+    ),
+    "cellTemplate": _record(
+        "Relative pointers start at the row. Use ^.field with values rows and ^.?field with attributes rows. fields lists each row field the template reads besides the field and field_getter of its column. Typed values stay in Data.",
+        "A click on template text selects the row. A link, button or input inside the template owns its clicks and keys: it does not select the row or open the cell editor.",
+        "Declare one inside a column, with ordinary Source children. The Grid mounts them for each rendered row and releases them when the row leaves the window.",
+        "Sort, filter, search, export, print and editing use the column field. The template must have content and an inline struct. Data elements, id, nodeId, default values and undeclared relative fields are rejected. A hierarchical or check column does not accept it.",
+        "js/src/binding/grid-struct.js js/src/components/grid-cell-template.js js/src/components/grid.js",
+        "tests/test_grid_authoring.py js/tests/grid-cell-template.test.js",
+        "pages/05-grid/01_basic.md", "See the Grid guide for the list example.",
     ),
     "colgroup": _record(
         "Supplies identity, caption and optional colors for a header band. Column membership belongs to the structure Bag.",

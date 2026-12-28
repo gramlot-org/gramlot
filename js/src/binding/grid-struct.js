@@ -2,9 +2,10 @@ import {textStyles,setStyles} from '../components/grid-presentation.js';
 import {Bag} from '@genrojs/bag';
 import {SourceBag} from '@genrojs/builders';
 import {GridStructure} from '../components/grid-structure.js';
+import {cellTemplateDefinition} from '../components/grid-cell-template.js';
 
 /** Convert declarative Source into the one ordinary-Data structure schema. */
-function structureData(source, editors) {
+function structureData(source, editors, templates) {
     const data = new Bag(), cells = new Bag(), groups = new Bag();
     data.setItem('view_0', new Bag(), {tag:'view'});
     data.getItem('view_0').setItem('rows_0', cells, {tag:'rows'});
@@ -24,7 +25,14 @@ function structureData(source, editors) {
                 }
                 editors.set(field,{field,labels,title:node.getAttr('name') ?? field,template:node.staticValue.toTytx()});
             }
-        } else if (node.nodeTag !== 'column' || node.staticValue != null) throw new TypeError('grid column must be a scalar declaration');
+        } else if (node.nodeTag !== 'column') throw new TypeError('grid column must be a scalar declaration');
+        else if (node.staticValue != null) {
+            const children = node.staticValue instanceof SourceBag ? node.staticValue.getNodes() : [];
+            if (children.length !== 1 || children[0].nodeTag !== 'cellTemplate') throw new TypeError('grid column accepts one cellTemplate only');
+            node.builder.validateNode(children[0]);
+            const definition = cellTemplateDefinition(node, children[0], source.parentNode.parentNode.getAttr('rowMode'));
+            templates?.set(definition.field, definition);
+        }
         const attrs = {tag:'cell'};
         const keys = [...textStyles,'field', 'field_getter', 'name', 'title', 'dtype', 'width', 'align', 'format', 'white_space', 'max_height', 'edit', 'editDisabled', 'check', 'checked', 'checkedField', 'checkStateField', 'hierarchical',
             'formula', 'calculated', 'hidden', 'totalize', 'footer_value', 'footer_format',
@@ -73,9 +81,10 @@ export function validateGridDeclaration(node) {
  * the private area of its grid, `<workspaceDatapath>.struct`, whose name derives from the grid node.
  */
 export function installGridStruct(node, data) {
-    const editors=new Map();
-    const value = structureData(node.staticValue,editors);
+    const editors=new Map(), templates=new Map();
+    const value = structureData(node.staticValue,editors,templates);
     if (editors.size) node.parentNode._internal.subBagCells=editors;
+    node.parentNode._internal.cellTemplates=templates;
     new GridStructure(value);
     const path = `${node.parentNode.workspaceDatapath}.struct`;
     data.setItem(path, value, null, '>', false, true, node);

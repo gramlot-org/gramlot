@@ -8,6 +8,8 @@ import {controlElement} from './bases.js';
 import {projectParameters} from './parameters.js';
 import {toolbarIconParameters} from './toolbar-icon-style.js';
 import {MenuContainer, menuLine} from './menus.js';
+import {NavigationList} from './navigation-list.js';
+export {NavigationList};
 
 const buttonCaption = {dtype: 'T', qualification: 'intl_str'};
 const buttonVariants = [{name: 'standard'}, {name: 'primary'}, {name: 'secondary'}, {name: 'quiet'}];
@@ -359,4 +361,4 @@ export const DropDownButton = defineComponent({examples:[{
         closeMenu(){this.menu?.close();}
     }
 });
-export default defineCollection({name:'buttons',components:[Button,ToggleButton,DropDownButton,Menu,MenuLine,Spacer]});
+export default defineCollection({name:'buttons',components:[Button,ToggleButton,DropDownButton,Menu,MenuLine,Spacer,NavigationList]});

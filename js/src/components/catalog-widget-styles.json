@@ -345,7 +345,29 @@
     "--gramlot-touch-target"
   ],
   "gramlot-spacer": [],
+  "gramlot-navigation-list": [
+    "--gramlot-border",
+    "--gramlot-border-width",
+    "--gramlot-color-border-secondary",
+    "--gramlot-color-primary",
+    "--gramlot-color-secondary-bg",
+    "--gramlot-color-secondary-bg-ink",
+    "--gramlot-comp-list-list-item-selected-container-color",
+    "--gramlot-comp-list-list-item-selected-label-text-color",
+    "--gramlot-focus-custom-offset",
+    "--gramlot-focus-outline",
+    "--gramlot-ink",
+    "--gramlot-radius-sm",
+    "--gramlot-sys-shape-corner-medium",
+    "--gramlot-sys-state-hover-state-layer-opacity",
+    "--gramlot-sys-state-pressed-state-layer-opacity",
+    "--gramlot-sys-typescale-body-small-size",
+    "--gramlot-sys-typescale-title-small-weight",
+    "--gramlot-text-secondary",
+    "--gramlot-touch-target"
+  ],
   "gramlot-editing-status": [
+    "--gramlot-accent",
     "--gramlot-border",
     "--gramlot-border-width",
     "--gramlot-color-error",
@@ -359,6 +381,7 @@
     "--gramlot-radius-md",
     "--gramlot-radius-sm",
     "--gramlot-shadow",
+    "--gramlot-success",
     "--gramlot-surface",
     "--gramlot-sys-elevation-shadow-2",
     "--gramlot-sys-shape-corner-small",
@@ -367,7 +390,9 @@
     "--gramlot-sys-typescale-emphasized-label-medium-weight",
     "--gramlot-sys-typescale-label-medium-size",
     "--gramlot-text-secondary",
-    "--gramlot-touch-target"
+    "--gramlot-touch-target",
+    "--gramlot-warning",
+    "--lamp"
   ],
   "gramlot-textbox": [
     "--gramlot-border-control",
@@ -1830,6 +1855,14 @@
     "--gramlot-focus-outline",
     "--gramlot-ink"
   ],
+  "gramlot-stack-buttons": [
+    "--gramlot-color-primary",
+    "--gramlot-color-primary-button-ink",
+    "--gramlot-focus-custom-offset",
+    "--gramlot-focus-outline",
+    "--gramlot-ink",
+    "--gramlot-sys-shape-corner-full"
+  ],
   "gramlot-tab-container": [
     "--capsule-height",
     "--capsule-shift",
@@ -1922,6 +1955,7 @@
     "--gramlot-icon-opacity",
     "--gramlot-icon-size",
     "--gramlot-ink",
+    "--gramlot-surface",
     "--gramlot-sys-shape-corner-extra-small",
     "--gramlot-sys-shape-corner-full",
     "--gramlot-sys-state-hover-state-layer-opacity",
@@ -2001,6 +2035,7 @@
     "--gramlot-ink",
     "--gramlot-popup-available-height",
     "--gramlot-popup-available-width",
+    "--gramlot-primary",
     "--gramlot-radius-lg",
     "--gramlot-radius-sm",
     "--gramlot-surface",
@@ -2014,6 +2049,13 @@
     "--gramlot-text-secondary",
     "--gramlot-warning",
     "--gramlot-warning-background",
+    "--grid-cell-background",
+    "--grid-cell-color",
+    "--grid-cell-font-family",
+    "--grid-cell-font-size",
+    "--grid-cell-font-style",
+    "--grid-cell-font-variant",
+    "--grid-cell-font-weight",
     "--grid-cell-max-height",
     "--grid-columns-width",
     "--grid-editor-height",
@@ -2055,6 +2097,11 @@
     "--gramlot-sys-typescale-label-medium-size",
     "--gramlot-text-secondary",
     "--gramlot-touch-target"
+  ],
+  "gramlot-window-selection": [
+    "--gramlot-focus-custom-offset",
+    "--gramlot-focus-outline",
+    "--gramlot-ink"
   ],
   "gramlot-code-mirror": [
     "--gramlot-border-control",
@@ -2193,7 +2240,9 @@
     "--gramlot-warning",
     "--gramlot-warning-background"
   ],
-  "gramlot-markdown-preview": [],
+  "gramlot-markdown-preview": [
+    "--gramlot-text-secondary"
+  ],
   "gramlot-terminal": [
     "--gramlot-action",
     "--gramlot-color-fill-secondary",

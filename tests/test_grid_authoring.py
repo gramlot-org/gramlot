@@ -156,3 +156,24 @@ def test_sub_bag_cell_accepts_relative_controls():
     city = pane.textbox(value="^.city", lbl="City")
     assert pane.attr["field"] == "address"
     assert city.attr["value"] == "^.city"
+
+
+def test_cell_template_accepts_source_and_declares_its_fields():
+    b = builder()
+    grid = b.root.grid(storepath="rows", rowMode="values", variant="list")
+    template = grid.struct().column("name").cellTemplate(fields="handle,avatar")
+    handle = template.div("^.handle")
+    assert grid.attr["variant"] == "list"
+    assert template.attr["fields"] == "handle,avatar"
+    assert handle.node_tag == "div"
+    assert "cellTemplate" in b.to_tytx()
+
+
+def test_cell_template_belongs_to_a_column():
+    with pytest.raises((TypeError, ValueError)):
+        builder().root.grid(storepath="rows", rowMode="values").struct().cellTemplate()
+
+
+def test_grid_rejects_an_unknown_variant():
+    with pytest.raises(ValueError, match="Unknown component variant"):
+        builder().root.grid(storepath="rows", rowMode="values", variant="cards")

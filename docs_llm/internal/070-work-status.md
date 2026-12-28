@@ -1,4 +1,21 @@
 # 070 · Release and current development status
+<a id="gc-070-grid-list-templates"></a>
+### Grid list and cell templates · 2026-12-27
+
+[Issue #394](https://github.com/gramlot-org/gramlot/issues/394) adds two
+independent options to Grid and frameGrid: `variant="list"` and a
+`cellTemplate` inside a column. The isolated [joint trial](https://github.com/gramlot-org/gramlot/actions/runs/52159015724)
+regenerated the reference and catalog. All 102 focused Python checks and
+eight joint browser cases passed. Two scroll tests failed because jsdom
+reported zero scroll height. Both passed locally with the Grid layout
+height. [Full qualification](https://github.com/gramlot-org/gramlot/actions/runs/52159621736)
+passed on d3c89d2c in 27m35s, including recycling with 500 additional rows
+in Chromium and WebKit. All three jobs passed, with 773 Python tests
+and five expected failures, 523 subtests and 2,708 JavaScript tests.
+The owner confirmed both APIs in GC-225 for #393 and #394 in this session
+(“sì confermo le API”) and authorized a joint PR and merge into develop
+after successful CI. The regular suite includes both browser checks. No release.
+
 <a id="gc-070-theme-first-paint"></a>
 ### Initial theme during page loading · 2026-12-27
 
@@ -12,6 +29,16 @@ lesson URL. A standalone lesson without a saved profile follows the system.
 The trial adds only a test harness and workflow steps to the candidate.
 [PR #392](https://github.com/gramlot-org/gramlot/pull/392) targets develop.
 No release or deployment of this correction.
+
+<a id="gc-070-navigation-list"></a>
+### Navigation list · 2026-12-27 · #393
+
+The joint candidate includes `navigationList` and both examples.
+See GC-350 and approved names in GC-225. The joint trial above passed
+102 focused Python and 21 JS checks, four standalone navigation cases
+and eight joint browser cases across light and dark schemes at 360 and
+1,280 pixels. The generated reference and catalog styles were checked.
+Names approved together with #394. No package release.
 
 <a id="gc-070-localization-develop27"></a>
 ### Gallery integration · 2026-12-27
