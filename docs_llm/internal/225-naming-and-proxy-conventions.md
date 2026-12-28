@@ -4007,6 +4007,12 @@ such as `customers`, the method name is `slot_customers`. Resolve it on the curr
 Page (GC-000 §11.151), using `slot_customers(bar)` for `customers` and
 `slot_customers(bar, "active")` for `customers@active` in both languages.
 
+<a id="gc-225-hosted-toolbar"></a>
+Hosted toolbar (2026-12-28, #396). The owner confirmed these names (GC-070). The core logic group is `gramlot_hosted`, with the prefix of
+`gramlot_form` and `gramlot_index`. Its methods are `offer`, `host` and `activate`.
+The family channel is `hostedToolbar`. The class is `HostedToolbar` in
+`hosted-toolbar.js`. `accepted_path` follows `destination_path` and `result_path`.
+
 Page access (2026-12-08, GC-000 §11.150). Use `page` on the root GramlotBuilder.
 Source Bags use the existing node spelling `root_builder` (Python) or
 `rootBuilder` (JavaScript), including the root passed to main.

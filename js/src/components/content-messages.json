@@ -59,6 +59,26 @@
     "pl": "Link",
     "pt": "Ligação"
   },
+  "Hide password": {
+    "it": "Nascondi password",
+    "es": "Ocultar contraseña",
+    "fr": "Masquer le mot de passe",
+    "de": "Passwort ausblenden",
+    "ar": "إخفاء كلمة المرور",
+    "zh": "隐藏密码",
+    "pl": "Ukryj hasło",
+    "pt": "Ocultar palavra-passe"
+  },
+  "Show password": {
+    "it": "Mostra password",
+    "es": "Mostrar contraseña",
+    "fr": "Afficher le mot de passe",
+    "de": "Passwort anzeigen",
+    "ar": "إظهار كلمة المرور",
+    "zh": "显示密码",
+    "pl": "Pokaż hasło",
+    "pt": "Mostrar palavra-passe"
+  },
   "HTML content": {
     "it": "Contenuto HTML",
     "es": "Contenido HTML",

@@ -3,7 +3,7 @@ import {fileURLToPath} from 'node:url';
 import {build} from 'esbuild';
 import {chromium, webkit} from 'playwright';
 
-const theme = fileURLToPath(new URL('../themes/gramlot-base/theme.css',import.meta.url));
+const theme = fileURLToPath(new URL('../../themes/gramlot-base/theme.css',import.meta.url));
 const bundle = await build({bundle:true,write:false,format:'esm',loader:{'.css':'text'},stdin:{
     resolveDir:fileURLToPath(new URL('../src/',import.meta.url)),
     contents:`
@@ -48,11 +48,18 @@ for (const engine of [chromium,webkit]) {
         assert.equal(await color(),'rgb(30, 20, 10)');
         await scheme('light');
         assert.equal(await color(),'rgb(250, 245, 240)');
-        await slider.press('Home');
-        assert.equal(await color(),'rgb(255, 255, 255)');
-        await scheme('dark');
-        await slider.press('End');
-        assert.equal(await color(),'rgb(0, 0, 0)');
+        for (const mode of ['light','dark']) {
+            await scheme(mode);
+            await slider.press('Home');
+            let previous = -1;
+            for (let step = -4; step <= 4; step++) {
+                if (step > -4) await slider.press('ArrowRight');
+                const [r,g,b] = (await color()).match(/\d+/g).map(Number);
+                assert.ok(r > g && g > b, mode + ' keeps the orange tint at ' + step);
+                assert.ok(g > previous, mode + ' gets lighter at ' + step);
+                previous = g;
+            }
+        }
         await page.reload();
         await page.addStyleTag({path:theme});
         await page.addScriptTag({type:'module',content:bundle.outputFiles[0].text});
@@ -65,14 +72,14 @@ for (const engine of [chromium,webkit]) {
             getComputedStyle(document.body).getPropertyValue('--gramlot-color-primary').trim());
         const brand = await primary();
         assert.ok(brand);
-        assert.equal(await color(),'rgb(0, 0, 0)');
+        assert.equal(await color(),'rgb(54, 36, 18)');
         for (let i=0;i<4;i++) await slider.press('ArrowLeft');
         assert.equal(await color(),'rgb(30, 20, 10)');
         await tint.fill('#cccccc');
         assert.equal(await color(),'rgb(20, 20, 20)');
         assert.equal(await primary(),brand);
         await slider.press('End');
-        assert.equal(await color(),'rgb(0, 0, 0)');
+        assert.equal(await color(),'rgb(36, 36, 36)');
         assert.deepEqual(errors,[]);
         console.log(engine.name(),'passed');
     } finally { await browser.close(); }
