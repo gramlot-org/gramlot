@@ -28,6 +28,13 @@ the browser checks passed but a wheel test imported the repository script.
 It now imports the same functions from gramlot.localization. The installed
 npm suite also exercises the hosted toolbar, frame messages and FrameGrid.
 
+[Package qualification](https://github.com/gramlot-org/gramlot/actions/runs/52251114904)
+passed on 1e1fc363 (1,906 s measured, peak additional disk use 4,268 MiB).
+Python 3.12.16 and Node 22.24.0 with npm 10.9.9 passed the installed
+distribution checks (198 Python tests, one expected failure, 739 JS tests).
+All three downloaded files matched the run hashes recorded in
+`.github/release-notes/v0.7.2.sha256`. Promotion is separate from qualification.
+
 <a id="gc-070-grid-list-templates"></a>
 ### Grid list and cell templates · 2026-12-27
 
