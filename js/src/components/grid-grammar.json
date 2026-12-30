@@ -355,6 +355,17 @@
             "default": null
           },
           {
+            "name": "subtotal",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "B"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "totalize",
             "kind": "keyword_only",
             "role": "attribute",

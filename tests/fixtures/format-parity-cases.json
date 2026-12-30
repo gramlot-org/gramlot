@@ -1,6 +1,16 @@
 {
   "_comment": "Format cases run by js/tests/format-parity.test.js in JavaScript and Python. A case with 'python' and 'browser' is a known difference, for the reason in 'difference': Python gives one of the two texts, or the same text as JavaScript; 'browser' is the text of Node 23 (CLDR 47). The texts depend on the CLDR version of Babel and of the JavaScript runtime, so the two sides can also be equal.",
   "format": [
+    {"value": {"R": 0}, "options": {"pattern": "#,###.00", "locale": "it-IT"}},
+    {"value": {"R": 0.25}, "options": {"pattern": "#,###.00", "locale": "it-IT"}},
+    {"value": {"R": -0.25}, "options": {"pattern": "#,###.00", "locale": "it-IT"}},
+    {"value": {"R": 5502.36}, "options": {"pattern": "#,###.00", "locale": "it-IT"}},
+    {"value": {"R": -10001}, "options": {"pattern": "#,###.00", "locale": "it-IT"}},
+    {"value": {"R": 0}, "options": {"pattern": "#,###.00", "locale": "en-US"}},
+    {"value": {"R": 0.25}, "options": {"pattern": "#,###.00", "locale": "en-US"}},
+    {"value": {"R": -0.25}, "options": {"pattern": "#,###.00", "locale": "en-US"}},
+    {"value": {"R": 5502.36}, "options": {"pattern": "#,###.00", "locale": "en-US"}},
+    {"value": {"R": -10001}, "options": {"pattern": "#,###.00", "locale": "en-US"}},
     {"value": {"R": 12345.5}, "options": {"pattern": "#,##0.00", "locale": "it-IT"}},
     {"value": {"R": 12345.5}, "options": {"pattern": "#,##0.00", "locale": "en-US"}},
     {"value": {"R": 1234.5}, "options": {"pattern": "#,##0.00", "locale": "de-CH"}, "python": {"text": "1'234.50"}, "browser": {"text": "1’234.50"}, "difference": "CLDR 49 (Babel 2.19) groups de-CH with U+0027; CLDR 47 (Node 23, Babel 2.18) with U+2019. The difference is the CLDR version."},

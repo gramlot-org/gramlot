@@ -1831,10 +1831,10 @@ gramlot.format(0, {pattern: '0.00;;(0.00)', locale: 'it-IT', mask: '{} €'})
 gramlot.format(null) // ""
 ```
 
-Supported numeric skeletons contain one or more integer `0` digits, or `#,##0`
+Supported numeric skeletons contain one or more integer `0` digits, or `#,##0` or `#,###`
 for grouping, optionally followed by a decimal point and required `0` / optional
 `#` fractional digits (required digits come first). Examples: `0000`, `0.00`,
-`0.0##`, `#,##0.00`. Decimal rounding and locale symbols use
+`0.0##`, `#,##0.00`. The invoice pattern `#,###.00` displays zero as `0.00` and a quarter as `0.25` in en-US. Decimal rounding and locale symbols use
 [Intl.NumberFormat](https://tc39.es/ecma402/#sec-intl.numberformat).
 This is a bounded [Unicode pattern](https://unicode.org/reports/tr35/tr35-numbers.html#Number_Format_Patterns)
 subset, not full LDML support.

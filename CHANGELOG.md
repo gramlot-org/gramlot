@@ -11,6 +11,11 @@ in `.github/release-notes/`.
 
 ### Added
 
+- Configure Grid views with typed formulas, quick edits, advanced column
+  attributes and Python export. Save personal defaults and favorites
+  with a host-provided view store. Configure ordered group subtotals
+  and field drops with Shift.
+
 - Switch between authorized applications with `AppSwitcher`. An optional
   Home appears at startup. Each app loads on first use and retains its
   work while you switch. Apps share appearance settings and keep their
@@ -22,6 +27,10 @@ in `.github/release-notes/`.
   are excluded by default (#400).
 
 ### Changed
+
+- Grid accepts grouped decimal patterns such as `#,###.00` and keeps the
+  previous format when an invalid edit is submitted. The configurator
+  explains where totals are available when the footer is hidden.
 
 - Editor options use two columns when space permits and a single column
   on narrow screens in both the IDE and standalone CodeMirror editors (#403).

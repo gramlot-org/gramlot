@@ -16,7 +16,7 @@ SVG_NS = "http://www.w3.org/2000/svg"
 BINDING_ATTRIBUTES = frozenset({
     "default", "default_value", "live", "group", "visible", "action", "fire", "ask", "_ask", "_ask_if", "_ask_title", "_ask_onCancel",
     "if", "else", "_init", "_onStart", "_onBuilt", "_delay", "_timing", "_userChanges",
-    "remote", "_cachedRemote", "_onRemote", "_onCalling", "_waitingMessage", "onComplete", "onFinish", "onCancel", "onClose", "onEnd", "onChecked", "onDrag", "onDrop", "dropTargetCb", "onDragEnd",
+    "remote", "_cachedRemote", "_onRemote", "_onCalling", "_waitingMessage", "onComplete", "onFinish", "onCancel", "onClose", "onEnd", "onChecked", "onDroppedColumn", "onDrag", "onDrop", "dropTargetCb", "onDragEnd",
     "dropTarget", "dropTypes", "dragTags", "dropTags", "effectAllowed", "dropEffect", "dragClass",
 })
 BINDING_ATTRIBUTE_PREFIXES = ("default_", "attr_", "fire_", "connect_on", "subscribe_", "selfsubscribe_", "formsubscribe_", "remote_")
@@ -82,6 +82,12 @@ def require_no_script_attributes(node, attrs, prefixes=()):
                 raise ValueError(f"script '{node.label}': '{name}' must be literal Source; script code and URLs cannot come from Data")
     if attrs.get("onEnd") is not None and (node.node_tag.lower() != "transformpane" or not (node._get_meta("gramlot_component") or {}).get("parameters", {}).get("onEnd")):
         raise ValueError("onEnd is only supported on transformPane")
+    if attrs.get("onDroppedColumn") is not None:
+        handler = attrs["onDroppedColumn"]
+        if (not (node._get_meta("gramlot_component") or {}).get("parameters", {}).get("onDroppedColumn")
+                or not isinstance(handler, str) or handler in ("null", "true", "false")
+                or not re.fullmatch(r"[A-Za-z_$][\w$]*(?:\.[A-Za-z_$][\w$]*)*", handler, re.ASCII)):
+            raise ValueError("onDroppedColumn requires a named grid Logic method")
     if attrs.get("onChecked") is not None and not (node._get_meta("gramlot_component") or {}).get("parameters", {}).get("onChecked"):
         raise ValueError("onChecked is only supported on a component that declares it")
     if attrs.get("onComplete") is not None and node.node_tag not in ("uploader", "imageUploader"):
