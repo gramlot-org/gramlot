@@ -1,4 +1,26 @@
 # 225 · Naming and proxy conventions
+<a id="gc-225-invoice-configurator"></a>
+**Invoice configurator · 2026-12-30.** Owner confirmations in session
+01a2c852-95f6-72a2-a99e-8aaccd5c090d:
+
+- “Confermo viewStore e questa separazione”. Optional FrameGrid `viewStore`
+  selects authenticated server views by user, page and grid. Favorites and
+  defaults belong to that scope. Only grids without this service use local views.
+  “Confermo il metodo dati e le sei operazioni”. The value names a page
+  data method for `list`, `load`, `save`, `delete`, `favorite` and `default`.
+  The host supplies identity and page. Trial adapters persist in PostgreSQL.
+  “Confermo le identità di prova dell’host”. Use two host-assigned test
+  identities across all three adapters. Rust HTTP login is outside this trial.
+- “Confermo subtotal per gruppo completo”. The nonnumeric column flag
+  `subtotal` closes a group at each value change in visible order. Sum all
+  `totalize` columns across the whole run, including across provider windows.
+  “Confermo l’estensione di selection_totals”. `selection_totals` adds
+  `subtotal`, `start` and `count`. The response `subtotals` keys closing
+  rows by position within the full selection. Reject obsolete revisions.
+- “Confermo shiftKey e onDroppedColumn”. Drop context carries `shiftKey`.
+  Optional `onDroppedColumn` names trusted application logic. The server
+  validates fields, builds the projection and computes aggregates.
+
 <a id="gc-225-selection-source"></a>
 **Rust virtual selection.** The owner confirmed “Sì, usa source e table”
 (decision 14b57bb4) for `VirtualSelectionStore`. The `source` callback returns

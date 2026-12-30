@@ -22,7 +22,7 @@ function valueRows(records) {
     return rows;
 }
 
-async function mount(t, {tools, language = null, page = null, editable = true, mode = 'values', hierarchical = null, records = [{name:'Beta', quantity:2, price:3}, {name:'Alpha', quantity:1, price:5}, {name:'Gamma', quantity:4, price:1}]}) {
+async function mount(t, {tools, rpc=null, language = null, page = null, editable = true, mode = 'values', hierarchical = null, records = [{name:'Beta', quantity:2, price:3}, {name:'Alpha', quantity:1, price:5}, {name:'Gamma', quantity:4, price:1}]}) {
     const printed = [];
     const virtualConsole = new VirtualConsole();
     virtualConsole.on('jsdomError', error => printed.push(error.message));
@@ -35,6 +35,7 @@ async function mount(t, {tools, language = null, page = null, editable = true, m
     window.HTMLDialogElement.prototype.close = function() { this.open = false; };
     const app = new Gramlot({document:window.document, transport:false, collections, sourceLanguage:language ? 'en' : null, locale:'en-US'});
     grid.registerCommands(app);
+    if (rpc) t.mock.method(app.rpc,'call',rpc);
     const errors = [];
     t.mock.method(app.src.binding, 'reportError', error => errors.push(error.message));
     t.after(() => { app.dispose(); window.close(); });
@@ -720,4 +721,44 @@ test('picker stays open across consecutive drops and closes on confirmation', as
     assert.equal(f.rows.length, 3);
     assert.ok(!f.app.data.getNode(id));
     assert.deepEqual(f.errors, []);
+});
+
+test('viewStore restores defaults across documents without reading or writing local views',async t=>{
+    const stores=new Map(), actions=[];
+    const mountUser=async user=>mount(t,{tools:{configuratorPalette:true,viewStore:'views'},rpc:async(kind,method,params)=>{
+        assert.equal(kind,'data');
+        assert.equal(method,'views');
+        const {grid,action,name,layout,enabled}=params;
+        assert.ok(grid);
+        assert.equal('user' in params,false);
+        actions.push(action);
+        const key=JSON.stringify([user,grid]);
+        if (!stores.has(key)) stores.set(key,new Map());
+        const views=stores.get(key);
+        if (action==='list') return JSON.stringify([...views.values()].map(({name,favorite,default:base})=>({name,favorite,default:base})));
+        if (action==='load') return views.get(name).layout;
+        if (action==='save') views.set(name,{name,layout});
+        else if (action==='delete') views.delete(name);
+        else views.get(name)[action]=enabled;
+        return true;
+    }});
+    const f=await mountUser('alice');
+    const heading=f=>f.app.data.getItem(f.gridNode.getAttr('structpath')+'.view_0.rows_0').getNodes()[0].getAttr('name');
+    await f.click('configuratorPalette');await f.click('edit');
+    const id=f.app.data.keys().find(key=>key.startsWith('columns_'));
+    f.app.data.getItem(id+'.rows').getNodes()[0].staticValue.setItem('name','Private');
+    await tick();
+    for (const action of ['save','favorite','default']) {
+        await f.click('configuratorPalette');await f.click(action==='save'?'save':'load');
+        await f.answer(action==='save'?{view:'My view'}:{operation:action});
+    }
+    const second=await mountUser('alice');
+    assert.equal(heading(second),'Private');
+    const other=await mountUser('bob');
+    assert.equal(heading(other),'Name');
+    assert.deepEqual(actions,['list','list','save','list','favorite','list','default','list','load','list']);
+    assert.equal(f.window.localStorage.length,0);
+    await second.click('configuratorPalette');await second.click('delete');await second.answer();
+    assert.equal(heading(await mountUser('alice')),'Name');
+    assert.deepEqual([...f.errors,...second.errors,...other.errors],[]);
 });

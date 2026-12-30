@@ -2386,5 +2386,45 @@
     "zh": "页脚文字",
     "pl": "Tekst stopki",
     "pt": "Texto do rodapé"
+  },
+  "Favorite": {
+    "it": "Preferito",
+    "es": "Favorito",
+    "fr": "Favori",
+    "de": "Favorit",
+    "ar": "المفضلة",
+    "zh": "收藏",
+    "pl": "Ulubione",
+    "pt": "Favorito"
+  },
+  "Default view": {
+    "it": "Vista predefinita",
+    "es": "Vista predeterminada",
+    "fr": "Vue par défaut",
+    "de": "Standardansicht",
+    "ar": "العرض الافتراضي",
+    "zh": "默认视图",
+    "pl": "Widok domyślny",
+    "pt": "Vista predefinida"
+  },
+  "Action": {
+    "it": "Azione",
+    "es": "Acción",
+    "fr": "Action",
+    "de": "Aktion",
+    "ar": "إجراء",
+    "zh": "操作",
+    "pl": "Działanie",
+    "pt": "Ação"
+  },
+  "Invalid style.": {
+    "it": "Stile non valido.",
+    "es": "Estilo no válido.",
+    "fr": "Style non valide.",
+    "de": "Ungültiger Stil.",
+    "ar": "نمط غير صالح.",
+    "zh": "样式无效。",
+    "pl": "Nieprawidłowy styl.",
+    "pt": "Estilo inválido."
   }
 }

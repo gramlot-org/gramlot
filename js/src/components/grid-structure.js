@@ -4,7 +4,7 @@ import {formulaDefinitions} from './grid-formulas.js';
 
 const TYPES = new Set(['T', 'B', 'L', 'R', 'N', 'D', 'H', 'DHZ']);
 const COLUMN_KEYS = new Set(['tag', 'field', 'field_getter', 'name', 'title', 'dtype', 'width', 'align', 'format', 'columnset', 'white_space', 'max_height', 'edit', 'editDisabled', 'check', 'checked', 'checkedField', 'checkStateField', 'hierarchical',
-    'formula', 'calculated', 'hidden', 'totalize', 'footer_value', 'footer_format', ...cellStyles]);
+    'formula', 'calculated', 'hidden', 'subtotal', 'totalize', 'footer_value', 'footer_format', ...cellStyles]);
 const COLUMN_PARAMETER = /^(?:formula_[A-Za-z_$][\w$]*|range_[A-Za-z0-9_]+)$/;
 const GROUP_KEYS = new Set(['tag', 'code', 'name', ...setStyles]);
 
@@ -245,6 +245,8 @@ function requireFormulaAttributes(attrs) {
         throw new TypeError(`grid ${attrs.field}: calculated and formula_<name> require a formula`);
     }
     for (const key of ['calculated', 'hidden']) if (attrs[key] != null && typeof attrs[key] !== 'boolean') throw new TypeError(`grid ${key} must be a boolean`);
+    if (attrs.subtotal != null && (typeof attrs.subtotal !== 'boolean' || (attrs.subtotal && ['L','R','N'].includes(attrs.dtype))))
+        throw new TypeError('grid subtotal requires a nonnumeric column and a boolean flag');
     if (attrs.totalize != null && typeof attrs.totalize !== 'boolean' && (typeof attrs.totalize !== 'string' || !attrs.totalize)) {
         throw new TypeError('grid totalize requires a boolean or a Data path');
     }

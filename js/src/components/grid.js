@@ -52,6 +52,8 @@ export const Grid = defineComponent({
     name: 'grid', tag: 'gramlot-grid', base: Container, dragSource: true, sourceContext: true, subTags: 'struct,div,menu',
     variants: [{name:'list', css:gridListStyles}],
     parameters: {draggable: {dtype:'B', default:false, binding:'read'}, columnFilters: {dtype:'B', default:false, binding:'read'}, setFilter: {dtype:'T', default:'', binding:'read'}, windowInfo: {dtype:'X', nullable:true, default:null, binding:'read'},
+        viewStore: {dtype:'T', nullable:true, default:null},
+        onDroppedColumn: {dtype:'T', nullable:true, default:null},
         saveMethod: {dtype:'T', nullable:true, default:null},
         loading: {dtype:'B', default:false, binding:'read'},
         viewport: {dtype:'X', nullable:true, default:null, binding:'write'},
@@ -394,7 +396,10 @@ export const Grid = defineComponent({
                 }
             }
             for (const [label, row] of this.#rows) {
-                changed = this.#rowLayout.measure(label, row.getBoundingClientRect().height) || changed;
+                let height = row.getBoundingClientRect().height;
+                for (let next = row.nextElementSibling; next?.getAttribute('part') === 'subtotal'; next = next.nextElementSibling)
+                    height += next.getBoundingClientRect().height;
+                changed = this.#rowLayout.measure(label, height) || changed;
             }
             if (changed && this.#visibleLabels.length) {
                 // Keep the same visible row while estimated heights become exact.
@@ -455,6 +460,7 @@ export const Grid = defineComponent({
                 } else {
                     this.#renderRows(rows, columns, start);
                 }
+                this.#footer.project(labels,start,this.#rows);
                 this.#windowStart = start; this.#windowEnd = end;
                 this.#scheduleLayout();
             }
@@ -516,7 +522,7 @@ export const Grid = defineComponent({
             this.#context = context;
             this.#cellTemplates = new GridCellTemplates(context.sourceNode, this.#body);
             this.#formulas = new GridFormulas(context.sourceNode);
-            this.#footer = new GridFooter(context.sourceNode, context.format, this.#bodyViewport.parentElement);
+            this.#footer = new GridFooter(context.sourceNode, context.format, this.#bodyViewport.parentElement, () => this.#renderWindow(true));
             this.#selection = new GridSelection(context, {view:() => ({getRows:() => this.#selectableRows()}), store:() => this.#collectionStore(),
                 mode:() => this.#selectionMode(), rowData:node => this.#rowData(node)});
             this.#tools = new GridTools(context, {columns:() => this.#structure.columns, rows:(scope, closedBranches) => this.#scopeRows(scope, closedBranches),
@@ -608,7 +614,7 @@ export const Grid = defineComponent({
                 this.#pendingFull = false;
                 this.#pendingRows.clear();
                 try {
-                    if (full || this.#hierarchy) this.#project();
+                    if (full || this.#hierarchy || this.#structure.columns.some(c=>c.subtotal)) this.#project();
                     // View values (#, += and their dependents) of other rows can change too.
                     else this.#projectRows(this.#formulas.viewFields.size ? [...this.#rows.keys()] : labels);
                 } catch (error) {
@@ -703,6 +709,7 @@ export const Grid = defineComponent({
                     field => this.#cellEditor.holdsField(field),
                     field => this.#collectionView.columnFilter(field) !== null || this.#collectionView.columnRange(field) !== null,
                     visible => this.#tools.checkColumnSelection(model.editableColumns(visible)));
+                if (model.columns.length) this.#tools.loadDefault();
             }
             // The grid takes the height of its rows; a max_height style caps it and the body scrolls.
             this.toggleAttribute('data-auto-height', this.parameters.autoHeight);
@@ -714,7 +721,7 @@ export const Grid = defineComponent({
                 this.#renderHeader(model);
                 this.#signature = signature;
             }
-            this.#footer.requestTotals(info, model.formulas.definitions);
+            this.#footer.prepare(info, model.formulas.definitions, rows, this.#formulas);
             this.#declareDerived(structureChanged);
             this.#columnFilters.update(this.#collectionView, model.columns, this.parameters.columnFilters, this.#context.format);
             if (!this.#hierarchy) this.#renderSort();

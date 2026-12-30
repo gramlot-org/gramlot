@@ -770,6 +770,8 @@ Collection: **grid**. Browser element: `gramlot-grid`.
 | `columnFilters` | B | False | read | — |
 | `setFilter` | T | '' | read | — |
 | `windowInfo` | X or None | None | read | — |
+| `viewStore` | T or None | None | — | — |
+| `onDroppedColumn` | T or None | None | — | — |
 | `saveMethod` | T or None | None | — | — |
 | `loading` | B | False | read | — |
 | `viewport` | X or None | None | write | — |
@@ -5040,6 +5042,7 @@ Additional positional arguments: `False`; additional keyword arguments: `True`.
 | `formula` | keyword_only | T | None | [] |
 | `calculated` | keyword_only | B | None | [] |
 | `hidden` | keyword_only | B | None | [] |
+| `subtotal` | keyword_only | B | None | [] |
 | `totalize` | keyword_only | B / T | None | [] |
 | `footer_value` | keyword_only | T | None | [] |
 | `footer_format` | keyword_only | T | None | [] |

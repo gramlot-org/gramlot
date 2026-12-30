@@ -1,3 +1,4 @@
+import {callLogic} from '../binding/hooks.js';
 import {GridPicker} from './grid-picker.js';
 import {gridText} from './grid-messages.js';
 import {openConfigurator} from './grid-configurator.js';
@@ -169,8 +170,13 @@ function registerFieldsTree(runtime) {
                 node.SET('.selection',null);
             }
         }
-        place(node,{dropValues,path,placement}) {
-            return add(node, dropValues.nodeattr, {target:path ?? null, placement});
+        place(node,context) {
+            const {dropValues,path,placement,shiftKey}=context;
+            const data=dropValues.nodeattr;
+            const handler=node.getAttr('onDroppedColumn');
+            if (handler) return callLogic(runtime,node,handler,{...context,data,column:path,
+                fieldcellattr:shiftKey ? data : null});
+            return add(node,data,{target:path ?? null,placement});
         }
         remove(node,{dropValues}) { publish({field:dropValues.gridcolumn,placement:'remove'}); }
     }
@@ -268,6 +274,15 @@ export class GridTools {
 
     get source() { return this.#context.sourceNode; }
     get runtime() { return this.source.rootBuilder.binding; }
+
+    #initialized=false;
+    loadDefault() {
+        if (this.#initialized || this.source.getAttr('viewStore')==null ||
+            this.source.getAttr('selfsubscribe_configuratorPalette')) return;
+        this.#initialized=true;
+        openConfigurator(this.runtime,this.#context,gridColumnPalette(this.source),'initial')
+            .catch(error=>this.#context.reportError(error,'Grid tool'));
+    }
 
     quickEdit(field,code) {
         if (!this.source.getAttr('frameTarget') || this.source.getAttr('selfsubscribe_configuratorPalette') ||

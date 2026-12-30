@@ -33,8 +33,8 @@ export function formulaDefinitions(columns) {
         }
         let typed = null;
         if (!special && column.calculated && ['B','D','T'].includes(column.dtype)) {
-            const names = new Set(columns.map(c=>c.field));
-            for (const name of parameters.keys()) names.add(name);
+            const names = new Map(columns.map(c=>[c.field,c.dtype]));
+            for (const name of parameters.keys()) names.set(name,undefined);
             typed = typedFormula(formula,column.dtype,names);
         }
         let arithmetic = null;
@@ -152,6 +152,17 @@ export function rangeCondition(text, fields, field) {
 // User-authored expressions share the bounded range grammar. Never compile them as JS.
 export function typedFormula(code,dtype,fields) {
     const tree=parseArithmetic(code,true), references=new Set();
+    function resultType(node) {
+        if (node.type==='string') return 'T';
+        if (node.kind==='name') return fields.get(node.value);
+        if (node.kind==='number') return 'N';
+        if (node.kind==='unary') return node.operator==='!' ? 'B' : 'N';
+        if (!Object.hasOwn(OPERATORS,node.operator)) return 'B';
+        if (node.operator==='+' && (resultType(node.left)==='T'||resultType(node.right)==='T')) return 'T';
+        return 'N';
+    }
+    const result=resultType(tree);
+    if (result && result!==dtype) throw new TypeError('Formula result does not match '+dtype);
     if (dtype==='D' && tree.kind!=='name') throw new TypeError('Date formulas require a date field');
     const evaluate=compileExpression(tree,name=>{
         if (!fields.has(name)) throw new TypeError('Unknown formula field: '+name);

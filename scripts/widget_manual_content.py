@@ -867,7 +867,26 @@ a snapshot leaves the current layout in place.
   and the current sort order are outside the structure.
 * **Save** updates this Grid immediately. Drag a row to change column order
   or use **−** to remove the selected column. Closing retains current changes.
-  **Save view** persists a named layout in this browser for this page and Grid.
+  **Save view** persists a named layout in this browser for this page and Grid
+  when the page does not specify a service.
+* Set `viewStore` on FrameGrid to the name of a page data method. The method
+  receives `grid` and `action`. The host supplies the authenticated user and
+  the page. Validate the grid against that page. Never accept a user or page
+  from the caller. Return a JSON string for `list` (entries with `name`,
+  `favorite`, `default`) and `load` (the layout named by `name`). Accept
+  `save` with `name` and a JSON `layout`, `delete` with `name`, and `favorite`
+  or `default` with `name` and boolean `enabled`. Only one view can be the
+  default per user, page and grid. The grid loads that view at startup.
+  A configured service never reads or writes local views.
+* Select **Subtotals** on a nonnumeric column to close each consecutive run
+  of equal values in view order. The sum uses the columns marked **Total**.
+  With a paged selection, `selection_totals` receives `subtotal` (field names),
+  `start` and `count`. The server verifies the revision and returns
+  `subtotals` keyed by zero-based closing position. Each entry is a list of
+  fields and their values in total plan order. A group can span pages.
+* A DB field drop passes `shiftKey` to the optional named Logic handler
+  `onDroppedColumn`. The handler receives the destination column, placement
+  and field metadata. The server verifies projections and aggregations.
 * **Column sets** defines a code and heading. Assign the code to adjacent
   columns using the inline selector. **Styles** controls the shared heading.
   **Cell styles** sets defaults for the member cells. A column's own styles

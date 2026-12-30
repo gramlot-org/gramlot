@@ -127,6 +127,46 @@
             "default": null
           },
           {
+            "name": "viewStore",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "onDroppedColumn",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "union",
+              "items": [
+                {
+                  "kind": "dtype",
+                  "dtype": "T"
+                },
+                {
+                  "kind": "dtype",
+                  "dtype": "NN"
+                }
+              ]
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
             "name": "saveMethod",
             "kind": "keyword_only",
             "role": "attribute",
@@ -806,6 +846,16 @@
               "nullable": true,
               "default": null,
               "binding": "read"
+            },
+            "viewStore": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null
+            },
+            "onDroppedColumn": {
+              "dtype": "T",
+              "nullable": true,
+              "default": null
             },
             "saveMethod": {
               "dtype": "T",
@@ -1958,6 +2008,17 @@
           },
           {
             "name": "hidden",
+            "kind": "keyword_only",
+            "role": "attribute",
+            "annotation": {
+              "kind": "dtype",
+              "dtype": "B"
+            },
+            "has_default": true,
+            "default": null
+          },
+          {
+            "name": "subtotal",
             "kind": "keyword_only",
             "role": "attribute",
             "annotation": {

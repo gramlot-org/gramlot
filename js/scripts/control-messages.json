@@ -249,7 +249,17 @@
         "Pick records",
         "Add",
         "Add and close",
-        "Select"
+        "Select",
+        "Invalid format for {column}.",
+        "Totals are calculated in Data. Enable the grid footer to display them.",
+        "Advanced",
+        "Copy Python",
+        "Footer format",
+        "Footer text",
+        "Favorite",
+        "Default view",
+        "Action",
+        "Invalid style."
     ],
     "editor": [
         "Could not generate the Typst preview.",

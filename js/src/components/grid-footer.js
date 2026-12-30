@@ -1,4 +1,5 @@
 import {addNumeric, sameValue} from './grid-formulas.js';
+import {gridText} from './grid-messages.js';
 import {randomId} from '../random-id.js';
 import {cellText} from './grid-rows.js';
 
@@ -28,24 +29,85 @@ export class GridFooter {
     #result;
     #selected;
     #reader;
+    #closures = new Map();
+    #refresh;
+    #inserted = [];
+
+    prepare(info, definitions, rows, reader) {
+        this.#reader = reader;
+        const groups = this.#columns.filter(c=>c.subtotal);
+        const sums = this.#columns.filter(c=>c.totalize);
+        const window = groups.length && info ? {subtotal:groups.map(c=>c.field),start:info.start,count:rows.length} : {};
+        this.requestTotals(info, definitions, window);
+        if (info) return;
+        this.#closures.clear();
+        if (!sums.length) return;
+        for (const {field,field_getter} of groups) {
+            let values = sums.map(()=>0);
+            for (const [i,row] of rows.entries()) {
+                for (const [j,column] of sums.entries()) {
+                    if (values[j] === null) continue;
+                    try {
+                        const raw = reader.value(row,column.field);
+                        values[j] = addNumeric(values[j],typeof raw === 'boolean' ? Number(raw) : raw);
+                    } catch { values[j] = null; }
+                }
+                if (i+1 < rows.length && sameValue(reader.value(row,field_getter ?? field),reader.value(rows[i+1],field_getter ?? field))) continue;
+                if (!this.#closures.has(i)) this.#closures.set(i,[]);
+                this.#closures.get(i).push({field,values});
+                values = sums.map(()=>0);
+            }
+        }
+    }
+
+    project(labels, start, mounted) {
+        for (const row of this.#inserted) row.remove();
+        this.#inserted = [];
+        if (!this.#closures.size) return;
+        for (const [i,label] of labels.entries()) {
+            let anchor = mounted.get(label);
+            for (const {field,values} of this.#closures.get(start+i) ?? []) {
+                const row = this.#row.cloneNode(true);
+                row.setAttribute('part','subtotal');
+                row.style.fontWeight = 'bold';
+                let index = 0;
+                for (const column of this.#columns) {
+                    const cell = row.querySelector('td[data-field="'+column.field+'"]');
+                    cell.removeAttribute('title');
+                    cell.removeAttribute('aria-invalid');
+                    cell.textContent = column.field === field ? gridText(row.ownerDocument,'Subtotals') :
+                        column.totalize ? this.#totalText(column,values[index++]) : '';
+                }
+                anchor.after(row);
+                anchor = row;
+                this.#inserted.push(row);
+            }
+        }
+    }
+
+    #totalText(column,total) {
+        return total == null ? '—' : cellText(total, {...column, dtype:column.dtype === 'B' ? 'L' : column.dtype,
+            format:column.footer_format ?? (column.dtype === 'B' ? undefined : column.format)}, this.#format);
+    }
 
     disconnect() {
         if (this.#pending) this.source.rootBuilder.binding.gramlot.unsubscribe(this.#pending);
+        this.#closures.clear();
         this.#pending = this.#signature = this.#remote = this.#result = null;
     }
 
     // Expand only arithmetic definitions already parsed by the Grid. Resolve
     // references transitively, so the server never receives authored JS.
-    requestTotals(info, definitions) {
+    requestTotals(info, definitions, window = {}) {
         const columns = this.#columns.filter(c=>c.totalize);
         if (!info || !columns.length) { this.disconnect(); return; }
-        const signature = JSON.stringify([info.revision,columns.map(c=>c.field),
+        const signature = JSON.stringify([info.revision,window,columns.map(c=>c.field),
             [...definitions].map(([key,v])=>[key,v.formula])]);
         if (this.#signature === signature) return;
         this.disconnect();
         this.#signature = signature;
         this.#remote = new Map(columns.map(c=>[c.field,null]));
-        if (!info.sum_columns) return;
+        if (!info.sum_columns || window.count === 0) return;
         let remaining = 512;
         function expand(tree) {
             if (!tree || --remaining < 0) throw new Error('Unsupported selection formula');
@@ -66,13 +128,18 @@ export class GridFooter {
             if (result.error) this.#result = new Error(result.error);
             else columns.forEach((c,i)=>this.#remote.set(c.field,result.values[i]));
             this.update(this.#reader,[],this.#selected);
+            if (!result.error && window.subtotal) {
+                this.#closures = new Map(Object.entries(result.subtotals).map(([i,v])=>[Number(i),v]));
+                this.#refresh();
+            }
         });
-        app.publish({topic:'selection_totals',server:true},{request,revision:info.revision,plan});
+        app.publish({topic:'selection_totals',server:true},{request,revision:info.revision,plan,...window});
     }
     #errors = new Map();
 
     /** The footer frame is placed after `anchor` while the footer is displayed. */
-    constructor(source, format, anchor) {
+    constructor(source, format, anchor, refresh) {
+        this.#refresh = refresh;
         this.#source = source;
         this.#format = format;
         this.#anchor = anchor;
@@ -165,8 +232,7 @@ export class GridFooter {
                     catch (error) { total = null; this.#errors.set(column.field,error); }
                 }
                 if (total == null) { text = this.#pending ? '…' : '—'; problem = this.#errors.get(column.field)?.message ?? 'Selection total unavailable'; }
-                else text = cellText(total, {...column, dtype:column.dtype === 'B' ? 'L' : column.dtype,
-                    format:column.footer_format ?? (column.dtype === 'B' ? undefined : column.format)}, this.#format);
+                else text = this.#totalText(column,total);
             } else if (index === 0 && text === '') text = selected ? 'Subtotal' : this.#caption === true ? 'Total' : this.#caption;
             if (cell.textContent !== text) cell.textContent = text;
             if (problem === null) { cell.removeAttribute('title'); cell.removeAttribute('aria-invalid'); }

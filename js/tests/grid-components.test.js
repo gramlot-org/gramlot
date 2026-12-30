@@ -1847,3 +1847,20 @@ test('counts select a fresh category in each language and interpolate only once'
     doc.documentElement.lang = 'zh';
     assert.equal(gridText(doc, '{#} field', {count:1}), '1 个字段');
 });
+
+test('DB drops carry the Shift modifier to a named column handler',t=>{
+    const f=fixture(t,{attrs:{onDrag:'gridFields.header',draggable:true,onDroppedColumn:'invoice.column'}});
+    const seen=[];
+    class Invoice { column(node,context){seen.push(context);} }
+    f.app.src.logicRegistry.register(Invoice,{group:'invoice',resource:'test:invoice'});
+    const {group,method}=f.app.src.logicRegistry.resolve('gridFields.place',f.source);
+    const data={fieldpath:'state',dtype:'T'};
+    for(const shiftKey of [true,false]){
+        method.call(group,f.source,{dropValues:{nodeattr:data},shiftKey,path:'code',placement:'after'});
+        const context=seen.at(-1);
+        assert.equal(context.column,'code');
+        assert.equal(context.data,data);
+        assert.equal(context.shiftKey,shiftKey);
+        assert.equal(context.fieldcellattr,shiftKey?data:null);
+    }
+});

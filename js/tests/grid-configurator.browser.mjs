@@ -32,7 +32,7 @@ async function qualify(browser,width,lang) {
         await button('Grid configurator').click();
         await button(name).click();
     };
-    const amounts=grid.locator('tbody td[data-field=total]');
+    const amounts=grid.locator('tbody tr[data-row] td[data-field=total]');
     const colors=()=>amounts.evaluateAll(nodes=>nodes.map(node=>getComputedStyle(node).color));
     const totals=lang==='it-IT'?['27.502,36','2.750,24','30.252,60']:['27,502.36','2,750.24','30,252.60'];
     await page.route('https://invoice.test/**',route=>route.fulfill({contentType:'text/html',
@@ -98,6 +98,13 @@ async function qualify(browser,width,lang) {
             await condition.press('Enter');
             await button('Save').click();
             await tab('Range').waitFor({state:'hidden'});
+            await button('Edit State').click();
+            await tab('General').click();
+            await page.getByText('Subtotals',{exact:true}).click();
+            await button('Save').click();
+            const sum=grid.locator('tr[part=subtotal] td[data-field=total]');
+            await sum.waitFor();
+            assert.equal(await sum.textContent(),totals[0]);
             await palette.getByRole('button',{name:'Close window'}).click();
             await choose('Save view');
             await ask.first().fill('Invoice');
@@ -108,6 +115,7 @@ async function qualify(browser,width,lang) {
             await button('Confirm').click();
             const band=grid.locator('th[scope=colgroup]');
             await band.waitFor();
+            assert.equal(await sum.textContent(),totals[0]);
             assert.equal(await band.evaluate(el=>getComputedStyle(el).backgroundColor),'rgb(201, 26, 0)');
             assert.equal(await amounts.first().evaluate(el=>getComputedStyle(el).backgroundColor),'rgba(255, 107, 107, 0.3)');
             assert.deepEqual(await colors(),[red,red,red,base,green]);

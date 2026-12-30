@@ -16,10 +16,21 @@ seven columns and the original threshold. The focused tests include the
 picker. Node 26.15.1 and Babel 2.19.0 agree on the numeric cases but differ
 on the space before the Bulgarian year suffix in the date-pattern test.
 
-Open work includes authenticated personal views and user isolation, subtotal
-semantics for nonnumeric columns, DB field drop modifiers and callbacks,
-three-provider PostgreSQL qualification and the hosted suite. No release
-acceptance is implied.
+GC-225 records the owner confirmations. The named drop handler and Shift
+modifier, six view operations and ordered subtotals are implemented. The
+focused runs passed 233 JS tests, 140 Python tests and five subtests.
+Chromium and WebKit also restored subtotal settings on reopening.
+Hosted PostgreSQL run [52824526204](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/52824526204)
+verified 500 rows, a 250-row branch, decimal expressions and window closures
+on the three adapters. Python passed 478 tests with three skips. The trial
+uses host-assigned identities, without Rust HTTP authentication.
+[52825486308](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/52825486308)
+passed cross-adapter view persistence before the Node package tests found
+development-only exports missing in the published dependency. Use the
+adapter's source setup on GitHub Actions for that suite.
+Core run 52822574492 identified missing control catalog entries during
+regeneration. The source catalog is now updated. Hosted requalification
+and Master review remain open. No release acceptance is implied.
 
 <a id="gc-070-editor-options"></a>
 ### Editor options · #403

@@ -17,8 +17,8 @@ function validateExpression(cell, fields, windowed, tr) {
     const code = cell.formula.trim();
     if (code.length>2048) throw new Error(tr('Formula too long.'));
     if (['B','T','D'].includes(cell.dtype)) {
-        const names=new Set(fields);
-        for (const key of Object.keys(cell)) if (key.startsWith('formula_')) names.add(key.slice(8));
+        const names=new Map(fields);
+        for (const key of Object.keys(cell)) if (key.startsWith('formula_')) names.set(key.slice(8),undefined);
         typedFormula(code,cell.dtype,names);
         return;
     }
@@ -75,7 +75,7 @@ function draft(struct, model, view, context) {
         const row = new Bag({sort:rank < 0 ? 0 : (rank+1)*(criteria[rank].direction === 'd' ? -1 : 1),
             unsortable:!sortable || Boolean(windowed && a.formula) || Boolean(a.check) || model.formulas.viewFields.has(a.field),field:a.field, dtype:a.dtype ?? 'T', name:a.name ?? a.field,
             key:cell.label, position:rows.length+1, formula:a.formula ?? '',
-            existing:true,totalLocked:typeof a.totalize==='string'||!['N','L','R','B'].includes(a.dtype),fixed:a.calculated !== true, visible:!a.hidden, totalize:Boolean(a.totalize),
+            subtotal:Boolean(a.subtotal),subtotalLocked:['N','L','R'].includes(a.dtype)||Boolean(windowed && a.formula),existing:true,totalLocked:typeof a.totalize==='string'||!['N','L','R','B'].includes(a.dtype),fixed:a.calculated !== true, visible:!a.hidden, totalize:Boolean(a.totalize),
             locked:typeof a.totalize === 'string' ? 'fixed' : !['N','L','R','B'].includes(a.dtype) ? 'hidden' : null});
         const rules=new Bag();
         for (const r of cellRanges(a,struct.getItem('info.ranges'))?.getNodes() ?? [])
@@ -92,18 +92,24 @@ function draft(struct, model, view, context) {
 }
 
 function configured(struct, data, palette, tr, app) {
+    function style(key,value) {
+        if (typeof value !== 'string') throw new TypeError(tr('Invalid style.'));
+        if (key.endsWith('background') && !/^(?:#[\da-f]{3,4}|#[\da-f]{6}|#[\da-f]{8}|[a-z]+|(?:rgb|hsl)a?\([\d.,% /+-]+\)|var\(--[\w-]+\))$/i.test(value))
+            throw new TypeError(tr('Invalid style.'));
+        return value;
+    }
     const next = struct.deepcopy(), ranges=new Bag(), sets = new Bag(), cells = new Bag();
     for (const node of data.getItem('headers.sets').getNodes()) {
         const get = key => node.staticValue.getItem(setPath(key));
         const code = get('code');
         if (!code || !/^[a-zA-Z][\w-]*$/.test(code) || sets.getNode(code)) throw new TypeError(tr('Use a unique column set code.'));
         const attrs = {tag:'columnset',code,name:get('name') || code};
-        for (const key of setStyles) if (get(key)) attrs[key] = get(key);
+        for (const key of setStyles) if (get(key)) attrs[key] = style(key,get(key));
         sets.setItem(code,null,attrs);
     }
     const rows = [...data.getItem('rows').getNodes()];
     const sorting = new Map();
-    const fields = new Set(rows.map(n=>n.staticValue.getItem('field')));
+    const fields = new Map(rows.map(n=>[n.staticValue.getItem('field'),n.staticValue.getItem('dtype')]));
     rows.sort((a,b) => a.staticValue.getItem('position') - b.staticValue.getItem('position'));
     for (const node of rows) {
         const get = key => node.staticValue.getItem(cellPath(key));
@@ -119,7 +125,7 @@ function configured(struct, data, palette, tr, app) {
         attrs.name = get('name');
         attrs.hidden = !get('visible');
         for (const key of styles) {
-            if (get(key)) attrs[key] = get(key);
+            if (get(key)) attrs[key] = style(key,get(key));
             else delete attrs[key];
         }
         if (attrs.format && attrs.format !== original?.getAttr('format')) {
@@ -138,6 +144,7 @@ function configured(struct, data, palette, tr, app) {
                 throw new Error(tr('Invalid format for {column}.',{column:attrs.name}));
             }
         }
+        if (get('subtotal') || attrs.subtotal) attrs.subtotal = Boolean(get('subtotal'));
         if (!get('locked')) attrs.totalize = !['T','D'].includes(attrs.dtype) && Boolean(get('totalize'));
         if (attrs.calculated === true && attrs.formula !== get('formula')) {
             const formula = get('formula');
@@ -171,7 +178,7 @@ function configured(struct, data, palette, tr, app) {
 
 // Persist only editable presentation values. Never deserialize Source attributes,
 // event handlers, bindings or server expressions from browser storage.
-const properties = ['field','name','dtype','formula','position','sort',...styles];
+const properties = ['field','subtotal','name','dtype','formula','position','sort',...styles];
 const setKeys = ['code','name',...setStyles];
 
 function viewDescriptor(data) {
@@ -194,7 +201,7 @@ function restoreView(data,record, tr) {
             throw new Error(tr('Missing source column: {field}', {field}));
         const key=prior ? prior.label : 'calc_'+randomId();
         const row=prior ? prior.staticValue : new Bag({key,field,dtype,existing:true,fixed:false,locked:null,unsortable:data.getItem('windowed')});
-        for (const k of ['name','position','sort','visible','totalize',...styles]) row.setItem(cellPath(k),item[k]);
+        for (const k of ['name','position','sort','visible','totalize','subtotal',...styles]) row.setItem(cellPath(k),item[k]);
         if (!row.getItem('fixed')) row.setItem('formula',formula);
         const ranges=new Bag();
         for (const [i,rule] of (item.ranges ?? []).entries())
@@ -346,6 +353,7 @@ function content(dialog, group, id, store, data, tr, footer) {
     const flags=general.div({display:'flex',gap:'16px',align_items:'center'});
     flags.checkbox({value:'^.visible',label:tr('Visible')});
     flags.div({hidden:'^.totalLocked'}).checkbox({value:'^.totalize',label:tr('Total')});
+    flags.div({hidden:'^.subtotalLocked'}).checkbox({value:'^.subtotal',label:tr('Subtotals')});
     field(appearance,'width',tr('Width'));
     field(appearance,'format',tr('Format'));
     appearance.filteringSelect({value:'^.align',lbl:tr('Alignment'),values:`start:${tr('Start')},center:${tr('Center')},end:${tr('End')}`});
@@ -465,38 +473,77 @@ export async function openConfigurator(runtime, context, palette, action='edit',
     }
     if (action !== 'edit') {
         const browser=app.src.renderer.destination.ownerDocument.defaultView;
-        const key='gramlot.grid.views.'+JSON.stringify([browser.location.pathname,source.getAttr('id') || source.fullpath]);
-        const views=new Map(JSON.parse(browser.localStorage.getItem(key) || '[]'));
-        const saving=action==='save';
-        if (!saving && !views.size) throw new Error(tr('No saved views for this grid.'));
+        const method=source.getAttr('viewStore');
+        const grid=source.getAttr('id') || source.fullpath;
+        const key='gramlot.grid.views.'+JSON.stringify([browser.location.pathname,grid]);
+        const call=(action,params={})=>app.rpc.call('data',method,{grid,action,...params});
+        const current=()=>app.data.getItem(path)===struct && palette.structure===model;
+        const saving=action==='save', initial=action==='initial';
+        // Never consult browser storage for a page with an authenticated service.
+        const views=method==null ? new Map(JSON.parse(browser.localStorage.getItem(key) || '[]')) : null;
+        const entries=views ? [...views.keys()].map(name=>({name})) : JSON.parse(await call('list'));
+        if (!current()) return;
+        const valid=name=>typeof name==='string' && name.trim() && !/[:,\r\n]/.test(name);
+        if (!entries.every(item=>valid(item.name))) throw new Error(tr('Enter a view name without commas or colons.'));
+        let name;
+        if (initial) {
+            name=entries.find(item=>item.default)?.name;
+            if (!name) return;
+        }
         const active=source.getRelativeData('._fieldsTree.viewName');
-        const field={name:'view',lbl:tr('View name')};
-        if (!saving) Object.assign(field,{tag:'select',values:[...views.keys()].join(',')});
-        const title={load:tr('Load view'),save:tr('Save view'),delete:tr('Delete view')}[action];
-        const answer=await runtime.askDialog.show(runtime.bindingFor(source),{title,fields:[field]},
-            {view:views.has(active)?active:saving?'':views.keys().next().value});
-        if (!answer) return;
-        const name=answer.view?.trim();
-        if (!name || /[:,\n]/.test(name)) throw new Error(tr('Enter a view name without commas or colons.'));
-        if (app.data.getItem(path)!==struct) throw new Error(tr('Grid changed. Reopen the view menu.'));
+        if (!initial) {
+            if (!saving && !entries.length) throw new Error(tr('No saved views for this grid.'));
+            const field={name:'view',lbl:tr('View name')};
+            if (!saving) Object.assign(field,{tag:'select',values:entries.map(item=>
+                item.name+':'+(item.favorite?'★ ':'')+item.name+(item.default?' · '+tr('Default view'):'')).join(',')});
+            const fields=[field];
+            if (!views && action==='load') fields.push({name:'operation',tag:'select',lbl:tr('Action'),
+                values:'load:'+tr('Load view')+',favorite:'+tr('Favorite')+' ±,default:'+tr('Default view')+' ±'});
+            const title={load:tr('Load view'),save:tr('Save view'),delete:tr('Delete view')}[action];
+            const answer=await runtime.askDialog.show(runtime.bindingFor(source),{title,fields},
+                {view:entries.some(item=>item.name===active)?active:saving?'':entries[0].name,operation:'load'});
+            if (!answer) return;
+            name=answer.view?.trim();
+            if (!valid(name)) throw new Error(tr('Enter a view name without commas or colons.'));
+            if (!current()) throw new Error(tr('Grid changed. Reopen the view menu.'));
+            if (!views && action==='load' && ['favorite','default'].includes(answer.operation)) {
+                const item=entries.find(entry=>entry.name===name);
+                await call(answer.operation,{name,enabled:!item[answer.operation]});
+                return;
+            }
+        }
         const report=source.getAttr('onDrop')==='gridFields.group' && source.getRelativeData('.state');
-        if (saving && report) {
-            const {tree,counter,plan}=report.asDict();
-            views.set(name,{tree,counter,plan,layout:viewDescriptor(draft(struct,model,view,context))});
-        } else if (saving) views.set(name,viewDescriptor(draft(struct,model,view,context)));
-        else if (action==='delete') views.delete(name);
-        else if (report) {
-            loadGroupedView(app,context,path,palette,views.get(name),id,report.getItem('revision'), tr);
+        if (saving || action==='delete') {
+            let record;
+            if (saving) {
+                record=viewDescriptor(draft(struct,model,view,context));
+                if (report) {
+                    const {tree,counter,plan}=report.asDict();
+                    record={tree,counter,plan,layout:record};
+                }
+            }
+            if (views) {
+                if (saving) views.set(name,record);
+                else views.delete(name);
+                browser.localStorage.setItem(key,JSON.stringify([...views]));
+            } else {
+                await call(action,{name,...(saving?{layout:JSON.stringify(record)}:{})});
+                if (!current()) return;
+            }
+        } else {
+            const record=views ? views.get(name) : JSON.parse(await call('load',{name}));
+            if (!current()) return;
+            if (report) {
+                loadGroupedView(app,context,path,palette,record,id,report.getItem('revision'), tr);
+            } else {
+                const base=declarations.get(struct) ?? struct;
+                const data=draft(base,model,view,context);
+                restoreView(data,record,tr);
+                const {next,order}=configured(base,data,palette,tr,app);
+                sort(order);
+                app.data.setItem(path,next);
+            }
         }
-        else {
-            const base=declarations.get(struct) ?? struct;
-            const data=draft(base,model,view,context);
-            restoreView(data,views.get(name), tr);
-            const {next,order}=configured(base,data,palette, tr, app);
-            sort(order);
-            app.data.setItem(path,next);
-        }
-        if (action!=='load') browser.localStorage.setItem(key,JSON.stringify([...views]));
         if (action!=='delete' || active===name)
             source.setRelativeData('._fieldsTree.viewName',action==='delete'?tr('Base view'):name);
         return;
@@ -610,7 +657,7 @@ export async function openConfigurator(runtime, context, palette, action='edit',
         const form=store();
         if (!await form.requestLoad(NEWRECORD)) return;
         const row=form.session.data;
-        for (const [key,value] of Object.entries({dtype:'N',width:'130px',color:'',background:'',sort:0,visible:true,totalize:false,
+        for (const [key,value] of Object.entries({dtype:'N',width:'130px',color:'',background:'',sort:0,visible:true,totalize:false,subtotal:false,subtotalLocked:true,
             position:data.getItem('rows').length+1,fixed:false,unsortable:data.getItem('windowed')})) row.setItem(cellPath(key),value);
     }
     async function commit() {
@@ -622,6 +669,8 @@ export async function openConfigurator(runtime, context, palette, action='edit',
                 if (!/^[a-zA-Z][a-zA-Z0-9_]*$/.test(field || '') || field in Object.prototype ||
                     rows.getNodes().some(n=>n.staticValue.getItem('field')===field)) throw new Error(tr('Enter a unique field name.'));
                 if (!formulaTypes.includes(row.getItem('dtype'))) throw new Error(tr('Type')+' · '+formulaTypes.join(', '));
+                row.setItem('totalLocked',['T','D'].includes(row.getItem('dtype')));
+                row.setItem('subtotalLocked',data.getItem('windowed') || ['L','N','R'].includes(row.getItem('dtype')));
                 row.setItem('existing',true);
             }
             if (!row.getItem('fixed') && !row.getItem('formula')?.trim()) throw new Error(tr('Enter a formula.'));
