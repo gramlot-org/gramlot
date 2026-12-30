@@ -1,4 +1,17 @@
 # 070 · Release and current development status
+
+<a id="gc-070-app-switcher"></a>
+### AppSwitcher
+
+The owner confirmed the AppSwitcher API in the Gramlot Master session.
+The Python and JavaScript candidates extend MultiFramePage with an authorized
+catalog, optional initial Home and persistent frames. Focused checks cover
+first selection, lazy loading, frame identity and widget sharing. All 15
+Python and 53 JavaScript checks passed. Studio verified Home, focus, deferred
+loading, retained work and reload on Chromium and WebKit in the first pilot.
+Hosted qualification and the full Studio preference check remain open.
+See GC-350 and GC-225.
+
 <a id="gc-070-autinsert"></a>
 ### multiValueEditor autinsert · 2026-12-30 · #404
 

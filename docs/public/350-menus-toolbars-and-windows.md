@@ -1140,3 +1140,42 @@ These rules apply:
 Keep one SettingsPane in the host. Bind the fields of the active application to
 `preferences` in a section of `settings(options)`. Declare the host sections
 first. SettingsPane adds Appearance last.
+
+<a id="gc-350-app-switcher"></a>
+### Switch between applications
+
+Use AppSwitcher for independent same-origin applications. The server builds
+an ordered Bag for the signed-in user in apps(). Only include permitted entries
+and display metadata. Each destination must enforce its own authorization.
+
+```python
+from genro_bag import Bag
+from gramlot import AppSwitcher
+
+
+class Page(AppSwitcher):
+    title = "Office"
+    shell_id = "office"
+    datapath = "office"
+    theme_group = "office"
+
+    def apps(self):
+        apps = Bag()
+        apps.set_item("orders", None, title="Orders", url="/orders/",
+                      icon="list", description="Review open orders")
+        return apps
+```
+
+Use a stable key starting with a letter or underscore, followed by letters,
+digits, underscores or hyphens. Use root-relative paths. Set logo_url for the
+brand image. The optional home(self, pane) builds a welcomePane for first
+entry only. The reserved key home stays out of the menu. Without Home the
+first permitted app opens. An empty catalog loads no app.
+
+The native bar uses brand, *, appNavigation. Selection writes .active.
+Each frame loads on first selection and stays mounted until the launcher
+closes or reloads. Extensions to behavior(shell) call the inherited method.
+Each application owns its commands and preferences. The host acknowledges
+toolbar offers without importing private settings. Theme, Style and Widgets
+are shared in both directions. Set the same theme_group on standalone pages
+for shared saved appearance. JavaScript uses logoUrl, shellId and themeGroup.

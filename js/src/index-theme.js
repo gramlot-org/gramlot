@@ -10,6 +10,10 @@ import {appearanceStyles, paletteStyles, themeProfiles} from './index-page-style
 export const THEME_READY = 'index:theme-ready';
 export const THEME_SET = 'index:theme-set';
 const THEME_CHANGE = 'index:theme-change';
+const WIDGET_CHANGE = 'index:widget-change';
+const widgetFields = [...Object.keys(widgetSettings), ...customWidgetColors];
+const validWidget = (field, value) => customWidgetColors.includes(field)
+    ? isWidgetColor(value) : Object.hasOwn(widgetSettings, field) && widgetSettings[field].includes(value);
 const STYLE_CHANGE = 'index:style-change';
 export const THEMES = new Set(['auto', 'light', 'dark']);
 export const APPEARANCES = new Set(Object.keys(appearanceStyles));
@@ -66,6 +70,7 @@ const complete = values => values && keys.every(key => valid(key, values[key])) 
  */
 export class PageTheme {
     #app; #document; #window; #origin; #style; #original; #current; #inherited = false;
+    #widgetListeners = [];
     #extra = {};
     #themes = catalogue({});
     #saveUser;
@@ -125,12 +130,32 @@ export class PageTheme {
             this.#extra = message.styleThemes;
             this.#inherited = true;
             this.#ownProfiles();
+            if (message.widgets) {
+                this.#receiveWidgets(message.widgets);
+                if (!this.#widgetListeners.length) {
+                    for (const field of widgetFields) {
+                        const path = '_gramlot.settings.' + field;
+                        this.#widgetListeners.push(this.#app.src.binding.router.register({
+                            path, recipient:{receive:() => {
+                                const value = this.#app.data.getItem(path);
+                                if (!this.#projecting && validWidget(field, value)) {
+                                    this.#post(this.#window.parent, {type:WIDGET_CHANGE, field, value});
+                                }
+                            }},
+                        }));
+                    }
+                }
+            }
             this.#apply(message);
             return;
         }
-        if (![THEME_READY, THEME_CHANGE, STYLE_CHANGE].includes(message.type)) return;
+        if (![THEME_READY, THEME_CHANGE, STYLE_CHANGE, WIDGET_CHANGE].includes(message.type)) return;
         if (!this.#frames().some(frame => frame.contentWindow === event.source)) return;
-        if (message.type === THEME_READY && this.#current) this.#post(event.source, {type:THEME_SET, styleThemes:this.#extra, ...this.#current});
+        if (message.type === WIDGET_CHANGE && this.#shareWidgets && validWidget(message.field, message.value)) {
+            const path = '_gramlot.settings.' + message.field;
+            if (this.#app.data.getItem(path) !== message.value) this.#app.data.setItem(path, message.value);
+        }
+        if (message.type === THEME_READY && this.#current) this.#post(event.source, this.#snapshot());
         if (message.type === STYLE_CHANGE && this.#current) this.#edit(message.key,message.value);
         if (message.type === THEME_CHANGE && valid(message.key, message.value) && (this.#indexes.size || this.#inherited)) {
             this.#change(message.key, message.value);
@@ -290,40 +315,54 @@ export class PageTheme {
                 }
             }
         } finally { this.#projecting = false; }
-        for (const frame of this.#frames()) this.#post(frame.contentWindow, {type:THEME_SET, styleThemes:this.#extra, ...this.#current});
+        for (const frame of this.#frames()) this.#post(frame.contentWindow, this.#snapshot());
     }
-    // Widget defaults use the Data copy channel of the index. Only the owner persists them.
+    get #shareWidgets() {
+        return this.#widgetListeners.length > 0 || [...this.#indexes].some(entry => entry.shareWidgets);
+    }
+    #snapshot() {
+        const message = {type:THEME_SET, styleThemes:this.#extra, ...this.#current};
+        if (this.#shareWidgets) message.widgets = this.#widgets();
+        return message;
+    }
+    #widgets() {
+        const values = {};
+        for (const field of widgetFields) {
+            const value = this.#app.data.getItem('_gramlot.settings.' + field);
+            if (validWidget(field, value)) values[field] = value;
+        }
+        return values;
+    }
+    #receiveWidgets(saved) {
+        this.#projecting = true;
+        try {
+            for (const field of widgetFields) {
+                const path = '_gramlot.settings.' + field;
+                if (validWidget(field, saved[field]) && this.#app.data.getItem(path) !== saved[field]) {
+                    this.#app.data.setItem(path, saved[field]);
+                }
+            }
+        } finally { this.#projecting = false; }
+    }
+    #broadcastWidgets() {
+        if (!this.#shareWidgets || !this.#current) return;
+        for (const frame of this.#frames()) this.#post(frame.contentWindow, this.#snapshot());
+    }
     #restoreWidgets(key) {
         try {
             const saved = JSON.parse(this.#window.localStorage.getItem(key));
-            if (!saved) return;
-            this.#projecting = true;
-            try {
-                for (const field of customWidgetColors) {
-                    if (isWidgetColor(saved[field])) this.#app.data.setItem('_gramlot.settings.'+field,saved[field]);
-                }
-                for (const [field, options] of Object.entries(widgetSettings)) {
-                    const path = '_gramlot.settings.' + field;
-                    if (options.includes(saved[field]) && this.#app.data.getItem(path) !== saved[field]) {
-                        this.#app.data.setItem(path, saved[field]);
-                    }
-                }
-            } finally { this.#projecting = false; }
+            if (saved) {
+                this.#receiveWidgets(saved);
+                this.#broadcastWidgets();
+            }
         } catch (error) {
             if (error.name !== 'SecurityError' && !(error instanceof SyntaxError)) throw error;
         }
     }
     #saveWidgets(key) {
         if (this.#projecting) return;
-        const values = {};
-        for (const [field, options] of Object.entries(widgetSettings)) {
-            const value = this.#app.data.getItem('_gramlot.settings.' + field);
-            if (options.includes(value)) values[field] = value;
-        }
-        for (const field of customWidgetColors) {
-            const value = this.#app.data.getItem('_gramlot.settings.'+field);
-            if (isWidgetColor(value)) values[field] = value;
-        }
+        const values = this.#widgets();
+        this.#broadcastWidgets();
         try { this.#window.localStorage.setItem(key, JSON.stringify(values)); }
         catch (error) { if (!['SecurityError','QuotaExceededError'].includes(error.name)) throw error; }
     }
@@ -366,7 +405,7 @@ export class PageTheme {
     mount(path) {
         const group = this.#app.data.getItem(`${path}.themeGroup`);
         const key = 'gramlot.index.theme:' + (group == null ? this.#window.location.pathname : `group:${group}`);
-        const entry = {path,key};
+        const entry = {path,key,shareWidgets:this.#app.data.getItem(path+'.shareWidgets') === true};
         if (!this.#inherited) {
             this.#extra = this.#app.data.getItem(path+'.styleThemes')?.asDict(false,false,true) ?? {};
             this.#themes = catalogue(this.#extra);
@@ -433,6 +472,8 @@ export class PageTheme {
             if (this.#original === null) this.#document.documentElement.removeAttribute('data-theme');
             else this.#document.documentElement.setAttribute('data-theme', this.#original);
         }
+        for (const listener of this.#widgetListeners) listener.close();
+        this.#widgetListeners = [];
         this.#indexes.clear();
     }
 }

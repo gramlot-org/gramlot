@@ -22,3 +22,11 @@ export class MultiFramePage extends FramePage {
     center(pane: any): void;
     behavior(shell: any): void;
 }
+
+export class AppSwitcher extends MultiFramePage {
+    static logoUrl: string | null;
+    apps(): import('@genrojs/bag').Bag;
+    home?(pane: any): void;
+    slot_brand(bar: any): void;
+    slot_appNavigation(bar: any): void;
+}
