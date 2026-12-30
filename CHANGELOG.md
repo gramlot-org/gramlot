@@ -7,11 +7,24 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+## [0.7.3] — 2026-12-30
+
+### Added
+
+- Switch between authorized applications with `AppSwitcher`. An optional
+  Home appears at startup. Each app loads on first use and retains its
+  work while you switch. Apps share appearance settings and keep their
+  other preferences separate (#406).
+- Place an introduction beside actions and recent work with `welcomePane`.
+  The panels stack in reading order on narrow screens (#398).
+- Add several records to an editable FrameGrid with the `picker` slot.
+  Search, select and drag rows without closing the picker. Assigned keys
+  are excluded by default (#400).
+
 ### Changed
 
 - Editor options use two columns when space permits and a single column
   on narrow screens in both the IDE and standalone CodeMirror editors (#403).
-
 - In multiValueEditor, enter a name and choose its type in the last row.
   The editor focuses the new value and keeps unfinished entries out of Data.
   Property rows are more compact and show plain type codes (#404).

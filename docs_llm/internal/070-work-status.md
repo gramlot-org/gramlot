@@ -6,7 +6,8 @@
 Python and JavaScript now use the same responsive formlet. The local
 Chromium and WebKit checks passed for the IDE and independent documents,
 including resizing, 390 px, light and dark schemes and enlarged text.
-The hosted suite now exercises both entry points.
+The hosted suite now exercises both entry points. Run 52783345313 passed
+on 26e21264 before PR #407 merged into develop.
 
 
 <a id="gc-070-app-switcher"></a>
@@ -18,7 +19,9 @@ catalog, optional initial Home and persistent frames. Focused checks cover
 first selection, lazy loading, frame identity and widget sharing. All 15
 Python and 53 JavaScript checks passed. Studio verified Home, focus, deferred
 loading, retained work and reload on Chromium and WebKit in the first pilot.
-Hosted qualification and the full Studio preference check remain open.
+Studio confirmed the five-app pilot on Chromium and WebKit, including
+shared Theme, Style and Widgets, isolated private preferences and reconnect.
+Core run 52733717870 passed on 8a4c45b8. PR #406 merged as d12c64a0.
 See GC-350 and GC-225.
 
 <a id="gc-070-autinsert"></a>
