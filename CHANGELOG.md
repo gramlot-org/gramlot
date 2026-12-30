@@ -9,6 +9,9 @@ in `.github/release-notes/`.
 
 ### Changed
 
+- Editor options use two columns when space permits and a single column
+  on narrow screens in both the IDE and standalone CodeMirror editors (#403).
+
 - In multiValueEditor, enter a name and choose its type in the last row.
   The editor focuses the new value and keeps unfinished entries out of Data.
   Property rows are more compact and show plain type codes (#404).

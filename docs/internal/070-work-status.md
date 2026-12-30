@@ -1,5 +1,14 @@
 # 070 · Release and current development status
 
+<a id="gc-070-editor-options"></a>
+### Editor options · #403
+
+Python and JavaScript now use the same responsive formlet. The local
+Chromium and WebKit checks passed for the IDE and independent documents,
+including resizing, 390 px, light and dark schemes and enlarged text.
+The hosted suite now exercises both entry points.
+
+
 <a id="gc-070-app-switcher"></a>
 ### AppSwitcher
 
