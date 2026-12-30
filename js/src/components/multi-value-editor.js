@@ -68,20 +68,15 @@ export function editorLogic(binding) {
     const group = 'multi_value_' + randomId();
     const host = node => binding.gramlot.dom.getDomNode(node.attributeOwnerNode('storepath'));
     class Logic {
-        insert(node) {
-            const name = binding.gramlot.dom.getDomNode(node).readControlValue();
-            if (!name) return;
-            const editor = host(node);
-            if (!editor.insertProperty(name,'T')) {
-                node.SET('#WORKSPACE.error', 'Choose a valid, unused property name.');
-                return;
+        insert(node) { host(node).commitDraft(); }
+        draftKey(node,event) {
+            if (event.isComposing) return;
+            if (event.key === 'Escape') {
+                event.preventDefault();
+                host(node).clearDraft();
+            } else if (event.key === 'Enter' && node.label === 'names' && !event.repeat) {
+                host(node).focusType();
             }
-            node.SET('#WORKSPACE.name', null);
-            node.SET('#WORKSPACE.error', null);
-            editor.focusProperty(name, true);
-        }
-        chooseType(node,event) {
-            host(node).chooseType(node.getAttr('propertyName'),event.target.value);
         }
         step(cell, direction) {
             const field = binding.gramlot.dom.getDomNode(cell.staticValue.getNode('field'));
@@ -128,13 +123,6 @@ function row(pane, spec, attributes, group) {
     const type = line.div({class:'multi-value-type', node_label:'type'});
     const code = spinner && dtype === 'R' ? 'L' : dtype;
     type.span(code,{class:'multi-value-badge',title:typeNames[code]});
-    if (spec.chooseType) {
-        const select = type.select({node_label:'picker',class:'multi-value-picker',propertyName:name,
-            aria_label:'Type of '+label, title:'Type of '+label,connect_onchange:group+'.chooseType'});
-        for (const [key,caption] of Object.entries(typeNames)) {
-            select.option(key+' · '+caption,{value:key,selected:key === dtype});
-        }
-    }
     const cell = line.div({node_label:'cell',class:'multi-value-cell'});
     const control = appendScalarControl(cell,spec,attributes ? '^.?' + name : '^.' + name,group,
         {class:'multi-value-control',box_l_display:'none',box_gap:0});
@@ -222,8 +210,6 @@ export const MultiValueEditor = defineComponent({
                 if (this.#attributes && !useHint && !metadata.dtype && spec.tag === 'numberTextBox') {
                     this.#types.set(name,{dtype:spec.dtype,spinner:spec.spinner,inferred:true});
                 }
-                if (local && value !== '') local.choosing = false;
-                spec.chooseType = local?.choosing === true;
                 rows.push(spec);
             }
             const suggestions = [...fields.keys()].filter(name=>safeName(name) && !present.has(name)).join(',');
@@ -241,16 +227,21 @@ export const MultiValueEditor = defineComponent({
             const pane = builder.wrapSource(fragment);
             let list = pane;
             if (!current) {
-                const sheet = pane.div({node_label:'sheet', _workspace:true, class:'multi-value-sheet'});
+                const sheet = pane.div({node_label:'sheet', class:'multi-value-sheet'});
                 const header = sheet.div({node_label:'heading', class:'multi-value-heading'});
                 header.span('Properties');
                 list = sheet.div({node_label:'rows',datapath:this.parameters.storepath,class:'multi-value-rows'});
                 const add = sheet.div({node_label:'add',class:'multi-value-add'});
-                add.comboBox({node_label:'names',value:'^#WORKSPACE.name',values:suggestions,placeholder:'Property key',
-                    lbl:'Property key',box_l_display:'none',box_gap:0,connect_onchange:group+'.insert'});
-                add.span({class:'multi-value-type'});
-                add.span({class:'multi-value-cell'});
-                sheet.div('^#WORKSPACE.error',{class:'multi-value-error',role:'status'});
+                const events = {connect_onchange:group+'.insert',connect_onkeydown:group+'.draftKey'};
+                add.comboBox({node_label:'names',values:suggestions,placeholder:'Name',
+                    lbl:'Name',box_l_display:'none',box_gap:0,...events});
+                const select = add.select({node_label:'picker',class:'multi-value-picker',
+                    aria_label:'Type',title:'Type',...events});
+                select.option('Type',{value:''});
+                for (const [key,caption] of Object.entries(typeNames)) {
+                    select.option(key+' · '+caption,{value:key});
+                }
+                sheet.div({node_label:'error',class:'multi-value-error',role:'status'});
             }
             for (const spec of rows) row(list,spec,this.#attributes,group);
             const source = binding.gramlot.src.prepareSource(fragment);
@@ -258,12 +249,36 @@ export const MultiValueEditor = defineComponent({
             signatures.set(node,signature);
             (current ?? node).setValue(source);
         }
-        insertProperty(name,dtype) {
+        #draftControl(key) {
+            const node = this.#context.sourceNode;
+            return node.rootBuilder.binding.gramlot.dom.getDomNode(node.staticValue.getNode('sheet.add.'+key));
+        }
+        clearDraft() {
+            this.#draftControl('names').restoreFormValue(null);
+            this.#draftControl('picker').value = '';
+            this.#context.sourceNode.staticValue.getNode('sheet.error').setValue(null);
+        }
+        focusType() {
+            if (this.#draftControl('names').readControlValue()) this.#draftControl('picker').focus();
+        }
+        commitDraft() {
+            const name = this.#draftControl('names').readControlValue();
+            if (!name) return;
+            const dtype = this.#draftControl('picker').value;
+            const metadata = this.#fields().get(name) ?? {};
+            if (!dtype && !metadata.dtype && !metadata.widget) return;
+            if (!this.insertProperty(name,dtype,metadata)) {
+                this.#context.sourceNode.staticValue.getNode('sheet.error').setValue('Choose a valid, unused property name.');
+                return;
+            }
+            this.clearDraft();
+            this.focusProperty(name);
+        }
+        insertProperty(name,dtype,metadata) {
             if (!safeName(name)) return false;
             const target = this.#target;
             if (this.#attributes ? target?.hasAttr(name) : target?.staticValue?.getNode(name)) return false;
-            const metadata = this.#fields().get(name) ?? {dtype};
-            const spec = field(name,null,metadata);
+            const spec = field(name,null,metadata.dtype || metadata.widget ? metadata : {...metadata,dtype});
             if (!spec) return false;
             const value = initialValue(spec);
             const node = this.#context.sourceNode;
@@ -279,35 +294,20 @@ export const MultiValueEditor = defineComponent({
                     else node.data.setItem(path,properties);
                 } else target.staticValue.setItem(name,value);
             }
+            if (!metadata.widget && !metadata.dtype) this.#types.set(name,{dtype:spec.dtype});
             this.#sync();
-            if (!metadata.widget && !this.#fields().get(name)?.dtype) {
-                this.#types.set(name,{dtype:spec.dtype,choosing:value === ''});
-                this.#sync();
-            }
             return true;
         }
-        focusProperty(name, preferType = false) {
+        focusProperty(name) {
             const source = this.#context.sourceNode;
             const row = source.staticValue.getNode('sheet.rows').staticValue.getNode(name);
-            const control = (preferType && row.staticValue.getNode('type.picker')) || row.staticValue.getNode('cell.field');
+            const control = row.staticValue.getNode('cell.field');
             const dom = source.rootBuilder.binding.gramlot.dom;
             // Wait for the browser to finish the Tab or blur that committed the name.
             setTimeout(() => {
                 const element = dom.getDomNode(control);
                 if (this.isConnected && element?.isConnected) element.focus();
             }, 0);
-        }
-        chooseType(name,dtype) {
-            const hint = this.#types.get(name);
-            if (!hint?.choosing || !Object.hasOwn(widgets,dtype)) return;
-            hint.dtype = dtype;
-            hint.choosing = false;
-            const value = initialValue(field(name,null,{dtype}));
-            const target = this.#target;
-            if (this.#attributes) target.setAttr({[name]:value},true,true,false);
-            else target.staticValue.setItem(name,value);
-            this.#sync();
-            this.focusProperty(name);
         }
         removeProperty(name) {
             if (!safeName(name)) return;

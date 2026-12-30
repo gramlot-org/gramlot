@@ -2803,7 +2803,7 @@ Collection: **systools**. Browser element: `gramlot-multi-value-editor`.
 **Data contract.** Set `storepath` to the Data address of a flat Bag (default `rowMode='values'`) or a node whose attributes you want to edit (`rowMode='attributes'`).
 
 
-**Interaction and events.** Edit a value in the Properties table. Confirm a name in the last row to add a property. A new empty row appears below. On the named row, choose a dtype from the badge and enter its value. Fields with a declared type or widget open their value editor directly. Use the remove command on the property row to delete it. Integer fields have step buttons and support the Up and Down arrow keys. Each typed control writes directly to its bound property. External changes update the editor.
+**Interaction and events.** Edit a value in the Properties table. In the last row, enter a name and use Tab or Enter to reach Type. Choosing a type inserts the property, focuses its value and leaves one empty row below (autinsert). A field with a declared type or widget opens its value editor directly. Escape clears a pending entry. The draft stays outside Data. Use the remove command on the property row to delete it. Integer fields have step buttons and support the Up and Down arrow keys. Each typed control writes directly to its bound property. External changes update the editor.
 
 
 **Composition.** The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`.

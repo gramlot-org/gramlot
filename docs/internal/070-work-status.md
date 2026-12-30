@@ -1,4 +1,14 @@
 # 070 · Release and current development status
+<a id="gc-070-autinsert"></a>
+### multiValueEditor autinsert · 2026-12-30 · #404
+
+Candidate based on 2744a890. The last row holds Name and Type
+outside Data until a valid insertion. A declared field supplies its editor.
+Twelve focused tests passed. Chromium and WebKit checked values, attributes
+and nested Bag editing in both themes, with 21 px desktop text rows and
+touch controls at 125% zoom. Studio passed six cases without local overrides, including Visual Editor
+export and reopening .grmlt files with false and zero preserved and drafts excluded.
+
 <a id="gc-070-grid-picker"></a>
 ### FrameGrid picker · 2026-12-28 · #400
 
