@@ -259,7 +259,9 @@
         "Favorite",
         "Default view",
         "Action",
-        "Invalid style."
+        "Invalid style.",
+        "Subtotal",
+        "Selection total unavailable"
     ],
     "editor": [
         "Could not generate the Typst preview.",

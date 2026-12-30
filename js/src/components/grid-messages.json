@@ -2426,5 +2426,25 @@
     "zh": "样式无效。",
     "pl": "Nieprawidłowy styl.",
     "pt": "Estilo inválido."
+  },
+  "Subtotal": {
+    "it": "Subtotale",
+    "es": "Subtotal",
+    "fr": "Sous-total",
+    "de": "Zwischensumme",
+    "ar": "المجموع الفرعي",
+    "zh": "小计",
+    "pl": "Suma częściowa",
+    "pt": "Subtotal"
+  },
+  "Selection total unavailable": {
+    "it": "Totale della selezione non disponibile",
+    "es": "Total de la selección no disponible",
+    "fr": "Total de la sélection indisponible",
+    "de": "Summe der Auswahl nicht verfügbar",
+    "ar": "إجمالي التحديد غير متاح",
+    "zh": "无法计算选中项总计",
+    "pl": "Suma zaznaczenia niedostępna",
+    "pt": "Total da seleção indisponível"
   }
 }

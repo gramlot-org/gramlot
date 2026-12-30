@@ -34,8 +34,16 @@ The owner confirmed “Confermo il solo aggiornamento del test Node” in
 fixture while retaining HTTP save, preview and isolation checks. GC-225
 also records the confirmed single-field metadata and tree context. The
 focused drop and picker checks passed. Core run 52822574492 identified missing control catalog entries during
-regeneration. The source catalog is now updated. Hosted requalification
-and Master review remain open. No release acceptance is implied.
+regeneration. The source catalog is now updated, including localized footer labels.
+[52827857781](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/52827857781)
+passed the native Rust configuration and picker checks, shared PostgreSQL
+date grouping with thresholds and the two-identity browser test on Node
+with Chromium and WebKit. Each engine saved a favorite and default on
+desktop, opened a different identity in the same browser and restored the
+original user's heading at 390 px. Local browser checks also verified
+text, boolean and date creation, and the localized total caption.
+The remaining adapter checks, full core qualification and Master review
+are separate from release acceptance.
 
 <a id="gc-070-editor-options"></a>
 ### Editor options · #403

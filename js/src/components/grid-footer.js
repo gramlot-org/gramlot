@@ -75,8 +75,9 @@ export class GridFooter {
                     const cell = row.querySelector('td[data-field="'+column.field+'"]');
                     cell.removeAttribute('title');
                     cell.removeAttribute('aria-invalid');
-                    cell.textContent = column.field === field ? gridText(row.ownerDocument,'Subtotals') :
-                        column.totalize ? this.#totalText(column,values[index++]) : '';
+                    const text = column.totalize ? this.#totalText(column,values[index++]) : '';
+                    cell.textContent = column.field === field ?
+                        [gridText(row.ownerDocument,'Subtotal'),text].filter(Boolean).join(' ') : text;
                 }
                 anchor.after(row);
                 anchor = row;
@@ -231,9 +232,10 @@ export class GridFooter {
                     try { total = sum(selected,column.field); }
                     catch (error) { total = null; this.#errors.set(column.field,error); }
                 }
-                if (total == null) { text = this.#pending ? '…' : '—'; problem = this.#errors.get(column.field)?.message ?? 'Selection total unavailable'; }
+                if (total == null) { text = this.#pending ? '…' : '—'; problem = this.#errors.get(column.field)?.message ?? gridText(cell.ownerDocument,'Selection total unavailable'); }
                 else text = this.#totalText(column,total);
-            } else if (index === 0 && text === '') text = selected ? 'Subtotal' : this.#caption === true ? 'Total' : this.#caption;
+            } else if (index === 0 && text === '') text = selected ? gridText(cell.ownerDocument,'Subtotal') :
+                this.#caption === true ? gridText(cell.ownerDocument,'Total') : this.#caption;
             if (cell.textContent !== text) cell.textContent = text;
             if (problem === null) { cell.removeAttribute('title'); cell.removeAttribute('aria-invalid'); }
             else { cell.title = problem; cell.setAttribute('aria-invalid', 'true'); }

@@ -14,7 +14,7 @@ import {Gramlot} from './index.js';
 import inputs from './components/inputs.js';
 import layout from './components/layout.js';
 import grid from './components/grid.js';
-const app=new Gramlot({document,transport:false,collections:[inputs,layout,grid],locale:document.documentElement.lang});
+const app=new Gramlot({document,transport:false,sourceLanguage:'en',collections:[inputs,layout,grid],locale:document.documentElement.lang});
 grid.registerCommands(app);
 app.src.startSource(${JSON.stringify(wire)});`}})).outputFiles[0].text;
 
@@ -38,11 +38,12 @@ async function qualify(browser,width,lang) {
     await page.route('https://invoice.test/**',route=>route.fulfill({contentType:'text/html',
         body:'<!doctype html><html lang="'+lang+'"><meta name="viewport" content="width=device-width, initial-scale=1"><main id="gramlot-root"></main></html>'}));
     async function start() {
-        await page.goto('https://invoice.test/');
+        await page.goto('https://invoice.test/?lang='+lang);
         await page.addStyleTag({path:file('../../themes/gramlot-base/theme.css')});
         await page.addScriptTag({type:'module',content:script});
         for (const text of totals) await grid.getByText(text,{exact:true}).waitFor();
         assert.equal(await amounts.count(),5);
+        assert.equal(await grid.locator('tfoot td').first().textContent(),lang==='it-IT'?'Totale':'Total');
     }
     await start();
     const red='rgb(255, 0, 0)', green='rgb(0, 128, 0)';
