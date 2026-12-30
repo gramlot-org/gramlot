@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {build} from 'esbuild';
-import {chromium} from 'playwright';
+import {chromium, webkit} from 'playwright';
 import {fileURLToPath} from 'node:url';
 
 const bundle = await build({bundle:true, write:false, format:'esm', loader:{'.css':'text'}, stdin:{
@@ -74,7 +74,7 @@ try {
         host.style.setProperty('--gramlot-field-background','#101011');
         host.style.setProperty('--gramlot-surface-subtle','#202122');
         host.style.setProperty('--gramlot-editor-keyword','#c3c4c5');
-        host.style.setProperty('--md-sys-color-surface-container-highest','#505152');
+        host.style.setProperty('--gramlot-color-fill-secondary','#505152');
     });
     const changed=await colors();
     assert.deepEqual(changed[1],original[1]);
@@ -82,7 +82,7 @@ try {
     await page.evaluate(()=>{
         const host=window.testEditors.hosts[0];
         for(const key of ['--gramlot-field-background','--gramlot-surface-subtle',
-            '--gramlot-editor-keyword','--md-sys-color-surface-container-highest']) host.style.removeProperty(key);
+            '--gramlot-editor-keyword','--gramlot-color-fill-secondary']) host.style.removeProperty(key);
     });
     assert.deepEqual(await colors(),original);
     await buttons.first().click();
@@ -137,3 +137,68 @@ try {
     assert.deepEqual(errors,[]);
     console.log('Editor options, independent editors, retained state, undo and chat passed');
 } finally { await browser.close(); }
+
+const theme = fileURLToPath(new URL('../../themes/gramlot-base/theme.css',import.meta.url));
+for (const engine of [chromium, webkit]) {
+    const browser = await engine.launch();
+    try {
+        for (const colorScheme of ['light','dark']) {
+            const page = await browser.newPage({colorScheme, viewport:{width:1200,height:800}});
+            const errors = [];
+            page.on('pageerror', error => errors.push(error.message));
+            page.setDefaultTimeout(5000);
+            await page.route('https://options.test/**', route => route.fulfill({
+                contentType:'text/html', body:'<!doctype html><main id="gramlot-root"></main>'}));
+            await page.goto('https://options.test/');
+            await page.addStyleTag({path:theme});
+            await page.addScriptTag({type:'module',content:bundle.outputFiles[0].text});
+            await page.waitForFunction(()=>window.testEditors);
+            await page.locator('.gramlot-editor-options-button button').first().click();
+            const dialog = page.locator('gramlot-dialog dialog[open]');
+            await dialog.waitFor();
+            const grid = page.locator('.gramlot-editor-settings:visible gramlot-formlet');
+            const check = async narrow => {
+                const rows = await grid.evaluate(form => [...form.children].map(element => ({
+                    x:element.offsetLeft,y:element.offsetTop,w:element.offsetWidth,scroll:element.scrollWidth
+                })));
+                assert.ok(await grid.evaluate(form=>form.scrollWidth<=form.clientWidth+1));
+                assert.equal(rows.length,14);
+                assert.ok(rows.every(row => row.scroll <= row.w+1));
+                if (narrow) {
+                    assert.ok(rows.every((row,i)=>!i || row.y>rows[i-1].y));
+                } else {
+                    for (const i of [0,2,5,7,9,11]) assert.equal(rows[i].y, rows[i+1].y);
+                    assert.ok(rows[4].w >= rows[0].w * 2);
+                    assert.ok(await grid.evaluate(form=>form.parentElement.scrollHeight<=form.parentElement.clientHeight+1));
+                }
+            };
+            await check(false);
+            const resize = dialog.getByRole('button',{name:'Resize window'});
+            for (let step=0; step<10; step++) await resize.press('ArrowLeft');
+            await check(true);
+            for (let step=0; step<10; step++) await resize.press('ArrowRight');
+            await check(false);
+            const toggles = grid.getByRole('checkbox');
+            await toggles.first().focus();
+            await page.keyboard.press(engine===webkit && process.platform==='darwin'?'Alt+Tab':'Tab');
+            assert.ok(await toggles.nth(1).evaluate(input=>input.matches(':focus')));
+            await page.keyboard.press('Space');
+            assert.deepEqual(await page.evaluate(()=>window.testEditors.hosts.map(h=>h.parameters.lineWrapping)),[false,true]);
+            await page.setViewportSize({width:390,height:844});
+            await page.waitForFunction(()=>{
+                const box=document.querySelector('gramlot-dialog').shadowRoot.querySelector('dialog').getBoundingClientRect();
+                return box.left>=0 && box.right<=innerWidth;
+            });
+            await check(true);
+            await page.evaluate(()=>document.documentElement.style.fontSize='125%');
+            await check(true);
+            await toggles.last().scrollIntoViewIfNeeded();
+            await toggles.last().click();
+            await page.keyboard.press('Escape');
+            await dialog.waitFor({state:'hidden'});
+            assert.deepEqual(errors,[]);
+            await page.close();
+            console.log(engine.name(), colorScheme, 'desktop, dialog resize, 390px, text zoom and keyboard passed');
+        }
+    } finally { await browser.close(); }
+}

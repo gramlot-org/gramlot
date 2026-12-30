@@ -13,18 +13,19 @@ export function codeMirrorWithOptions(parent, {datapath, value, language = 'text
     commands.toggleButton({icon:'settings', title:'Editor options', aria_label:'Editor options', class:'button--quiet gramlot-editor-options-button',
         value:'^.optionsOpen'});
     const center = pane.contentPane({region:'center', min_height:0});
-    const dialog = center.dialog({open:'^.optionsOpen', title:'Editor options', width:'410px', height:'560px', movable:true, resizable:true});
+    const dialog = center.dialog({open:'^.optionsOpen', title:'Editor options', width:'min(40rem, 94vw)', height:'min(29rem, 92dvh)', movable:true, resizable:true});
     const options = dialog.frame.center;
     options.setAttr({padding:'16px', overflow:'auto', class:'gramlot-editor-settings'});
-    options.filteringSelect({value:themePath, lbl:'Theme', variant:'search', placeholder:'Follow application',
+    const fields = options.formlet({col_min_width:'max(16rem, calc(50% - 8px))', gap:'10px 16px', lbl_position:'TL'});
+    fields.filteringSelect({value:themePath, lbl:'Theme', variant:'search', placeholder:'Follow application',
         values:'light:Light,dark:Dark,one-dark:One Dark,dracula:Dracula,monokai:Monokai,solarized:Solarized Dark'});
-    options.filteringSelect({value:'^.settings.language', lbl:'Language', values:'text:Plain text,python:Python,javascript:JavaScript,typescript:TypeScript,json:JSON,html:HTML,css:CSS,xml:XML,markdown:Markdown,sql:SQL,typst:Typst'});
-    options.numberTextBox({value:'^.settings.indentUnit', lbl:'Indent spaces', min:1, max:16, dtype:'L', validate_notnull:true});
-    options.numberTextBox({value:'^.settings.fontSize', lbl:'Font size', min:8, max:48, dtype:'L', validate_notnull:true});
-    options.textbox({value:'^.settings.fontFamily', lbl:'Font family'});
+    fields.filteringSelect({value:'^.settings.language', lbl:'Language', values:'text:Plain text,python:Python,javascript:JavaScript,typescript:TypeScript,json:JSON,html:HTML,css:CSS,xml:XML,markdown:Markdown,sql:SQL,typst:Typst'});
+    fields.numberTextBox({value:'^.settings.indentUnit', lbl:'Indent spaces', min:1, max:16, dtype:'L', validate_notnull:true});
+    fields.numberTextBox({value:'^.settings.fontSize', lbl:'Font size', min:8, max:48, dtype:'L', validate_notnull:true});
+    fields.textbox({box_grid_column:'1 / -1', value:'^.settings.fontFamily', lbl:'Font family'});
     const labels = {lineNumbers:'Line numbers', lineWrapping:'Wrap lines', folding:'Code folding', bracketMatching:'Match brackets', autoCloseBrackets:'Close brackets and quotes', autoIndent:'Automatic indentation',
         autocompletion:'Local completion', highlightActiveLine:'Highlight current line', highlightSelectionMatches:'Highlight matching selections'};
-    for (const [name, label] of Object.entries(labels)) options.checkbox({value:`^.settings.${name}`, label, display:'block', margin_top:'8px'});
+    for (const [name, label] of Object.entries(labels)) fields.checkbox({value:`^.settings.${name}`, label});
     center.codeMirror({box_height:'100%', ...attributes, value, theme:themePath, height:'100%', ...Object.fromEntries(Object.keys(defaults).map(name => [name, `^.settings.${name}`]))});
     return pane;
 }

@@ -51,6 +51,7 @@ print(b.to_tytx())
 `], {cwd:fileURLToPath(new URL('../..',import.meta.url)),encoding:'utf8'}).trim();
     const {window} = new JSDOM('<main id="gramlot-root"></main>', {url:'https://gallery.test/',pretendToBeVisual:true});
     for (const name of ['window','document','MutationObserver','Window','HTMLElement','Node','getComputedStyle']) globalThis[name] = window[name];
+    Object.defineProperty(window.document, 'fonts', {value:new window.EventTarget()});
     window.ResizeObserver = class {observe(){}unobserve(){}disconnect(){}};
     window.Range.prototype.getClientRects = () => [];
     window.Range.prototype.getBoundingClientRect = () => ({left:0,right:0,top:0,bottom:0,width:0,height:0});
@@ -174,6 +175,7 @@ print(b.to_tytx())
 `], {cwd:fileURLToPath(new URL('../..',import.meta.url)),encoding:'utf8'}).trim();
     const {window} = new JSDOM('<main id="gramlot-root"></main>', {url:'https://gallery.test/',pretendToBeVisual:true});
     for (const name of ['window','document','MutationObserver','Window','HTMLElement','Node','getComputedStyle']) globalThis[name] = window[name];
+    Object.defineProperty(window.document, 'fonts', {value:new window.EventTarget()});
     window.ResizeObserver = class {observe(){}unobserve(){}disconnect(){}};
     window.Range.prototype.getClientRects = () => [];
     window.Range.prototype.getBoundingClientRect = () => ({left:0,right:0,top:0,bottom:0,width:0,height:0});

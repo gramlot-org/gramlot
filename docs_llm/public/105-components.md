@@ -1643,6 +1643,10 @@ code_mirror_with_options(pane, datapath="document", value="^.source",
 
 JavaScript exports `codeMirrorWithOptions(parent, {datapath, value, language, theme, height, ...attributes})` from `@gramlot/gramlot/page`. Python accepts the corresponding keyword arguments. The required `datapath` scopes the composition. Relative editor pointers resolve there. Select **Editor options** on the document toolbar in the IDE or above a standalone editor. The dialog changes the current editor immediately through `.settings` under that instance’s path. Closing the dialog leaves the editor and its settings in place. The caller still controls `readonly` and `disabled`. The helper returns the composed Source pane.
 
+Theme and Language share a row, as do Indent spaces and Font size.
+Font family spans the form. When you narrow the dialog, the settings
+and checkboxes flow into a single column in the same keyboard order.
+
 In **Editor options**, choose a **Theme** or clear the field to **Follow application**.
 A literal `theme` initializes `.settings.theme`. If you supply a binding such as
 `theme="^.palette"`, the selector and editor share that Data path.

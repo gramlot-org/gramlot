@@ -207,6 +207,8 @@ jobs:
         run: node scripts/verify_tab_reload_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
       - name: Browser check of live border splitters and retained content
         run: node scripts/verify_border_browser.mjs python "$PLAYWRIGHT_ENTRY" chromium
+      - name: Check responsive editor settings and independent documents in Chromium and WebKit
+        run: node js/tests/editor-options.browser.mjs
       - name: Browser check of the IndexPage and IdePage coordinators observing Data by path in Chromium and WebKit
         run: node scripts/verify_index_ide_browser.mjs python "$PLAYWRIGHT_ENTRY" chromium webkit
       - name: Browser check of external slider quantization and shared splitter binding
