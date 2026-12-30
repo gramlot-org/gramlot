@@ -174,8 +174,11 @@ function registerFieldsTree(runtime) {
             const {dropValues,path,placement,shiftKey}=context;
             const data=dropValues.nodeattr;
             const handler=node.getAttr('onDroppedColumn');
-            if (handler) return callLogic(runtime,node,handler,{...context,data,column:path,
-                fieldcellattr:shiftKey ? data : null});
+            if (handler) {
+                const treeNode=runtime.gramlot.src.source.getNode(context.source.sourcePath.slice('_root_.'.length));
+                return callLogic(runtime,node,handler,{...context,data,column:path,treeNode,
+                    fieldcellattr:shiftKey && !data.many_path ? data.fieldcellattr ?? null : null});
+            }
             return add(node,data,{target:path ?? null,placement});
         }
         remove(node,{dropValues}) { publish({field:dropValues.gridcolumn,placement:'remove'}); }

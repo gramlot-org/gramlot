@@ -1854,13 +1854,15 @@ test('DB drops carry the Shift modifier to a named column handler',t=>{
     class Invoice { column(node,context){seen.push(context);} }
     f.app.src.logicRegistry.register(Invoice,{group:'invoice',resource:'test:invoice'});
     const {group,method}=f.app.src.logicRegistry.resolve('gridFields.place',f.source);
-    const data={fieldpath:'state',dtype:'T'};
+    const data={fieldpath:'state',dtype:'T',fieldcellattr:{name:'Province',dtype:'T'}};
+    const source={sourcePath:f.source.fullpath};
     for(const shiftKey of [true,false]){
-        method.call(group,f.source,{dropValues:{nodeattr:data},shiftKey,path:'code',placement:'after'});
+        method.call(group,f.source,{dropValues:{nodeattr:data},source,shiftKey,path:'code',placement:'after'});
         const context=seen.at(-1);
         assert.equal(context.column,'code');
         assert.equal(context.data,data);
         assert.equal(context.shiftKey,shiftKey);
-        assert.equal(context.fieldcellattr,shiftKey?data:null);
+        assert.ok(context.treeNode===f.source,source.sourcePath);
+        assert.equal(context.fieldcellattr,shiftKey?data.fieldcellattr:null);
     }
 });

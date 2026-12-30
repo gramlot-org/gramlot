@@ -28,7 +28,12 @@ uses host-assigned identities, without Rust HTTP authentication.
 passed cross-adapter view persistence before the Node package tests found
 development-only exports missing in the published dependency. Use the
 adapter's source setup on GitHub Actions for that suite.
-Core run 52822574492 identified missing control catalog entries during
+The coordinated Node suite exposed one obsolete VisualEditor test import.
+The owner confirmed “Confermo il solo aggiornamento del test Node” in
+01a2c852-95f6-72a2-a99e-8aaccd5c090d. Use native Data for the document
+fixture while retaining HTTP save, preview and isolation checks. GC-225
+also records the confirmed single-field metadata and tree context. The
+focused drop and picker checks passed. Core run 52822574492 identified missing control catalog entries during
 regeneration. The source catalog is now updated. Hosted requalification
 and Master review remain open. No release acceptance is implied.
 

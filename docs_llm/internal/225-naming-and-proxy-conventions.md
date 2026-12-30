@@ -20,6 +20,10 @@
 - “Confermo shiftKey e onDroppedColumn”. Drop context carries `shiftKey`.
   Optional `onDroppedColumn` names trusted application logic. The server
   validates fields, builds the projection and computes aggregates.
+  “Confermo fieldcellattr e treeNode”. The DB tree supplies presentation
+  metadata in `fieldcellattr` for single fields. Shift exposes it to the
+  named handler along with the source `treeNode`. Multiple relations still
+  require a server-validated aggregate.
 
 <a id="gc-225-selection-source"></a>
 **Rust virtual selection.** The owner confirmed “Sì, usa source e table”

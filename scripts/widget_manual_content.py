@@ -886,7 +886,9 @@ a snapshot leaves the current layout in place.
   fields and their values in total plan order. A group can span pages.
 * A DB field drop passes `shiftKey` to the optional named Logic handler
   `onDroppedColumn`. The handler receives the destination column, placement
-  and field metadata. The server verifies projections and aggregations.
+  and field metadata, including the source `treeNode`. With Shift, the tree
+  supplies `fieldcellattr` for single fields. This contains presentation
+  attributes only. The server verifies projections and aggregations.
 * **Column sets** defines a code and heading. Assign the code to adjacent
   columns using the inline selector. **Styles** controls the shared heading.
   **Cell styles** sets defaults for the member cells. A column's own styles
