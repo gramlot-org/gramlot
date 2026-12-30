@@ -4316,3 +4316,13 @@ The toolbar slot and target field switch are named `picker`. Use `grid:picker`,
 pattern. Python and JavaScript share `picker_storepath`, `picker_identifier`,
 `picker_columns`, `picker_searchOn`, `picker_filter`, `picker_mapping`
 (source to destination), `picker_defaults` and `picker_nodup` (true by default).
+
+<a id="gc-225-app-switcher"></a>
+### AppSwitcher
+
+Owner approval in the Gramlot Master session, “sì confermo l’API proposta per AppSwitcher”.
+The MultiFramePage subclass AppSwitcher exposes apps(), optional home(pane)
+and logo_url (logoUrl in JavaScript). The ordered Bag uses stable application
+keys with title, url, icon and description. Reserve home for the initial page.
+Reuse frameManager, .active, .urls and .opened. Frame IDs use shell ID, app
+key and iframe separated by hyphens.

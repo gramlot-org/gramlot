@@ -132,7 +132,7 @@ export class Page extends Exposed {
 
 export {SettingsPane} from './settings-pane.js';
 export {IndexPage} from "./index-page.js";
-export {MultiFramePage} from "./multi-frame-page.js";
+export {AppSwitcher, MultiFramePage} from "./multi-frame-page.js";
 export {IndexLogic, mountIndexPage} from "../index-page-runtime.js";
 
 export {FramePage} from "./frame-page.js";

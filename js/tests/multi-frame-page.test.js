@@ -53,13 +53,13 @@ function bootstrapArguments(html) {
 }
 
 /** Mount the Python page in jsdom; `gramlot` of the JS file and of its methods is the page of the test. */
-async function mounted(run) {
+async function mounted(run, page = PAGE) {
     const root = await mkdtemp(join(tmpdir(), 'gramlot-multiframe-'));
     const original = globalThis.fetch;
     let app;
     try {
         await writeFile(join(root, 'package.json'), '{"type":"module"}');
-        await writeFile(join(root, 'index.py'), PAGE);
+        await writeFile(join(root, 'index.py'), page);
         await mkdir(join(root, REQUIRES), {recursive: true});
         await copyFile(join(PAGE_FOLDER, 'multi_frame_page.js'), join(root, REQUIRES, 'multi_frame_page.js'));
         const {html, wire} = JSON.parse(execFileSync(process.env.GRAMLOT_TEST_PYTHON ?? 'python3',
@@ -97,7 +97,7 @@ const settle = () => new Promise(resolve => setTimeout(resolve, 20));
 
 test('MultiFramePage: the icons show the frames and each frame loads at its first show', () => mounted(async (app, window, layoutTest) => {
     assert.equal(app.state, 'started');
-    assert.deepEqual(Object.keys(app.frameManager).sort(), ['frameSelected', 'framesClass', 'mount', 'open', 'toggleSettings']);
+    assert.deepEqual(Object.keys(app.frameManager).sort(), ['choose', 'frameSelected', 'framesClass', 'mount', 'open', 'toggleSettings']);
     await settle();
     const read = name => app.data.getItem(`multiframe.${name}`);
     const document = window.document;
@@ -198,3 +198,55 @@ test('MultiFramePage: the settings go to the page of each frame with copy_paths'
     assert.deepEqual(published().at(-1).payload,
         {path: '_gramlot.settings.lbl_position', evt: 'upd_value', value: 'L', attr: {}, index: null});
 }));
+
+test('frame selection loads only catalog URLs and retains a visited frame across Home and unknown keys', () => mounted(async (app, window, layoutTest) => {
+    await settle();
+    const frame = window.document.getElementById('multiframe-frame_0-iframe');
+    layoutTest.resize(frame, 640, 480);
+    const page = frame.contentWindow;
+    assert.ok(page);
+    const opened = app.data.getItem('multiframe.opened');
+    for (const key of ['home', 'unlisted', 'frame_1', 'frame_0']) {
+        app.data.setItem('multiframe.active',key);
+        await settle();
+    }
+    assert.equal(opened.getNode('home'), null);
+    assert.equal(opened.getNode('unlisted'), null);
+    assert.equal(opened.getItem('frame_1'), '/two/');
+    assert.equal(frame.contentWindow, page);
+    assert.equal(frame.getAttribute('src'), '/one/');
+}));
+
+test('AppSwitcher starts at Home and keeps an app mounted after changing the active key', () => mounted(async (app, window, layout) => {
+    const read = key => app.data.getItem('multiframe.' + key);
+    assert.equal(read('active'), 'home');
+    const frame = window.document.getElementById('multiframe-editor-iframe');
+    assert.ok(!frame.getAttribute('src'));
+    assert.equal(window.document.querySelectorAll('gramlot-navigation-list').length,1);
+    await settle();
+    const rows = window.document.querySelector('gramlot-navigation-list').shadowRoot.querySelectorAll('button');
+    assert.equal(rows.length,2);
+    rows[0].click();
+    await settle();
+    assert.equal(read('active'),'editor');
+    layout.resize(frame,640,480);
+    await settle();
+    assert.equal(frame.getAttribute('src'),'/editor/');
+    const original = frame.contentWindow;
+    for (const key of ['tools','editor']) {
+        app.data.setItem('multiframe.active',key);
+        await settle();
+    }
+    assert.equal(frame.contentWindow,original);
+    assert.equal(read('opened.tools'),'/tools/');
+}, `from gramlot import AppSwitcher
+from genro_bag import Bag
+class Page(AppSwitcher):
+    def apps(self):
+        apps = Bag()
+        for key in ('editor', 'tools'):
+            apps.set_item(key, None, title=key, icon='code', description='Open', url='/'+key+'/')
+        return apps
+    def home(self, pane):
+        pane.welcomePane()
+`));

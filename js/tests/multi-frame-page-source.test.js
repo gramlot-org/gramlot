@@ -7,11 +7,12 @@ import {readFileSync} from 'node:fs';
 import {mkdtemp, rm, writeFile} from 'node:fs/promises';
 import {join} from 'node:path';
 import {tmpdir} from 'node:os';
-import {Bag, GramlotBuilder, MultiFramePage} from '../src/index.js';
+import {Bag, GramlotBuilder, MultiFramePage, AppSwitcher} from '../src/index.js';
 import {GramlotFileServer} from '../src/server/index.js';
 import layout from '../src/components/layout.js';
 import tree from '../src/components/tree.js';
 import inputs from '../src/components/inputs.js';
+import buttons from '../src/components/buttons.js';
 
 class Frames extends MultiFramePage {
     menubar(bar) {
@@ -23,7 +24,7 @@ class Frames extends MultiFramePage {
 }
 
 function built(page) {
-    const builder = new GramlotBuilder(null, {page, collections: [layout, tree, inputs]});
+    const builder = new GramlotBuilder(null, {page, collections: [layout, tree, inputs, buttons]});
     page.main(builder.root);
     return builder;
 }
@@ -167,4 +168,22 @@ export class Page extends MultiFramePage {
     } finally {
         await rm(root, {recursive: true, force: true});
     }
+});
+
+test('AppSwitcher builds authorized frames without sharing the settings branch', () => {
+    const apps = new Bag();
+    class Launcher extends AppSwitcher {
+        apps() { return apps; }
+    }
+    const active = page => nodes(built(page).source).find(n => n.getAttr('destination_path') === '.active').getAttr('value');
+    assert.equal(active(new Launcher()), null);
+    apps.setItem('ide', null, {title:'IDE', url:'/ide/', icon:'code', description:'Edit'});
+    assert.equal(active(new Launcher()),'ide');
+    class Home extends Launcher { home(pane) { pane.welcomePane(); } }
+    assert.equal(active(new Home()),'home');
+    const frame = byId(built(new Home()))['multiframe-ide-iframe'];
+    assert.equal(frame.getAttr('src'),'^.opened.ide');
+    assert.ok(!frame.getAttr('copy_paths'));
+    apps.setItem('home', null, {title:'Home', url:'/'});
+    assert.throws(() => built(new Launcher()), /key/);
 });

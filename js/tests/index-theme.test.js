@@ -480,3 +480,37 @@ test('General keeps the selected scheme across Style edits, reset and reload', t
         }
     }
 });
+
+test('AppSwitcher shares only validated widget choices between owned frames and late arrivals', t => {
+    const owner = fixture(t,{frames:[['a','/one'],['b','/two']]});
+    const a = owner.window.document.getElementById('a').contentWindow;
+    const b = owner.window.document.getElementById('b').contentWindow;
+    const sent = [], replies = [];
+    a.postMessage = message => sent.push(message);
+    b.postMessage = () => {};
+    owner.app.data.setItem('project.shareWidgets',true);
+    owner.app.data.setItem('_gramlot.settings.private','local');
+    owner.mount();
+    const parent = {postMessage:message => replies.push(message)};
+    const child = fixture(t,{parent});
+    child.app.data.setItem('_gramlot.settings.private','child');
+    child.incoming(parent,sent.at(-1));
+    child.app.data.setItem('_gramlot.settings.widgets.variant','card');
+    const change = replies.at(-1);
+    assert.equal(change.field,'widgets.variant');
+    owner.incoming(a,change);
+    assert.equal(owner.app.data.getItem('_gramlot.settings.widgets.variant'),'card');
+    owner.incoming(a,{...change,field:'private'});
+    owner.incoming(a,{...change,value:'invalid'});
+    owner.incoming(a,{...change,value:'theme'},'https://unknown.test');
+    assert.equal(owner.app.data.getItem('_gramlot.settings.private'),'local');
+    owner.incoming(a,{type:THEME_READY});
+    assert.equal(sent.at(-1).widgets['widgets.variant'],'card');
+    assert.ok(!Object.hasOwn(sent.at(-1).widgets,'private'));
+    owner.app.data.setItem('_gramlot.settings.widgets.variant','theme');
+    const count = replies.length;
+    child.incoming(parent,sent.at(-1));
+    assert.equal(child.app.data.getItem('_gramlot.settings.widgets.variant'),'theme');
+    assert.equal(child.app.data.getItem('_gramlot.settings.private'),'child');
+    assert.equal(replies.length,count);
+});

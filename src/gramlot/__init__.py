@@ -12,7 +12,7 @@ if TYPE_CHECKING:
     from .renderer import GramlotHtmlRenderer, GramlotSvgRenderer
     from .page.frame_page import FramePage
     from .page.index_page import IndexPage
-    from .page.multi_frame_page import MultiFramePage
+    from .page.multi_frame_page import AppSwitcher, MultiFramePage
     from .page.options_pane import OptionsPane
     from .page.settings_pane import SettingsPane
     from .page.chat import ChatPane, ChatPageStore
@@ -20,7 +20,7 @@ if TYPE_CHECKING:
 
 __all__ = [
     "GramlotCollection", "GramlotBuilder", "GramlotHtmlRenderer", "GramlotSvgRenderer", "Page",
-    "PageStore", "FramePage", "IndexPage", "MultiFramePage", "endpoint",
+    "PageStore", "FramePage", "IndexPage", "MultiFramePage", "AppSwitcher", "endpoint",
     "source", "upload", "OptionsPane", "SettingsPane", "ChatPane",
     "ChatPageStore", "ChartPane", "object_extract",
 ]
@@ -30,6 +30,7 @@ __getattr__, __dir__ = _deferred_exports(globals(), {
     "GramlotSvgRenderer": ".renderer",
     "FramePage": ".page.frame_page",
     "IndexPage": ".page.index_page",
+    "AppSwitcher": ".page.multi_frame_page",
     "MultiFramePage": ".page.multi_frame_page",
     "OptionsPane": ".page.options_pane",
     "SettingsPane": ".page.settings_pane",

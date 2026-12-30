@@ -38,7 +38,7 @@ export {InOut} from './inout.js';
 export type {BeaconNavigator, DomDocument, DomElement, DomEvent, DomFragment, DomNode, DomWindow} from './dom.d.ts';
 
 export {IndexPage} from "./server/index-page.js";
-export {MultiFramePage} from "./server/multi-frame-page.js";
+export {AppSwitcher, MultiFramePage} from "./server/multi-frame-page.js";
 export {watchTheme} from './theme.js';
 /** The weights of a hosted icon: the drawing under the theme root and the three weight variants of styling.iconWeight. */
 export declare const HOSTED_ICON_WEIGHTS: readonly ['regular', 'thin', 'light', 'bold'];

@@ -37,23 +37,27 @@ export class MultiFramePage extends FramePage {
     static css_requires = 'multi_frame_page';
     static js_requires = 'multi_frame_page';
 
-    main(root) {
-        const {shellId, datapath, showTabs, themeGroup} = this.constructor;
+    _frameData(frame, urls, active, extra, context = {}) {
+        const {themeGroup, styleThemes} = this.constructor;
         if (themeGroup !== null && (typeof themeGroup !== 'string' || !themeGroup.trim())) {
             throw new TypeError('MultiFramePage.themeGroup must be nonempty text');
         }
+        for (const [destination_path,value] of Object.entries({
+            '.urls':urls, '.opened':new Bag(), '.selected':new Bag(), '.active':active,
+            '.themeGroup':themeGroup, '.styleThemes':styleThemes, ...extra,
+        })) frame.dataSetter({...context,destination_path,value});
+    }
+
+    main(root) {
+        const {shellId, datapath, showTabs} = this.constructor;
         // `openframe` adds one record for each frame: `{code, caption, url}`.
         this.frames = [];
         const frame = root.framePane({id:`${shellId}-frame`, class:'gramlot-index-frame', height:'100%', min_height:0});
         this.commandBar(frame);
         const urls = new Bag();
         for (const record of this.frames) urls.setItem(record.code, record.url);
-        for (const [destination_path,value] of Object.entries({
-            '.urls':urls, '.opened':new Bag(), '.selected':new Bag(),
-            '.active':this.frames.length ? this.frames[0].code : null,
-            '.settingsOpen':false, '.showTabs':showTabs, '.themeGroup':themeGroup,
-            '.styleThemes':this.constructor.styleThemes,
-        })) frame.dataSetter({datapath,destination_path,value});
+        this._frameData(frame, urls, this.frames[0]?.code ?? null,
+            {'.settingsOpen':false, '.showTabs':showTabs}, {datapath});
         super.main(frame.center);
         const settings = frame.center.floatingPane({id:`${shellId}-settings`, title:'Settings', datapath,
             open:'^.settingsOpen', width:'var(--gramlot-comp-settings-width, 44rem)', height:'var(--gramlot-comp-settings-height, 478px)'});
@@ -119,5 +123,57 @@ export class MultiFramePage extends FramePage {
     behavior(shell) {
         shell.dataController({func:'gramlot.frameManager.mount', _onStart:true});
         shell.dataController({func:'gramlot.frameManager.frameSelected', active:'^.active', _init:true});
+    }
+}
+
+/** One persistent frame per authorized app and an optional initial Home. */
+export class AppSwitcher extends MultiFramePage {
+    static logoUrl = null;
+    apps() { throw new Error('An AppSwitcher defines apps()'); }
+
+    main(root) {
+        const {shellId, datapath, title} = this.constructor;
+        const apps = this.apps();
+        const records = apps.getNodes();
+        const urls = new Bag();
+        for (const {label, attr} of records) {
+            if (label === 'home' || !/^[a-zA-Z_][a-zA-Z0-9_-]*$/.test(label)) {
+                throw new TypeError(`Invalid application key ${label}`);
+            }
+            if (!attr.title.trim() || !/^\/(?![/\\])/.test(attr.url) || /\s/.test(attr.url)) {
+                throw new TypeError(`Invalid application title or local URL for ${label}`);
+            }
+            urls.setItem(label, attr.url);
+        }
+        const active = this.home ? 'home' : records[0]?.label ?? null;
+        const shell = root.div({id:shellId, datapath, height:'100%', min_height:0, display:'flex', flex_direction:'column'});
+        this._frameData(shell, urls, active, {'.apps':apps, '.shareWidgets':true});
+        shell.menu({presentation:'bar', aria_label:title, icon_size:20, height:'44px', min_width:0,
+            slots:records.length ? 'brand,*,appNavigation' : 'brand', flex_shrink:0});
+        const stack = shell.stackContainer({selectedPage:'^.active', default_selectedPage:active, flex:1, min_height:0});
+        if (this.home) this.home(stack.contentPane({pageName:'home', height:'100%', overflow:'auto'}));
+        for (const {label, attr} of records) {
+            const iframe = `${shellId}-${label}-iframe`;
+            const panel = stack.contentPane({pageName:label, height:'100%', overflow:'hidden'});
+            panel.iframe({id:iframe, title:attr.title, src:`^.opened.${label}`,
+                width:'100%', height:'100%', display:'block', border:0});
+            shell.dataController({func:'gramlot_hosted.host', _onStart:true, iframe, path:`.hosted.${label}`});
+        }
+        this.behavior(shell);
+    }
+
+    slot_brand(bar) {
+        const {logoUrl, title} = this.constructor;
+        const brand = bar.menuline({group:true});
+        if (logoUrl) brand.img({src:logoUrl, width:'26px', height:'26px', alt:''});
+        brand.strong(title, {margin_inline_start:'6px'});
+    }
+
+    slot_appNavigation(bar) {
+        const {shellId, title} = this.constructor;
+        const menu = bar.menuline({caption:'Navigation', icon:'applications'}).menu({id:`${shellId}-navigation`});
+        menu.contentPane({width:'min(340px, 88vw)', max_height:'75dvh', overflow:'auto'}).navigationList({
+            storepath:'.apps', selectedPath:'^.active', autofocus:true, aria_label:title,
+            action:'gramlot.frameManager.choose'});
     }
 }

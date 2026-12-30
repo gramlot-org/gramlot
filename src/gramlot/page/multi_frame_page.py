@@ -1,5 +1,7 @@
 """A bar of icons that opens other pages, each one in its frame, on the reusable five-region frame."""
 
+import re
+
 from genro_bag import Bag
 from .settings_pane import SettingsPane
 from .frame_page import FramePage
@@ -33,9 +35,16 @@ class MultiFramePage(FramePage):
     css_requires = "multi_frame_page"
     js_requires = "multi_frame_page"
 
-    def main(self, root):
+    def _frame_data(self, frame, urls, active, extra, **context):
         if self.theme_group is not None and (not isinstance(self.theme_group, str) or not self.theme_group.strip()):
             raise ValueError("MultiFramePage.theme_group must be nonempty text")
+        for path, value in {
+            ".urls": urls, ".opened": Bag(), ".selected": Bag(), ".active": active,
+            ".themeGroup": self.theme_group, ".styleThemes": self.style_themes, **extra,
+        }.items():
+            frame.dataSetter(path, value, **context)
+
+    def main(self, root):
         # ``openframe`` adds one record for each frame: ``{"code", "caption", "url"}``.
         self.frames = []
         frame = root.framePane(id=f"{self.shell_id}-frame", class_="gramlot-index-frame", height="100%", min_height=0)
@@ -43,13 +52,8 @@ class MultiFramePage(FramePage):
         urls = Bag()
         for record in self.frames:
             urls.set_item(record["code"], record["url"])
-        for path, value in {
-            ".urls": urls, ".opened": Bag(), ".selected": Bag(),
-            ".active": self.frames[0]["code"] if self.frames else None,
-            ".settingsOpen": False, ".showTabs": self.show_tabs, ".themeGroup": self.theme_group,
-            ".styleThemes": self.style_themes,
-        }.items():
-            frame.dataSetter(path, value, datapath=self.datapath)
+        self._frame_data(frame, urls, self.frames[0]["code"] if self.frames else None,
+                         {".settingsOpen": False, ".showTabs": self.show_tabs}, datapath=self.datapath)
         super().main(frame.center)
         settings = frame.center.floatingPane(id=f"{self.shell_id}-settings", title="Settings",
                                              datapath=self.datapath, open="^.settingsOpen", width="var(--gramlot-comp-settings-width, 44rem)", height="var(--gramlot-comp-settings-height, 480px)")
@@ -115,3 +119,57 @@ class MultiFramePage(FramePage):
     def behavior(self, shell):
         shell.dataController(func="gramlot.frameManager.mount", _onStart=True)
         shell.dataController(func="gramlot.frameManager.frameSelected", active="^.active", _init=True)
+
+
+class AppSwitcher(MultiFramePage):
+    """Keep authorized apps mounted. Optional Home is only the initial panel."""
+
+    logo_url = None
+    home = None
+
+    def apps(self):
+        """Return the ordered Bag of apps authorized for this request."""
+        raise NotImplementedError
+
+    def main(self, root):
+        apps = self.apps()
+        urls = Bag()
+        for app in apps.nodes:
+            key = app.label
+            if key == "home" or not re.fullmatch(r"[a-zA-Z_][a-zA-Z0-9_-]*", key):
+                raise ValueError(f"Invalid application key {key!r}")
+            title, url = app.attr["title"], app.attr["url"]
+            if not title.strip() or not re.match(r"^/(?![/\\])", url) or any(c.isspace() for c in url):
+                raise ValueError(f"Invalid application title or local URL for {key}")
+            urls.set_item(key, url)
+        active = "home" if self.home else next(iter(urls.keys()), None)
+        shell = root.div(id=self.shell_id, datapath=self.datapath, height="100%", min_height=0,
+                         display="flex", flex_direction="column")
+        self._frame_data(shell, urls, active, {".apps": apps, ".shareWidgets": True})
+        shell.menu(presentation="bar", aria_label=self.title, icon_size=20,
+                   slots="brand,*,appNavigation" if apps else "brand", height="44px",
+                   min_width=0, flex_shrink=0)
+        stack = shell.stackContainer(selectedPage="^.active", default_selectedPage=active, flex=1, min_height=0)
+        if self.home:
+            self.home(stack.contentPane(pageName="home", height="100%", overflow="auto"))
+        for app in apps.nodes:
+            key = app.label
+            frame_id = f"{self.shell_id}-{key}-iframe"
+            panel = stack.contentPane(pageName=key, height="100%", overflow="hidden")
+            panel.iframe(id=frame_id, title=app.attr["title"], src=f"^.opened.{key}",
+                         width="100%", height="100%", display="block", border=0)
+            shell.dataController(func="gramlot_hosted.host", _onStart=True,
+                                 iframe=frame_id, path=f".hosted.{key}")
+        self.behavior(shell)
+
+    def slot_brand(self, bar):
+        brand = bar.menuline(group=True)
+        if self.logo_url:
+            brand.img(src=self.logo_url, width="26px", height="26px", alt="")
+        brand.strong(self.title, margin_inline_start="6px")
+
+    def slot_appNavigation(self, bar):
+        menu = bar.menuline(caption="Navigation", icon="applications").menu(id=f"{self.shell_id}-navigation")
+        menu.contentPane(width="min(340px, 88vw)", max_height="75dvh", overflow="auto").navigationList(
+            storepath=".apps", selectedPath="^.active", autofocus=True, aria_label=self.title,
+            action="gramlot.frameManager.choose")
