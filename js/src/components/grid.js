@@ -254,7 +254,8 @@ export const Grid = defineComponent({
             this.#columnFilters = new GridColumnFilters(this, this.#head);
             this.#interaction = new GridHeaderInteraction(this.#head, this.control, () => this.#structure, (field, multiple) => this.#sort(field, multiple),
                 () => this.#rowLayout, () => this.#scheduleLayout(),
-                (field, width) => gridColumnPalette(this.#context.sourceNode).previewWidth(field, width));
+                (field, width) => gridColumnPalette(this.#context.sourceNode).previewWidth(field, width),
+                (field,code) => this.#tools.quickEdit(field,code));
             this.#rowInteraction = new GridRowInteraction(this.#body, this.control, () => this.#rowLayout, row => this.#labelOf(row),
                 () => this.#collectionView, () => this.parameters.selfDragRows && !this.#hierarchy, () => this.#scheduleLayout(),
                 () => this.#pickerRows());
@@ -917,6 +918,7 @@ export const Grid = defineComponent({
             for (const group of model.groups) {
                 if (grouped && group.name !== null) {
                     const band = header(group.name, group.columns.length, 1, 'colgroup', index, 'center');
+                    band.dataset.columnset = group.code;
                     band.style.background = group.background ?? '';
                     band.style.color = group.color ?? '';
                     band.style.border = group.border ?? '';

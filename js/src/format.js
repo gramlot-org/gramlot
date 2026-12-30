@@ -115,7 +115,7 @@ export function fullYearDatePattern(locale) {
 
 function numericSection(section) {
     // Only decimal skeletons, sign/parenthesis affixes and one currency sign ¤ are implemented here.
-    const match = /^(-|\()?(¤[ \u00a0]?)?(#,##0|0+)(?:\.(0*#*))?([ \u00a0]?¤)?(\))?$/.exec(section);
+    const match = /^(-|\()?(¤[ \u00a0]?)?(#,##[0#]|0+)(?:\.(0*#*))?([ \u00a0]?¤)?(\))?$/.exec(section);
     if (!match || (match[1] === '(') !== (match[6] === ')') || (match[2] && match[5]) || section.endsWith('.')
         || (match[5] && match[4] === '')) {
         throw new RangeError(`Unsupported numeric pattern section: ${section}`);

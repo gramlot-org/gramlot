@@ -244,7 +244,10 @@ a snapshot leaves the current layout in place.
   for text, background and typography. Edit width (such as `12em`) inline.
   On flat resident data, use sort priority 1 for ascending or -1 for
   descending, then 2 or -2 for a second key. Zero clears a key.
-* The column dialog has **General**, **Appearance** and **Range** tabs.
+* The column dialog has **General**, **Appearance**, **Advanced** and **Range** tabs.
+  Advanced edits the column title, footer text and footer format. A total
+  replaces the footer text. Set `footer=True` on the frame to display totals.
+  A rejected format leaves the applied layout and sorting unchanged.
   In Range, add one row per condition. Double-click the condition to enter
   `value > 50000`, then choose text or background colors, bold or italic.
   Here `value` is the current cell. Refer to other declared fields by name,
@@ -257,9 +260,18 @@ a snapshot leaves the current layout in place.
 * **Formula** follows **Heading**. Double-click a calculated expression
   to edit it inline or use the pencil to open the form. Ordinary fields
   have no inline formula editor.
-* Use **+** for a calculated field. Enter a unique field, heading, numeric
-  type and formula such as `gross_total - vat_total`. User expressions are
-  parsed as data. The JavaScript authoring path is reserved for trusted Source.
+* Use **+** for a calculated field. Enter a unique field and heading.
+  Choose N, L or R for arithmetic such as `gross_total - vat_total`,
+  T for text such as `customer + ' invoice'`, B for a comparison such as
+  `total > 10000`, or D for a date field reference. The **Field** menu
+  inserts a reference at the cursor. These expressions are parsed as data.
+* Hold Shift and press a column or group heading for a moment to edit it.
+  A short Shift click still adds a sort key. A windowed grid with a bound
+  `sortRequest` sends the ordering to its provider. Calculated expressions
+  cannot be used as remote sort keys.
+* **Copy Python** writes Python code that recreates the validated structure
+  as a Bag named `structure`. It includes groups and ranges. Invoice records
+  and the current sort order are outside the structure.
 * **Save** updates this Grid immediately. Drag a row to change column order
   or use **−** to remove the selected column. Closing retains current changes.
   **Save view** persists a named layout in this browser for this page and Grid.

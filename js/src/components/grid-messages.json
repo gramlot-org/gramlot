@@ -2326,5 +2326,65 @@
     "zh": "选择",
     "pl": "Wybierz",
     "pt": "Selecionar"
+  },
+  "Invalid format for {column}.": {
+    "it": "Formato non valido per {column}.",
+    "es": "Formato no válido para {column}.",
+    "fr": "Format incorrect pour {column}.",
+    "de": "Ungültiges Format für {column}.",
+    "ar": "تنسيق غير صالح للعمود {column}.",
+    "zh": "{column} 格式无效。",
+    "pl": "Nieprawidłowy format kolumny {column}.",
+    "pt": "Formato inválido para {column}."
+  },
+  "Totals are calculated in Data. Enable the grid footer to display them.": {
+    "it": "I totali sono calcolati in Data. Attiva il piè di griglia per visualizzarli.",
+    "es": "Los totales se calculan en Data. Activa el pie de la tabla para verlos.",
+    "fr": "Les totaux sont calculés dans Data. Activez le pied du tableau pour les afficher.",
+    "de": "Summen werden in Data berechnet. Zum Anzeigen die Fußzeile aktivieren.",
+    "ar": "تُحسب المجاميع في Data. فعّل تذييل الجدول لعرضها.",
+    "zh": "总计在 Data 中计算。启用表格页脚以显示总计。",
+    "pl": "Sumy są obliczane w Data. Włącz stopkę tabeli, aby je wyświetlić.",
+    "pt": "Os totais são calculados em Data. Ative o rodapé da grelha para os ver."
+  },
+  "Advanced": {
+    "it": "Avanzate",
+    "es": "Avanzado",
+    "fr": "Avancé",
+    "de": "Erweitert",
+    "ar": "متقدم",
+    "zh": "高级",
+    "pl": "Zaawansowane",
+    "pt": "Avançado"
+  },
+  "Copy Python": {
+    "it": "Copia Python",
+    "es": "Copiar Python",
+    "fr": "Copier Python",
+    "de": "Python kopieren",
+    "ar": "نسخ Python",
+    "zh": "复制 Python",
+    "pl": "Kopiuj Python",
+    "pt": "Copiar Python"
+  },
+  "Footer format": {
+    "it": "Formato totali",
+    "es": "Formato del pie",
+    "fr": "Format du pied",
+    "de": "Fußzeilenformat",
+    "ar": "تنسيق التذييل",
+    "zh": "页脚格式",
+    "pl": "Format stopki",
+    "pt": "Formato do rodapé"
+  },
+  "Footer text": {
+    "it": "Testo a piè di griglia",
+    "es": "Texto del pie",
+    "fr": "Texte du pied",
+    "de": "Fußzeilentext",
+    "ar": "نص التذييل",
+    "zh": "页脚文字",
+    "pl": "Tekst stopki",
+    "pt": "Texto do rodapé"
   }
 }

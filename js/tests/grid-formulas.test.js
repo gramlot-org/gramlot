@@ -497,3 +497,21 @@ print(to_tytx(b.source))
     assert.equal(app.data.getItem('model.totalize.total'), 10);
     assert.equal(window.document.getElementById('g').shadowRoot.querySelector('.footer-frame td[data-field="label"]').textContent, 'Total');
 });
+
+test('typed calculated columns evaluate bounded expressions and track only referenced names',async t=>{
+    const day=new Date('2026-12-01T00:00:00Z');
+    const rows=valueRows([{customer:'Alba',invoiceDate:day,amount:createDecimal('1234.56')}]);
+    const cells=[{field:'customer',dtype:'T'},{field:'invoiceDate',dtype:'D'},{field:'amount',dtype:'N'},
+        {field:'label',dtype:'T',calculated:true,formula:"customer + ' invoice'"},
+        {field:'copyDate',dtype:'D',calculated:true,formula:'invoiceDate'},
+        {field:'large',dtype:'B',calculated:true,formula:'amount >= 1000'}];
+    const f=await mount(t,{rows,struct:dataStruct(cells)});
+    assert.equal(rows.getItem('r1.label'),'Alba invoice');
+    assert.equal(rows.getItem('r1.copyDate').getTime(),day.getTime());
+    assert.equal(rows.getItem('r1.large'),true);
+    rows.setItem('r1.amount',createDecimal('999'));
+    await f.settle();
+    assert.equal(rows.getItem('r1.large'),false);
+    for(const formula of ['customer.toString()', 'alert(1)', 'missing > 1'])
+        assert.throws(()=>new GridStructure(dataStruct([...cells,{field:'bad',formula,calculated:true,dtype:'B'}])));
+});

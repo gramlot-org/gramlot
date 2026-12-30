@@ -7,10 +7,13 @@ export class GridHeaderInteraction {
     #rowLayout;
     #layoutChanged;
     #previewWidth;
+    #quickEdit;
+    #hold;
     #suppressClick = false;
     #gesture = null;
     #drag = null;
-    constructor(head, control, structure, sort, rowLayout, layoutChanged, previewWidth) {
+    constructor(head, control, structure, sort, rowLayout, layoutChanged, previewWidth, quickEdit) {
+        this.#quickEdit = quickEdit;
         this.#previewWidth = previewWidth;
         this.#head = head;
         this.#control = control;
@@ -24,6 +27,7 @@ export class GridHeaderInteraction {
         this.#head.addEventListener('pointerdown', this.#start);
         this.#head.addEventListener('pointermove', this.#move);
         this.#head.addEventListener('pointerup', this.#finish);
+        this.#head.addEventListener('pointerleave', this.#releaseHold);
         this.#head.addEventListener('pointercancel', this.#cancel);
         this.#head.addEventListener('lostpointercapture', this.#cancel);
         this.#head.addEventListener('keydown', this.#key);
@@ -38,6 +42,7 @@ export class GridHeaderInteraction {
         this.#head.removeEventListener('pointerdown', this.#start);
         this.#head.removeEventListener('pointermove', this.#move);
         this.#head.removeEventListener('pointerup', this.#finish);
+        this.#head.removeEventListener('pointerleave', this.#releaseHold);
         this.#head.removeEventListener('pointercancel', this.#cancel);
         this.#head.removeEventListener('lostpointercapture', this.#cancel);
         this.#head.removeEventListener('keydown', this.#key);
@@ -53,6 +58,7 @@ export class GridHeaderInteraction {
         if (header) this.#sort(header.dataset.field, event.shiftKey);
     };
     #dragStart = event => {
+        this.#releaseHold();
         if (event.target.closest('.column-filter, .grid-set-check-all')) { event.preventDefault(); return; }
         const header = event.target.closest('th[data-field]');
         if (!header || this.#gesture) { event.preventDefault(); return; }
@@ -115,6 +121,15 @@ export class GridHeaderInteraction {
     }
     #start = event => {
         this.#suppressClick = false;
+        this.#releaseHold();
+        const headerCell=event.target.closest('th[data-field],th[data-columnset]');
+        if (event.button===0 && event.shiftKey && headerCell && !event.target.closest('.column-resize,.column-filter,.grid-set-check-all')) {
+            const timer=setTimeout(()=>{
+                this.#releaseHold();
+                this.#suppressClick=this.#quickEdit(headerCell.dataset.field,headerCell.dataset.columnset);
+            },550);
+            this.#hold={timer,x:event.clientX,y:event.clientY};
+        }
         const handle = event.target.closest('.column-resize');
         if (!handle || event.button !== 0 || this.#gesture) return;
         const header = handle.closest('th');
@@ -131,7 +146,12 @@ export class GridHeaderInteraction {
         this.#control.classList.add('resizing');
         event.preventDefault();
     };
+    #releaseHold = () => {
+        if (this.#hold) clearTimeout(this.#hold.timer);
+        this.#hold=null;
+    };
     #move = event => {
+        if (this.#hold && Math.hypot(event.clientX-this.#hold.x,event.clientY-this.#hold.y)>5) this.#releaseHold();
         const gesture = this.#gesture;
         if (!gesture || gesture.pointerId !== event.pointerId) return;
         gesture.width = Math.max(this.#minimum(gesture.header), Math.round(gesture.widths[gesture.index] + event.clientX - gesture.x));
@@ -143,6 +163,7 @@ export class GridHeaderInteraction {
         }
     };
     #finish = event => {
+        this.#releaseHold();
         const gesture = this.#gesture;
         if (!gesture || gesture.pointerId !== event.pointerId) return;
         this.#move(event);
@@ -186,8 +207,9 @@ export class GridHeaderInteraction {
     #focus(field) {
         this.#head.querySelector(field === undefined ? '.row-heading .column-resize' : `th[data-field="${field}"] .column-resize`).focus({preventScroll:true});
     }
-    #cancel = () => { if (this.#gesture) this.cancel(); };
+    #cancel = () => { this.#releaseHold(); if (this.#gesture) this.cancel(); };
     cancel() {
+        this.#releaseHold();
         this.#clearDrag();
         const gesture = this.#gesture;
         if (!gesture) return;

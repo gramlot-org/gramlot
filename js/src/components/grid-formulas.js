@@ -31,12 +31,18 @@ export function formulaDefinitions(columns) {
         for (const [name, raw] of Object.entries(column)) {
             if (name.startsWith('formula_')) parameters.set(name.slice('formula_'.length), raw);
         }
+        let typed = null;
+        if (!special && column.calculated && ['B','D','T'].includes(column.dtype)) {
+            const names = new Set(columns.map(c=>c.field));
+            for (const name of parameters.keys()) names.add(name);
+            typed = typedFormula(formula,column.dtype,names);
+        }
         let arithmetic = null;
-        if (!special) {
+        if (!special && !typed) {
             try { arithmetic = parseArithmetic(formula); } catch { /* outside the arithmetic grammar: inline code */ }
         }
-        const references = special ? new Set(special.field ? [special.field] : []) : new Set(formula.match(IDENTIFIER) ?? []);
-        entries.set(column.field, {field:column.field, formula:column.formula, special, arithmetic,
+        const references = typed ? typed.references : special ? new Set(special.field ? [special.field] : []) : new Set(formula.match(IDENTIFIER) ?? []);
+        entries.set(column.field, {field:column.field, formula:column.formula, special, arithmetic, typed,
             parameters, references, calculated:column.calculated === true, column});
     }
     const triggered = new Map();
@@ -128,13 +134,45 @@ function tokenize(code,condition) {
 
 // Conditions share the formula grammar but never enter the inline compiler.
 export function rangeCondition(text, fields, field) {
-    const tree=parseArithmetic(text,true);
+    const evaluate=compileExpression(parseArithmetic(text,true),name=>{
+        if (name==='value') name=field;
+        if (!fields.has(name)) throw new TypeError('Unknown range field: '+name);
+        return name;
+    });
+    return read=>{
+        try { return Boolean(evaluate(read)); }
+        catch (error) {
+            // Missing or incompatible numeric operands cannot match a row.
+            if (error instanceof RangeError || error instanceof TypeError || error.message.startsWith('[DecimalError]')) return false;
+            throw error;
+        }
+    };
+}
+
+// User-authored expressions share the bounded range grammar. Never compile them as JS.
+export function typedFormula(code,dtype,fields) {
+    const tree=parseArithmetic(code,true), references=new Set();
+    if (dtype==='D' && tree.kind!=='name') throw new TypeError('Date formulas require a date field');
+    const evaluate=compileExpression(tree,name=>{
+        if (!fields.has(name)) throw new TypeError('Unknown formula field: '+name);
+        references.add(name);
+        return name;
+    });
+    return {references,evaluate:read=>{
+        const value=evaluate(read);
+        if (value==null) return null;
+        if (dtype==='D' ? !(value instanceof Date) : typeof value!==(dtype==='T'?'string':'boolean'))
+            throw new TypeError('Formula result does not match '+dtype);
+        return value;
+    }};
+}
+
+function compileExpression(tree,resolve) {
     const compile=node=>{
         if (node.type==='string') return ()=>node.value;
         if (node.kind==='number') return ()=>Number(node.value);
         if (node.kind==='name') {
-            const name=node.value==='value'?field:node.value;
-            if (!fields.has(name)) throw new TypeError('Unknown range field: '+name);
+            const name=resolve(node.value);
             return read=>read(name);
         }
         const op=node.operator;
@@ -170,15 +208,7 @@ export function rangeCondition(text, fields, field) {
             return op==='<'?a<b:op==='>'?a>b:op==='<='?a<=b:a>=b;
         };
     };
-    const evaluate=compile(tree);
-    return read=>{
-        try { return Boolean(evaluate(read)); }
-        catch (error) {
-            // Missing or incompatible numeric operands cannot match a row.
-            if (error instanceof RangeError || error instanceof TypeError || error.message.startsWith('[DecimalError]')) return false;
-            throw error;
-        }
-    };
+    return compile(tree);
 }
 
 function requireDecimalBackend() {
@@ -394,6 +424,7 @@ export class GridFormulas {
             else if (this.#fields.has(name) || this.#rowFields(row).has(name)) scope[name] = read(row, name) ?? null;
         }
         if (Object.values(scope).some(value => value == null)) return null;
+        if (definition.typed) return definition.typed.evaluate(name=>scope[name]);
         const decimal = Object.values(scope).find(isDecimal);
         if (definition.arithmetic) {
             if (decimal === undefined) return evaluateNumber(definition.arithmetic, scope);

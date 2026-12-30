@@ -480,6 +480,45 @@ test('configuratorPalette updates validated columns immediately',async t=>{
     assert.deepEqual(f.errors,[]);
 });
 
+test('configurator rejects invalid formats before sorting or replacing the grid',async t=>{
+    const f=await mount(t,{tools:{configuratorPalette:true}});
+    const path=f.gridNode.getAttr('structpath'), original=f.app.data.getItem(path);
+    await f.click('configuratorPalette');
+    await f.click('edit');
+    const id=f.app.data.keys().find(key=>key.startsWith('columns_'));
+    const row=f.app.data.getItem(id+'.rows').getNodes()[1].staticValue;
+    row.setItem('sort',1);
+    row.setItem('format','0.00;bad');
+    await tick();
+    assert.equal(f.app.data.getItem(path),original);
+    assert.ok(!f.view.sortedBy);
+    assert.match(f.app.data.getItem(id+'.error'),/Invalid format for Qty/);
+    row.setItem('format','#,###.00');
+    await tick();
+    assert.equal(f.app.data.getItem(id+'.error'),'');
+    assert.equal(f.view.sortedBy,'quantity:a');
+    assert.equal(f.app.data.getItem(path+'.view_0.rows_0').getNodes()[1].getAttr('format'),'#,###.00');
+    assert.deepEqual(f.errors,[]);
+});
+
+test('configurator requests global ordering without sorting the resident window',async t=>{
+    const f=await mount(t,{tools:{configuratorPalette:true},editable:false});
+    f.app.data.setItem('model.window',new Bag({start:0,total:300,revision:1,sortedBy:'name:d'}));
+    f.gridNode.setAttr({windowInfo:'^.window',viewport:'^.viewport',sortRequest:'^.sortRequest'});
+    await tick();
+    await f.click('configuratorPalette');
+    await f.click('edit');
+    const id=f.app.data.keys().find(key=>key.startsWith('columns_'));
+    const rows=f.app.data.getItem(id+'.rows').getNodes().map(node=>node.staticValue);
+    assert.equal(rows[0].getItem('sort'),-1);
+    assert.equal(rows[3].getItem('unsortable'),true);
+    rows[1].setItem('sort',2);
+    await tick();
+    assert.equal(f.app.data.getItem('model.sortRequest'),'name:d,quantity:a');
+    assert.ok(!f.view.sortedBy);
+    assert.deepEqual(f.errors,[]);
+});
+
 test('configuratorPalette guards filtered columns',async t=>{
     const f=await mount(t,{tools:{configuratorPalette:true}});
     f.view.applyColumnFilter('quantity',[1,2]);

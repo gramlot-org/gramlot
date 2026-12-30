@@ -1,5 +1,26 @@
 # 070 · Release and current development status
 
+<a id="gc-070-invoice-configurator"></a>
+### Grid configurator qualification · 2026-12-30
+
+Owner scope in the Gramlot Master session 01a2998d-0365-7d42-b21a-8cb9410235a2
+covers the complete invoice configurator review for 0.7.3. Work is isolated
+from the release draft on develop base 6eaa9821. GC-445 describes the
+implemented editor changes. GC-095 describes the grouped numeric pattern.
+
+Local Chromium and WebKit checks on five synthetic invoices covered en-US
+and it-IT, 1320 and 390 px, totals, thresholds and loading. Desktop checks
+included invalid input, style editors, column sets, saved browser views,
+Shift hold and field insertion. The Python clipboard result reproduced
+seven columns and the original threshold. The focused tests include the
+picker. Node 26.15.1 and Babel 2.19.0 agree on the numeric cases but differ
+on the space before the Bulgarian year suffix in the date-pattern test.
+
+Open work includes authenticated personal views and user isolation, subtotal
+semantics for nonnumeric columns, DB field drop modifiers and callbacks,
+three-provider PostgreSQL qualification and the hosted suite. No release
+acceptance is implied.
+
 <a id="gc-070-editor-options"></a>
 ### Editor options · #403
 

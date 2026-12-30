@@ -269,6 +269,14 @@ export class GridTools {
     get source() { return this.#context.sourceNode; }
     get runtime() { return this.source.rootBuilder.binding; }
 
+    quickEdit(field,code) {
+        if (!this.source.getAttr('frameTarget') || this.source.getAttr('selfsubscribe_configuratorPalette') ||
+            !this.source.parentNode.parentNode.value.getNode('top.bar.configuratorPalette')) return false;
+        openConfigurator(this.runtime,this.#context,gridColumnPalette(this.source),'edit',{field,code})
+            .catch(error=>this.#context.reportError(error,'Grid tool'));
+        return true;
+    }
+
     connect() {
         if (this.#handles.length) return;
         if (this.source.getAttr('onDrag') === 'gridFields.header' || this.source.getAttr('onDrop') === 'gridFields.group') registerFieldsTree(this.runtime);
@@ -281,7 +289,7 @@ export class GridTools {
             saveChangedRows:() => this.source.saveChangedRows(),
             configuratorPalette:message => {
                 if (!this.source.getAttr('selfsubscribe_configuratorPalette')) {
-                    return openConfigurator(this.runtime,this.source,this.#context.attrDatapath('structpath'),gridColumnPalette(this.source),message.parameters.action);
+                    return openConfigurator(this.runtime,this.#context,gridColumnPalette(this.source),message.parameters.action);
                 }
             },
             configurable:() => this.configureColumns()};
