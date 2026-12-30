@@ -10,7 +10,7 @@ gramlot-multi-value-editor {
     background: var(--gramlot-surface, Canvas);
     color: var(--gramlot-ink, CanvasText);
     font-size: var(--gramlot-sys-typescale-label-small-size, 11px);
-    --gramlot-button-height: 20px;
+    --gramlot-button-height: max(20px, var(--gramlot-touch-target, 0px));
 }
 .multi-value-heading {
     display: flex;
@@ -24,7 +24,7 @@ gramlot-multi-value-editor {
 .multi-value-row, .multi-value-add {
     display: grid;
     grid-template-columns: minmax(0, 30%) 3em minmax(0, 1fr);
-    min-height: 20px;
+    min-height: max(20px, var(--gramlot-touch-target, 0px));
     border-top: 1px solid var(--gramlot-border, ButtonBorder);
 }
 .multi-value-name {
@@ -74,7 +74,8 @@ gramlot-multi-value-editor {
 }
 .multi-value-remove {
     opacity: 0;
-    --gramlot-button-padding: 0 4px;
+    --gramlot-button-icon-padding: 2px;
+    --gramlot-button-icon-size: 14px;
 }
 .multi-value-row:hover .multi-value-remove,
 .multi-value-row:focus-within .multi-value-remove { opacity: 1; }
@@ -87,17 +88,22 @@ gramlot-multi-value-editor {
     border-right: 1px solid var(--gramlot-border, ButtonBorder);
 }
 .multi-value-badge {
-    border-radius: var(--gramlot-comp-badge-large-shape, 999px);
-    min-width: var(--gramlot-comp-badge-large-size, 16px);
-    text-align: center;
-    background: var(--gramlot-tree-badge-background, var(--gramlot-comp-badge-large-color, Highlight));
-    color: var(--gramlot-tree-badge-color, var(--gramlot-comp-badge-large-label-text-color, HighlightText));
-    font-weight: var(--gramlot-sys-typescale-label-small-weight, 500);
+    color: var(--gramlot-text-secondary, GrayText);
+    font-weight: 400;
+    font-size: inherit;
 }
-.multi-value-type:focus-within { outline: 2px solid var(--gramlot-action, Highlight); outline-offset: -2px; }
-.multi-value-picker { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.multi-value-add { grid-template-columns: minmax(0, 1fr) minmax(0, 40%); }
+.multi-value-picker {
+    min-width: 0;
+    font: inherit;
+    color: inherit;
+    background: var(--_multi-value-bg);
+    border: 0;
+    cursor: pointer;
+}
+.multi-value-picker:focus-visible { outline: 2px solid var(--gramlot-action, Highlight); outline-offset: -2px; }
 .multi-value-add > .gramlot-labelbox { min-width: 0; background: var(--_multi-label-bg); }
-.multi-value-add gramlot-combo-box { width: 100%; --gramlot-field-height: 22px; }
+.multi-value-add gramlot-combo-box { width: 100%; --gramlot-field-height: max(22px, var(--gramlot-touch-target, 0px)); }
 .multi-value-error { color: var(--gramlot-error, CanvasText); }
 .multi-value-error:empty { display: none; }
 

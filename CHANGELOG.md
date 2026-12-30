@@ -7,6 +7,12 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+### Changed
+
+- In multiValueEditor, enter a name and choose its type in the last row.
+  The editor focuses the new value and keeps unfinished entries out of Data.
+  Property rows are more compact and show plain type codes (#404).
+
 ## [0.7.2] — 2026-12-28
 
 ### Added

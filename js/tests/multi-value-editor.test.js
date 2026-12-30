@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
-import {createDecimal, isDecimal} from '@genrojs/tytx';
+import {createDecimal, isDecimal, toTytx} from '@genrojs/tytx';
 import {Bag, Gramlot, GramlotBuilder} from '../src/index.js';
 import systools from '../src/components/systools.js';
 import inputs from '../src/components/inputs.js';
@@ -47,9 +47,14 @@ function edit(widget, value, commit = true) {
     return input;
 }
 
-async function insert(editor, name) {
+async function insert(editor, name, dtype) {
     const draft = editor.querySelector('.multi-value-add');
     edit(draft.querySelector('gramlot-combo-box'), name);
+    if (dtype) {
+        const picker = draft.querySelector('select');
+        picker.value = dtype;
+        picker.dispatchEvent(new picker.ownerDocument.defaultView.Event('change',{bubbles:true}));
+    }
     await settle();
 }
 
@@ -98,12 +103,9 @@ for (const mode of ['values', 'attributes']) {
         assert.equal(row(left, 'enabled'), undefined);
         assert.equal(row(right, 'extra'), undefined);
         await insert(left, 'newName');
-        assert.equal(left.querySelector('.multi-value-add').hidden,false);
-        const select = row(left,'newName').querySelector('select');
-        assert.equal(select.ownerDocument.activeElement,select);
-        select.value = 'L';
-        select.dispatchEvent(new select.ownerDocument.defaultView.Event('change',{bubbles:true}));
-        await settle();
+        assert.equal(row(left,'newName'),undefined);
+        await insert(left, 'newName','L');
+        assert.equal(value('newName'),0);
         assert.equal(row(left,'newName').querySelector('.multi-value-badge').textContent,'L');
         assert.ok(row(left,'newName').querySelector('.multi-value-steps'));
         assert.equal(field(left,'newName').control.matches(':focus'),true);
@@ -154,9 +156,9 @@ test('first name in an absent store creates one property and keeps a blank name 
     const editor = host('empty');
     assert.equal(data.getNode('properties'),null);
     await insert(editor,'start');
-    assert.deepEqual(data.getItem('properties').getNodes().map(node=>node.label),['start']);
-    const picker = row(editor,'start').querySelector('select');
-    assert.deepEqual([...picker.options].map(option=>option.value),['T','L','R','N','B','D','H']);
+    assert.equal(data.getNode('properties'),null);
+    const picker = editor.querySelector('.multi-value-add select');
+    assert.deepEqual([...picker.options].map(option=>option.value),['','T','L','R','N','B','D','H']);
     picker.value = 'H';
     picker.dispatchEvent(new picker.ownerDocument.defaultView.Event('change',{bubbles:true}));
     await settle();
@@ -282,8 +284,8 @@ test('attribute keys are data, never paths, and an insertion cannot overwrite an
     assert.equal(row(editor, 'nested.key'), undefined);
     assert.equal(row(editor, 'bad?key'), undefined);
     assert.equal(row(editor, 'record'), undefined);
-    await insert(editor, 'title');
-    await insert(editor, 'new.key');
+    await insert(editor, 'title','T');
+    await insert(editor, 'new.key','B');
     const node = data.getNode('item.props');
     row(editor,'quantity').querySelector('[aria-label="Decrease quantity"]').click();
     assert.equal(node.getAttr('quantity'),-1);
@@ -296,3 +298,36 @@ test('attribute keys are data, never paths, and an insertion cannot overwrite an
     assert.equal(node.value, 'Payload');
     assert.equal(field(editor, 'title').control.value, 'Keep');
 });
+
+for (const rowMode of ['attributes','values']) {
+    test(rowMode + ' autinsert keeps drafts outside Data and commits once', async t => {
+        const {host,data} = await fixture(t,(root,data)=>{
+            data.setItem('export.props',rowMode==='values' ? new Bag({taken:'keep'}) : 'keep',{taken:'keep'});
+            root.multiValueEditor({id:'edit',storepath:'export.props',rowMode});
+        });
+        const editor = host('edit'), draft = editor.querySelector('.multi-value-add');
+        const picker = draft.querySelector('select');
+        const {KeyboardEvent,Event} = picker.ownerDocument.defaultView;
+        const before = toTytx(data.getItem('export'));
+        for (const name of ['taken','constructor','prototype','__proto__','bad.key','bad?path','pending']) {
+            await insert(editor,name,name==='pending' ? undefined : 'B');
+            assert.equal(toTytx(data.getItem('export')),before);
+            if (name!=='pending') assert.match(editor.querySelector('.multi-value-error').textContent,/unused/);
+            picker.dispatchEvent(new KeyboardEvent('keydown',{key:'Escape',bubbles:true}));
+            await settle();
+            assert.equal(picker.value,'');
+            assert.equal(draft.querySelector('gramlot-combo-box').control.value,'');
+            assert.equal(toTytx(data.getItem('export')),before);
+        }
+        for (const [name,dtype,value] of [['flag','B',false],['count','L',0]]) {
+            await insert(editor,name,dtype);
+            picker.dispatchEvent(new Event('change',{bubbles:true}));
+            picker.dispatchEvent(new KeyboardEvent('keydown',{key:'Enter',repeat:true,bubbles:true}));
+            await settle();
+            assert.equal(rowMode==='values' ? data.getItem('export.props.'+name) : data.getNode('export.props').getAttr(name),value);
+            assert.equal(editor.querySelectorAll('.multi-value-add').length,1);
+            assert.equal(picker.value,'');
+        }
+        assert.equal(editor.querySelectorAll('.multi-value-row').length,3);
+    });
+}
