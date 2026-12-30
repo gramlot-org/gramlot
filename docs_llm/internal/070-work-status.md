@@ -42,8 +42,12 @@ with Chromium and WebKit. Each engine saved a favorite and default on
 desktop, opened a different identity in the same browser and restored the
 original user's heading at 390 px. Local browser checks also verified
 text, boolean and date creation, and the localized total caption.
-The remaining adapter checks, full core qualification and Master review
-are separate from release acceptance.
+The hosted adapter checks passed with Python 3.15.3 (478 passed and three
+skipped), Node 26.15.1 (82 tests plus Bun and browser checks), Rust 1.101.0
+(37 library tests and the PostgreSQL scenario) and PostgreSQL 19.0. The
+native field-tree drop with and without Shift also passed in both engines.
+The complete core suite and Master review remain separate from release
+acceptance.
 
 <a id="gc-070-editor-options"></a>
 ### Editor options · #403
