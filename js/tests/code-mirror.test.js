@@ -14,6 +14,7 @@ import {dragTabOut} from './helpers/drag-tab-out.js';
 
 const {window} = new JSDOM('<body></body>', {pretendToBeVisual:true});
 for (const name of ['window','document','MutationObserver','Window','HTMLElement','Node','getComputedStyle']) globalThis[name] = window[name];
+Object.defineProperty(window.document, 'fonts', {value:new window.EventTarget()});
 window.ResizeObserver = class {observe() {} unobserve() {} disconnect() {}};
 window.Range.prototype.getClientRects = () => [];
 window.Range.prototype.getBoundingClientRect = () => ({left:0,right:0,top:0,bottom:0,width:0,height:0});
