@@ -45,7 +45,8 @@ test('drag target and async drop failures notify without blocking a later gestur
     class Logic {
         prepare(node,{dragValues}){dragValues['text/plain']='example';}
         accepts(){if(mode==='target')throw Error('Target failed');return true;}
-        async drop(){
+        async drop(node,context){
+            assert.equal(context.shiftKey,true);
             if(mode==='drop')throw Error('Drop failed');
             if(mode==='pending')return new Promise((resolve,reject)=>{rejectDrop=reject;});
             received++;
@@ -59,6 +60,7 @@ test('drag target and async drop failures notify without blocking a later gestur
     const transfer={clearData(){},setData(){},setDragImage(){},dropEffect:'move'};
     const fire=(id,type)=>{
         const event=new window.Event(type,{bubbles:true,cancelable:true});
+        Object.defineProperty(event,'shiftKey',{value:type==='drop'});
         Object.defineProperty(event,'dataTransfer',{value:transfer});window.document.getElementById(id).dispatchEvent(event);
     };
     const settle=()=>new Promise(resolve=>setImmediate(resolve));

@@ -923,7 +923,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
     --gramlot-error-background: var(--gramlot-color-error-bg);
     --gramlot-label-color: var(--gramlot-color-text-secondary);
     --gramlot-field-background: var(--gramlot-color-bg-base);
-    --gramlot-grid-header-background: var(--gramlot-color-bg-container);
+    --gramlot-grid-header-background: color-mix(in srgb, var(--gramlot-color-text) 13%, var(--gramlot-color-bg-container));
     --gramlot-grid-header-color: var(--gramlot-color-text);
     --gramlot-grid-group-background: var(--gramlot-color-bg-elevated);
     --gramlot-grid-group-color: var(--gramlot-color-text);
@@ -977,7 +977,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
     --gramlot-comp-tree-shape: var(--gramlot-sys-shape-corner-full);
     --gramlot-comp-list-list-item-selected-container-color: var(--gramlot-color-fill-secondary);
     --gramlot-comp-list-list-item-selected-label-text-color: var(--gramlot-color-text);
-    --gramlot-comp-data-table-row-item-selected-container-color: var(--gramlot-color-fill-secondary);
+    --gramlot-comp-data-table-row-item-selected-container-color: color-mix(in srgb, var(--gramlot-color-link) 40%, var(--gramlot-grid-background));
     --gramlot-button-hover: color-mix(in srgb, var(--gramlot-button-color) calc(100% * var(--gramlot-sys-state-hover-state-layer-opacity)), var(--gramlot-button-background));
     --gramlot-shadow: var(--gramlot-sys-elevation-shadow-2);
     /* Key and ambient shadows, scaled from each elevation in CSS pixels. */
@@ -1342,9 +1342,9 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
     --gramlot-grid-empty-background: var(--gramlot-surface-subtle);
     --gramlot-grid-color: var(--gramlot-ink);
     --gramlot-grid-border-color: var(--gramlot-border);
-    --gramlot-grid-header-border-color: var(--gramlot-color-border-secondary);
+    --gramlot-grid-header-border-color: color-mix(in srgb, var(--gramlot-grid-header-color) 25%, var(--gramlot-grid-header-background));
     --gramlot-grid-header-highlight: transparent;
-    --gramlot-grid-column-border-color: color-mix(in srgb, var(--gramlot-border) 65%, transparent);
+    --gramlot-grid-column-border-color: color-mix(in srgb, var(--gramlot-grid-color) 21%, var(--gramlot-grid-background));
     --gramlot-grid-row-border-color: var(--gramlot-border);
     --gramlot-grid-row-alt-background: var(--gramlot-color-bg-layout);
     --gramlot-grid-radius: var(--gramlot-comp-data-table-container-shape);
@@ -1358,7 +1358,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE. */
     --gramlot-grid-list-row-height: calc(var(--gramlot-grid-row-height) + var(--gramlot-space-4));
     --gramlot-grid-list-cell-padding: var(--gramlot-space-2) var(--gramlot-space-3);
     --gramlot-grid-list-row-border-color: var(--gramlot-color-border-secondary);
-    --gramlot-grid-list-header-background: var(--gramlot-grid-background);
+    --gramlot-grid-list-header-background: var(--gramlot-grid-header-background);
     --gramlot-grid-list-header-color: var(--gramlot-text-secondary);
     --gramlot-grid-list-header-weight: var(--gramlot-sys-typescale-label-medium-weight);
 }

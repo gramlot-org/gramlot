@@ -39,14 +39,14 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
     /** Dynamic target check only; declarative type/tag/effect checks are still required. */
     checkDropTarget(node: SourceBagNode, context: {
         dropValues: Record<string, unknown>; item: unknown; path: string | undefined;
-        source: Record<string, unknown>; selfdrop: boolean;
+        source: Record<string, unknown>; selfdrop: boolean; shiftKey?: boolean;
         dropEffect: 'copy' | 'move' | 'link'; dataAvailable: boolean;
         placement?: 'before' | 'inside' | 'after' | {left:number; top:number};
     }): boolean;
     /** Invoke the general onDrop action on already accepted data not consumed by typed actions. */
     invokeDrop(node: SourceBagNode, context: {
         dropValues: Record<string, unknown>; item: unknown; path: string | undefined;
-        source: Record<string, unknown>; selfdrop: boolean;
+        source: Record<string, unknown>; selfdrop: boolean; shiftKey?: boolean;
         dropEffect: 'copy' | 'move' | 'link'; dataAvailable: boolean;
         placement?: 'before' | 'inside' | 'after' | {left:number; top:number};
     }): Promise<void>;

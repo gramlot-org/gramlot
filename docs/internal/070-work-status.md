@@ -1,12 +1,88 @@
 # 070 · Release and current development status
 
+<a id="gc-070-grid-focus-selection"></a>
+### Grid selection and keyboard focus · #409
+
+Owner request in #409 and session 01a2cbc3-01eb-7cf3-a5c4-a7fd25af203e.
+Grid keeps internal separators and removes the outer border. Theme roles
+control row selection, hover and keyboard focus. Focusing a descendant no
+longer outlines every selected row. External set checkboxes toggle membership
+without moving the selected row or its detail. Picker checks remain isolated.
+Live boolean editing is absent from this develop revision and stays in the
+invoice preview. Validation, draft and drag indicators retain their own roles.
+
+Owner follow-up for #409 in the invoice preview: improve light and dark
+headers, column separators, standard icon contrast and selected rows without
+a border. Preserve the list variant's borderless columns. The default table
+fill mixes 40% palette link color into the grid surface. Explicit grid and
+state selections take precedence. Standard icons follow text unless colored
+explicitly. Custom artwork keeps its own colors.
+
+327 targeted Grid, FrameGrid and theme tests passed on the isolated develop
+copy. Chromium and WebKit passed both schemes, keyboard toggling and explicit
+selection overrides. Chromium also passed forced colors. Both invoice previews
+passed selection checks in both engines and schemes. Sage MCP was unavailable.
+Release integration and qualification remain with the 0.7.3 Master.
+
+<a id="gc-070-invoice-configurator"></a>
+### Grid configurator qualification · 2026-12-30
+
+Owner scope in the Gramlot Master session 01a2998d-0365-7d42-b21a-8cb9410235a2
+covers the complete invoice configurator review for 0.7.3. Draft #408 now includes
+c071505d on develop base 6eaa9821. The isolated core and adapter checks
+passed in runs 52830270688 and 52829609509. The previous package checksums
+are superseded. The combined release requires fresh qualification. GC-445 describes the
+implemented editor changes. GC-095 describes the grouped numeric pattern.
+
+Local Chromium and WebKit checks on five synthetic invoices covered en-US
+and it-IT, 1320 and 390 px, totals, thresholds and loading. Desktop checks
+included invalid input, style editors, column sets, saved browser views,
+Shift hold and field insertion. The Python clipboard result reproduced
+seven columns and the original threshold. The focused tests include the
+picker. Node 26.15.1 and Babel 2.19.0 agree on the numeric cases but differ
+on the space before the Bulgarian year suffix in the date-pattern test.
+
+GC-225 records the owner confirmations. The named drop handler and Shift
+modifier, six view operations and ordered subtotals are implemented. The
+focused runs passed 233 JS tests, 140 Python tests and five subtests.
+Chromium and WebKit also restored subtotal settings on reopening.
+Hosted PostgreSQL run [52824526204](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/52824526204)
+verified 500 rows, a 250-row branch, decimal expressions and window closures
+on the three adapters. Python passed 478 tests with three skips. The trial
+uses host-assigned identities, without Rust HTTP authentication.
+[52825486308](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/52825486308)
+passed cross-adapter view persistence before the Node package tests found
+development-only exports missing in the published dependency. Use the
+adapter's source setup on GitHub Actions for that suite.
+The coordinated Node suite exposed one obsolete VisualEditor test import.
+The owner confirmed “Confermo il solo aggiornamento del test Node” in
+01a2c852-95f6-72a2-a99e-8aaccd5c090d. Use native Data for the document
+fixture while retaining HTTP save, preview and isolation checks. GC-225
+also records the confirmed single-field metadata and tree context. The
+focused drop and picker checks passed. Core run 52822574492 identified missing control catalog entries during
+regeneration. The source catalog is now updated, including localized footer labels.
+[52827857781](https://github.com/gramlot-org/gramlot-rust-server/actions/runs/52827857781)
+passed the native Rust configuration and picker checks, shared PostgreSQL
+date grouping with thresholds and the two-identity browser test on Node
+with Chromium and WebKit. Each engine saved a favorite and default on
+desktop, opened a different identity in the same browser and restored the
+original user's heading at 390 px. Local browser checks also verified
+text, boolean and date creation, and the localized total caption.
+The hosted adapter checks passed with Python 3.15.3 (478 passed and three
+skipped), Node 26.15.1 (82 tests plus Bun and browser checks), Rust 1.101.0
+(37 library tests and the PostgreSQL scenario) and PostgreSQL 19.0. The
+native field-tree drop with and without Shift also passed in both engines.
+The complete core suite and Master review remain separate from release
+acceptance.
+
 <a id="gc-070-editor-options"></a>
 ### Editor options · #403
 
 Python and JavaScript now use the same responsive formlet. The local
 Chromium and WebKit checks passed for the IDE and independent documents,
 including resizing, 390 px, light and dark schemes and enlarged text.
-The hosted suite now exercises both entry points.
+The hosted suite now exercises both entry points. Run 52783345313 passed
+on 26e21264 before PR #407 merged into develop.
 
 
 <a id="gc-070-app-switcher"></a>
@@ -18,7 +94,9 @@ catalog, optional initial Home and persistent frames. Focused checks cover
 first selection, lazy loading, frame identity and widget sharing. All 15
 Python and 53 JavaScript checks passed. Studio verified Home, focus, deferred
 loading, retained work and reload on Chromium and WebKit in the first pilot.
-Hosted qualification and the full Studio preference check remain open.
+Studio confirmed the five-app pilot on Chromium and WebKit, including
+shared Theme, Style and Widgets, isolated private preferences and reconnect.
+Core run 52733717870 passed on 8a4c45b8. PR #406 merged as d12c64a0.
 See GC-350 and GC-225.
 
 <a id="gc-070-autinsert"></a>

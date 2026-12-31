@@ -837,7 +837,10 @@ a snapshot leaves the current layout in place.
   for text, background and typography. Edit width (such as `12em`) inline.
   On flat resident data, use sort priority 1 for ascending or -1 for
   descending, then 2 or -2 for a second key. Zero clears a key.
-* The column dialog has **General**, **Appearance** and **Range** tabs.
+* The column dialog has **General**, **Appearance**, **Advanced** and **Range** tabs.
+  Advanced edits the column title, footer text and footer format. A total
+  replaces the footer text. Set `footer=True` on the frame to display totals.
+  A rejected format leaves the applied layout and sorting unchanged.
   In Range, add one row per condition. Double-click the condition to enter
   `value > 50000`, then choose text or background colors, bold or italic.
   Here `value` is the current cell. Refer to other declared fields by name,
@@ -850,12 +853,42 @@ a snapshot leaves the current layout in place.
 * **Formula** follows **Heading**. Double-click a calculated expression
   to edit it inline or use the pencil to open the form. Ordinary fields
   have no inline formula editor.
-* Use **+** for a calculated field. Enter a unique field, heading, numeric
-  type and formula such as `gross_total - vat_total`. User expressions are
-  parsed as data. The JavaScript authoring path is reserved for trusted Source.
+* Use **+** for a calculated field. Enter a unique field and heading.
+  Choose N, L or R for arithmetic such as `gross_total - vat_total`,
+  T for text such as `customer + ' invoice'`, B for a comparison such as
+  `total > 10000`, or D for a date field reference. The **Field** menu
+  inserts a reference at the cursor. These expressions are parsed as data.
+* Hold Shift and press a column or group heading for a moment to edit it.
+  A short Shift click still adds a sort key. A windowed grid with a bound
+  `sortRequest` sends the ordering to its provider. Calculated expressions
+  cannot be used as remote sort keys.
+* **Copy Python** writes Python code that recreates the validated structure
+  as a Bag named `structure`. It includes groups and ranges. Invoice records
+  and the current sort order are outside the structure.
 * **Save** updates this Grid immediately. Drag a row to change column order
   or use **−** to remove the selected column. Closing retains current changes.
-  **Save view** persists a named layout in this browser for this page and Grid.
+  **Save view** persists a named layout in this browser for this page and Grid
+  when the page does not specify a service.
+* Set `viewStore` on FrameGrid to the name of a page data method. The method
+  receives `grid` and `action`. The host supplies the authenticated user and
+  the page. Validate the grid against that page. Never accept a user or page
+  from the caller. Return a JSON string for `list` (entries with `name`,
+  `favorite`, `default`) and `load` (the layout named by `name`). Accept
+  `save` with `name` and a JSON `layout`, `delete` with `name`, and `favorite`
+  or `default` with `name` and boolean `enabled`. Only one view can be the
+  default per user, page and grid. The grid loads that view at startup.
+  A configured service never reads or writes local views.
+* Select **Subtotals** on a nonnumeric column to close each consecutive run
+  of equal values in view order. The sum uses the columns marked **Total**.
+  With a paged selection, `selection_totals` receives `subtotal` (field names),
+  `start` and `count`. The server verifies the revision and returns
+  `subtotals` keyed by zero-based closing position. Each entry is a list of
+  fields and their values in total plan order. A group can span pages.
+* A DB field drop passes `shiftKey` to the optional named Logic handler
+  `onDroppedColumn`. The handler receives the destination column, placement
+  and field metadata, including the source `treeNode`. With Shift, the tree
+  supplies `fieldcellattr` for single fields. This contains presentation
+  attributes only. The server verifies projections and aggregations.
 * **Column sets** defines a code and heading. Assign the code to adjacent
   columns using the inline selector. **Styles** controls the shared heading.
   **Cell styles** sets defaults for the member cells. A column's own styles

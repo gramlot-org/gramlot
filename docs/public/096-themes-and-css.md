@@ -209,6 +209,11 @@ resource, not a filesystem path in `Page.css`.
 
 Block ID: **GC-096-015**.
 
+Grid headers and column dividers derive their contrast from the current palette.
+Selected rows use the theme selection background when configured. Otherwise the grid tints its surface with the palette link color without adding a border.
+Standard cell icons follow the text color unless a specific icon color is set.
+Custom images retain their artwork. The list variant omits vertical dividers.
+
 Expand **Appearance** in the settings tree and select **Style** to choose
 a named theme. **Theme** and **Widgets** are sibling entries in the same tree. Standard uses filled
 commands, Soft uses tonal surfaces, Blueprint uses outlines and Relief uses

@@ -1,3 +1,4 @@
+import {callLogic} from '../binding/hooks.js';
 import {GridPicker} from './grid-picker.js';
 import {gridText} from './grid-messages.js';
 import {openConfigurator} from './grid-configurator.js';
@@ -169,8 +170,16 @@ function registerFieldsTree(runtime) {
                 node.SET('.selection',null);
             }
         }
-        place(node,{dropValues,path,placement}) {
-            return add(node, dropValues.nodeattr, {target:path ?? null, placement});
+        place(node,context) {
+            const {dropValues,path,placement,shiftKey}=context;
+            const data=dropValues.nodeattr;
+            const handler=node.getAttr('onDroppedColumn');
+            if (handler) {
+                const treeNode=runtime.gramlot.src.source.getNode(context.source.sourcePath.slice('_root_.'.length));
+                return callLogic(runtime,node,handler,{...context,data,column:path,treeNode,
+                    fieldcellattr:shiftKey && !data.many_path ? data.fieldcellattr ?? null : null});
+            }
+            return add(node,data,{target:path ?? null,placement});
         }
         remove(node,{dropValues}) { publish({field:dropValues.gridcolumn,placement:'remove'}); }
     }
@@ -269,6 +278,23 @@ export class GridTools {
     get source() { return this.#context.sourceNode; }
     get runtime() { return this.source.rootBuilder.binding; }
 
+    #initialized=false;
+    loadDefault() {
+        if (this.#initialized || this.source.getAttr('viewStore')==null ||
+            this.source.getAttr('selfsubscribe_configuratorPalette')) return;
+        this.#initialized=true;
+        openConfigurator(this.runtime,this.#context,gridColumnPalette(this.source),'initial')
+            .catch(error=>this.#context.reportError(error,'Grid tool'));
+    }
+
+    quickEdit(field,code) {
+        if (!this.source.getAttr('frameTarget') || this.source.getAttr('selfsubscribe_configuratorPalette') ||
+            !this.source.parentNode.parentNode.value.getNode('top.bar.configuratorPalette')) return false;
+        openConfigurator(this.runtime,this.#context,gridColumnPalette(this.source),'edit',{field,code})
+            .catch(error=>this.#context.reportError(error,'Grid tool'));
+        return true;
+    }
+
     connect() {
         if (this.#handles.length) return;
         if (this.source.getAttr('onDrag') === 'gridFields.header' || this.source.getAttr('onDrop') === 'gridFields.group') registerFieldsTree(this.runtime);
@@ -281,7 +307,7 @@ export class GridTools {
             saveChangedRows:() => this.source.saveChangedRows(),
             configuratorPalette:message => {
                 if (!this.source.getAttr('selfsubscribe_configuratorPalette')) {
-                    return openConfigurator(this.runtime,this.source,this.#context.attrDatapath('structpath'),gridColumnPalette(this.source),message.parameters.action);
+                    return openConfigurator(this.runtime,this.#context,gridColumnPalette(this.source),message.parameters.action);
                 }
             },
             configurable:() => this.configureColumns()};

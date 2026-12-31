@@ -497,3 +497,73 @@ print(to_tytx(b.source))
     assert.equal(app.data.getItem('model.totalize.total'), 10);
     assert.equal(window.document.getElementById('g').shadowRoot.querySelector('.footer-frame td[data-field="label"]').textContent, 'Total');
 });
+
+test('typed calculated columns evaluate bounded expressions and track only referenced names',async t=>{
+    const day=new Date('2026-12-01T00:00:00Z');
+    const rows=valueRows([{customer:'Alba',invoiceDate:day,amount:createDecimal('1234.56')}]);
+    const cells=[{field:'customer',dtype:'T'},{field:'invoiceDate',dtype:'D'},{field:'amount',dtype:'N'},
+        {field:'label',dtype:'T',calculated:true,formula:"customer + ' invoice'"},
+        {field:'copyDate',dtype:'D',calculated:true,formula:'invoiceDate'},
+        {field:'large',dtype:'B',calculated:true,formula:'amount >= 1000'}];
+    const f=await mount(t,{rows,struct:dataStruct(cells)});
+    assert.equal(rows.getItem('r1.label'),'Alba invoice');
+    assert.equal(rows.getItem('r1.copyDate').getTime(),day.getTime());
+    assert.equal(rows.getItem('r1.large'),true);
+    rows.setItem('r1.amount',createDecimal('999'));
+    await f.settle();
+    assert.equal(rows.getItem('r1.large'),false);
+    for(const formula of ['customer.toString()', 'alert(1)', 'missing > 1', 'customer', 'amount + 1'])
+        assert.throws(()=>new GridStructure(dataStruct([...cells,{field:'bad',formula,calculated:true,dtype:'B'}])));
+});
+
+test('contiguous subtotals close in view order and follow edits, filters and sorting',async t=>{
+    const rows=valueRows(['A','A','B','A'].map((state,i)=>({state,qty:i+1})));
+    const f=await mount(t,{rows,footer:true,columns:s=>{
+        s.column({field:'state',dtype:'T',subtotal:true});
+        s.column({field:'qty',dtype:'L',totalize:true,footer_format:'#,###.00'});
+    }});
+    const sums=()=>[...f.host('first').shadowRoot.querySelectorAll('tr[part=subtotal] td[data-field=qty]')].map(c=>c.textContent);
+    assert.deepEqual(sums(),['3.00','3.00','4.00']);
+    const view=f.source('first')._internal.gridCollectionView;
+    view.sort('state:a');
+    await f.settle();
+    assert.deepEqual(sums(),['7.00','3.00']);
+    rows.getItem('r1').setItem('qty',5);
+    await f.settle();
+    assert.deepEqual(sums(),['11.00','3.00']);
+    view.applyColumnFilter('state',['B']);
+    await f.settle();
+    assert.deepEqual(sums(),['3.00']);
+    assert.equal(f.app.data.getItem('model.totalize.qty'),14);
+});
+
+test('windowed subtotals reject obsolete replies and only project server closures',async t=>{
+    const f=await mount(t,{rows:valueRows([{state:'A',qty:1},{state:'A',qty:2}]),footer:true,columns:s=>{
+        s.column({field:'state',dtype:'T',subtotal:true});
+        s.column({field:'qty',dtype:'L',totalize:true});
+    }});
+    const requests=[];
+    const publish=f.app.publish.bind(f.app);
+    t.mock.method(f.app,'publish',(topic,payload)=>{
+        if(topic.topic==='selection_totals') requests.push(payload);
+        else publish(topic,payload);
+    });
+    const window=revision=>new Bag({start:0,total:200,revision,sortedBy:'',sum_columns:true});
+    f.app.data.setItem('model.window',window(1));
+    f.source('first').setAttr({windowInfo:'^.window',viewport:'^.viewport'});
+    await f.settle();
+    f.app.data.setItem('model.window',window(2));
+    await f.settle();
+    assert.equal(requests.length,2);
+    const [old,current]=requests;
+    assert.deepEqual(current.subtotal,['state']);
+    assert.equal(current.start,0);
+    assert.equal(current.count,2);
+    const sum=()=>f.host('first').shadowRoot.querySelector('tr[part=subtotal] td[data-field=qty]')?.textContent;
+    const reply=({request},value)=>publish('selection_totals_result',{request,values:[100],subtotals:{1:[{field:'state',values:[value]}]}});
+    reply(old,99);
+    assert.equal(sum(),undefined);
+    reply(current,8);
+    assert.equal(sum(),'8');
+    assert.equal(f.app.data.getItem('model.totalize.qty'),100);
+});
