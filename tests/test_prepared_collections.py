@@ -369,3 +369,16 @@ def test_failed_build_is_not_cached_and_last_server_releases_schema(tmp_path, mo
     del server
     gc.collect()
     assert ref() is None
+
+
+def test_prepared_frame_grid_routes_view_store_to_grid():
+    """Configured views must not silently become browser-local on a prepared server."""
+    from gramlot import GramlotBuilder
+    from gramlot.collections.grid import mygramlot as grid
+    from gramlot.collections.layout import mygramlot as layout
+    from gramlot.server import GramlotServer
+
+    builder = GramlotServer()._page_builder(GramlotBuilder, (layout, grid))
+    frame = builder.root.frameGrid(storepath='.rows', rowMode='attributes', viewStore='views')
+    assert frame.grid.attr['viewStore'] == 'views'
+    assert 'viewStore' not in frame.grid.parent_node.parent_node.attr
