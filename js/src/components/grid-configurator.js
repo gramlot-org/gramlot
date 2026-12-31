@@ -712,6 +712,8 @@ export async function openConfigurator(runtime, context, palette, action='edit',
             cells.forEach((cell,i)=>{
                 const row=byLabel.get(cell.label), width=cell.getAttr('width') ?? null;
                 if (row.getItem('width')!==width) row.setItem('width',width);
+                const visible=!cell.getAttr('hidden');
+                if (row.getItem('visible')!==visible) row.setItem('visible',visible);
                 if (row.getItem('position')!==i+1) row.setItem('position',i+1);
                 if (rows[i].label!==cell.label) moved=true;
             });

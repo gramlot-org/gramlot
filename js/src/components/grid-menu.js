@@ -1,13 +1,19 @@
 import {Bag} from '@genrojs/bag';
 import {gridText} from './grid-messages.js';
 import {gridSearch} from './grid-search.js';
+import {gridColumnPalette} from './grid-column-palette.js';
+import {DragDropPolicy} from '../renderer/drag-drop-policy.js';
 
 const grids = new WeakMap();
+const restores = new WeakMap();
 const installed = new WeakSet();
 
 class GridMenu {
     opening(menu, context) {
         return grids.get(menu.parentNode).prepare(menu, context);
+    }
+    restore(line) {
+        restores.get(line)();
     }
     run(line, context) {
         const grid = grids.get(line.parentNode.parentNode);
@@ -55,6 +61,44 @@ export function attachGridMenu(tools, host, context) {
     const canPaste = () => add && add.label === 'addrow' && enabled(add) && !source.getAttr('windowInfo') && editable().length > 0;
     const configure = commands.get('grid:configuratorPalette') ?? commands.get('grid:configurable');
 
+    const palette = gridColumnPalette(source);
+    function outside(event) {
+        return !event.composedPath().some(el => {
+            const record = runtime.renderer.elements.get(el);
+            return el.matches?.('gramlot-grid,input,textarea,select,[contenteditable=true]') ||
+                (record && DragDropPolicy.isTarget(record.resolved));
+        });
+    }
+    function setHidden(field, hidden) {
+        try { palette.setColumnHidden(field, hidden); }
+        catch (error) { runtime.gramlot.toast(error.message); }
+    }
+    host.interaction.columnMenu = {outside, setHidden};
+    function updateColumns(parent) {
+        const structure = palette.structure;
+        if (!structure) return parent.setAttr({hidden:true});
+        const columns = structure.columnPalette().flatMap(c => c.columns ?? [c]).filter(c => c.hidden);
+        parent.setAttr({hidden:!columns.length});
+        const menu = parent.value.getNode('columns');
+        for (const child of [...menu.value.getNodes()]) menu.value.popNode(child.label);
+        const builder = menu.builder.wrapSource(menu);
+        columns.forEach(({field,name}, index) => {
+            const label = 'show_' + index;
+            builder.menuline({node_label:label, caption:name, action:'gridMenu.restore'});
+            const node = menu.value.getNode(label);
+            restores.set(node, () => {
+                if (palette.structure === structure) setHidden(field, false);
+            });
+            const line = runtime.renderer.getDomNode(node);
+            line.draggable = true;
+            line.addEventListener('dragstart', event => {
+                if (palette.structure !== structure) return event.preventDefault();
+                host.interaction.restoreDrag(event, field, name);
+                host.document.defaultView.requestAnimationFrame(() => line.menuOwner?.closeChain(false));
+            });
+        });
+    }
+
     function prepare(menu, {row, field, originalContextTarget}) {
         if (originalContextTarget.closest?.('input,textarea,select,[contenteditable=true]')) return false;
         const line = key => menu.value.getNode('context_' + key);
@@ -62,6 +106,7 @@ export function attachGridMenu(tools, host, context) {
             const original = code === 'configuratorPalette' ? configure : commands.get('grid:' + code);
             if (original) line(code).setAttr({hidden:!enabled(original)});
         }
+        updateColumns(line('restore'));
         line('copyCell').setAttr({disabled:row == null || !field});
         line('copyRows').setAttr({disabled:!host.selected().length});
         line('pasteRows').setAttr({hidden:!canPaste()});
@@ -115,6 +160,7 @@ export function attachGridMenu(tools, host, context) {
         menu.menuline(attrs);
     }
     if (configure || source.getAttr('viewStore')) item('configuratorPalette','Configure grid',true);
+    menu.menuline({node_label:'context_restore', caption:tr('Add column'), hidden:true}).menu({node_label:'columns'});
     if (commands.has('grid:chart')) item('chart','Chart',true);
     item('export','Export',true);
     item('printRows','Print',true);

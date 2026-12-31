@@ -12,6 +12,7 @@ export class GridHeaderInteraction {
     #suppressClick = false;
     #gesture = null;
     #drag = null;
+    columnMenu = null;
     constructor(head, control, structure, sort, rowLayout, layoutChanged, previewWidth, quickEdit) {
         this.#quickEdit = quickEdit;
         this.#previewWidth = previewWidth;
@@ -34,7 +35,6 @@ export class GridHeaderInteraction {
         this.#head.addEventListener('dragstart', this.#dragStart);
         this.#head.addEventListener('dragover', this.#dragOver);
         this.#head.addEventListener('drop', this.#drop);
-        this.#head.addEventListener('dragend', this.#clearDrag);
     }
     disconnect() {
         this.cancel();
@@ -49,7 +49,6 @@ export class GridHeaderInteraction {
         this.#head.removeEventListener('dragstart', this.#dragStart);
         this.#head.removeEventListener('dragover', this.#dragOver);
         this.#head.removeEventListener('drop', this.#drop);
-        this.#head.removeEventListener('dragend', this.#clearDrag);
     }
     #click = event => {
         if (this.#suppressClick) { this.#suppressClick = false; return; }
@@ -63,10 +62,40 @@ export class GridHeaderInteraction {
         const header = event.target.closest('th[data-field]');
         if (!header || this.#gesture) { event.preventDefault(); return; }
         this.#suppressClick = true;
-        this.#drag = {field:header.dataset.field};
-        event.dataTransfer.effectAllowed = 'move';
-        event.dataTransfer.setData('text/plain', header.textContent);
+        this.#begin(event, header.dataset.field, false, header.textContent);
         header.classList.add('column-dragging');
+    };
+    restoreDrag(event, field, caption) {
+        event.stopPropagation();
+        this.#begin(event, field, true, caption);
+    }
+    #begin(event, field, restore, caption) {
+        this.#drag?.controller.abort();
+        const doc = this.#head.ownerDocument;
+        const controller = new doc.defaultView.AbortController();
+        const {signal} = controller;
+        this.#drag = {field, restore, controller};
+        doc.addEventListener('dragend', this.#clearDrag, {signal, capture:true});
+        if (!restore && this.columnMenu) {
+            doc.addEventListener('dragover', this.#outside, {signal});
+            doc.addEventListener('drop', this.#outside, {signal});
+        }
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', caption);
+    }
+    #outside = event => {
+        if (!this.columnMenu.outside(event)) return;
+        event.preventDefault();
+        event.dataTransfer.dropEffect = 'move';
+        if (event.type !== 'drop') return;
+        const {field} = this.#drag;
+        const structure = this.#structure();
+        this.#clearDrag();
+        // Keep the source mounted until the native dragend reaches the renderer.
+        this.#head.ownerDocument.defaultView.setTimeout(() => {
+            if (this.#head.isConnected && this.#structure() === structure)
+                this.columnMenu.setHidden(field, true);
+        }, 0);
     };
     #dropTarget(event) {
         const header = event.target.closest('th[data-field]');
@@ -90,12 +119,14 @@ export class GridHeaderInteraction {
         if (!target) return;
         event.stopPropagation();
         event.preventDefault();
-        const field = this.#drag.field;
+        const {field, restore} = this.#drag;
         this.#clearDrag();
         this.#structure().moveColumn(field, target.field, target.after);
-        this.#head.querySelector(`th[data-field="${field}"]`).focus({preventScroll:true});
+        if (restore) this.columnMenu.setHidden(field, false);
+        this.#head.querySelector(`th[data-field="${field}"]`)?.focus({preventScroll:true});
     };
     #clearDrag = () => {
+        this.#drag?.controller.abort();
         this.#drag = null;
         for (const cell of this.#head.querySelectorAll('th')) {
             cell.classList.remove('column-dragging'); cell.removeAttribute('data-drop');
