@@ -1,7 +1,7 @@
 import {callLogic} from '../binding/hooks.js';
 import {GridPicker} from './grid-picker.js';
 import {gridText} from './grid-messages.js';
-import {openConfigurator} from './grid-configurator.js';
+import {groupAliases,openConfigurator} from './grid-configurator.js';
 import {gridColumnPalette} from './grid-column-palette.js';
 import {displayText} from '../formatted-content.js';
 import {Bag} from '@genrojs/bag';
@@ -55,10 +55,6 @@ function registerFieldsTree(runtime) {
         const {plan,tree,counter,revision} = state.asDict();
         runtime.gramlot.publish({topic:'selection_branch',server:true},{tree,counter,revision,...changes,plan:changes.plan ? JSON.stringify(changes.plan) : plan});
     }
-    function aliases(plan) {
-        let d=0,m=0;
-        return new Map(plan.map(item=>[dimensions.has(item.mode)?'d'+d++:'m'+m++,item]));
-    }
     function orderedPlan(node, byAlias) {
         const cells=node.GET('.structure.view_0.rows_0');
         if (!cells || node.GET('.state.tree')) return;
@@ -87,7 +83,7 @@ function registerFieldsTree(runtime) {
                     return;
                 }
             }
-            const ordered=orderedPlan(node,aliases(plan));
+            const ordered=orderedPlan(node,groupAliases(plan));
             if (!ordered) return;
             const first=ordered.find(item=>dimensions.has(item.mode));
             if (first?.mode==='join' || first?.noBreak) {
@@ -103,7 +99,7 @@ function registerFieldsTree(runtime) {
             if (!state) return warn(caption,tr('The selection is not ready.'));
             if (node.GET('.pendingDrop')) return warn(caption,tr('Wait for the previous column.'));
             const original=JSON.parse(state.getItem('plan'));
-            const byAlias=aliases(original);
+            const byAlias=groupAliases(original);
             const ordered=orderedPlan(node,byAlias);
             const plan=ordered || original;
             const first=plan.find(item=>dimensions.has(item.mode));
@@ -160,6 +156,9 @@ function registerFieldsTree(runtime) {
                 return false;
             }
             dragValues['text/plain'] = fieldpath;
+            // Many-side fields need a projection/aggregation before they can be grouped.
+            if (node_kind === 'column' && !item.attr.many_path)
+                dragValues.groupfield = {field:fieldpath,caption:item.attr.fullcaption,dtype:item.attr.dtype};
         }
         pick(node) {
             const path = node.GET('.selection');

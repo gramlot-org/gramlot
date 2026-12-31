@@ -762,3 +762,145 @@ test('viewStore restores defaults across documents without reading or writing lo
     assert.equal(heading(await mountUser('alice')),'Name');
     assert.deepEqual([...f.errors,...second.errors,...other.errors],[]);
 });
+
+test('open configurator follows a replaced projection and keeps column edits', async t => {
+    const f = await mount(t,{tools:{configuratorPalette:true}});
+    await f.click('configuratorPalette');
+    await f.click('edit');
+    const id = f.app.data.keys().find(key => key.startsWith('columns_'));
+    const path = f.gridNode.getAttr('structpath');
+    const initial = f.app.data.getItem(path).deepcopy();
+    const draft = f.app.data.getItem(id);
+    const settle = async () => { await tick(); f.flush(); await tick(); };
+    const field = name => draft.getItem('rows').getNodes().find(n=>n.staticValue.getItem('field')===name);
+    const price = field('price');
+    f.gridNode._internal.gridColumnPalette.structure.moveColumn('quantity','name');
+    await settle();
+    draft.setItem('headers.sets.sales',new Bag({code:'sales',name:'Sales'}));
+    f.app.dom.getDomNode(f.app.src.binding.nodeIds.get(id+'_cells')).selectRow(price.label);
+    field('total').staticValue.setItem('formula','quantity * price * 2');
+    price.staticValue.setItem('styles_cells.color','#113355');
+    price.staticValue.setItem('columnset','sales');
+    price.staticValue.setItem('name','Amount');
+    price.staticValue.setItem('width','172px');
+    await settle();
+    assert.equal(draft.getItem('error'),'');
+    const incoming = initial.deepcopy();
+    incoming.getItem('view_0.rows_0').setItem('province',null,{tag:'cell',field:'province',name:'Province',dtype:'T'});
+    f.app.data.setItem(path,incoming);
+    await settle();
+    assert.equal(draft.getItem('selected'),field('price').label);
+    field('price').staticValue.setItem('name','Net amount');
+    await settle();
+    assert.equal(draft.getItem('error'),'');
+    assert.ok(field('province'));
+    const cells = f.app.data.getItem(path+'.view_0.rows_0');
+    assert.deepEqual(cells.getNodes().map(n=>n.getAttr('field')),['quantity','name','price','total','province']);
+    assert.equal(cells.getNode(price.label).getAttr('color'),'#113355');
+    assert.equal(cells.getNode(price.label).getAttr('columnset'),'sales');
+    assert.equal(f.app.data.getNode(path+'.info.columnsets.sales').getAttr('name'),'Sales');
+    assert.equal(cells.getNode(field('total').label).getAttr('formula'),'quantity * price * 2');
+    assert.equal(cells.getNode(price.label).getAttr('name'),'Net amount');
+    assert.equal(cells.getNode(price.label).getAttr('width'),'172px');
+    assert.equal(cells.getNode('province').getAttr('field'),'province');
+    assert.deepEqual(f.errors,[]);
+});
+
+test('open configurator drops withdrawn fields and does not transfer edits to recycled labels', async t => {
+    const f=await mount(t,{tools:{configuratorPalette:true}});
+    await f.click('configuratorPalette');
+    await f.click('edit');
+    const id=f.app.data.keys().find(key=>key.startsWith('columns_'));
+    const path=f.gridNode.getAttr('structpath'), draft=f.app.data.getItem(id);
+    const incoming=f.app.data.getItem(path).deepcopy();
+    const [,,price,total]=draft.getItem('rows').getNodes();
+    const settle=async()=>{await tick();f.flush();await tick();};
+    f.app.dom.getDomNode(f.app.src.binding.nodeIds.get(id+'_cells')).selectRow(price.label);
+    price.staticValue.setItem('name','Amount');
+    await settle();
+    const cells=incoming.getItem('view_0.rows_0');
+    cells.popNode(total.label);
+    cells.popNode(price.label);
+    cells.setItem(price.label,null,{tag:'cell',field:'province',name:'Province',dtype:'T'});
+    f.app.data.setItem(path,incoming);
+    await settle();
+    assert.deepEqual(draft.getItem('rows').getNodes().map(n=>n.staticValue.getItem('field')),['name','quantity','province']);
+    assert.equal(draft.getItem('selected'),null);
+    assert.equal(draft.getItem('rows.'+price.label+'.name'),'Province');
+    draft.setItem('rows.'+price.label+'.name','Region');
+    await settle();
+    assert.equal(draft.getItem('error'),'');
+    assert.deepEqual(f.gridNode._internal.gridColumnPalette.structure.columns.map(c=>c.field),['name','quantity','province']);
+    assert.deepEqual(f.errors,[]);
+});
+
+test('open configurator waits for the group plan before matching recycled measure names', async t=>{
+    const f=await mount(t,{tools:{configuratorPalette:true}});
+    const path=f.gridNode.getAttr('structpath');
+    f.gridNode.setAttr({onDrop:'gridFields.group'});
+    const settle=async()=>{await tick();f.flush();await tick();};
+    function project(fields,revision) {
+        const cells=new Bag();
+        const plan=fields.map((field,i)=>{
+            const alias=i?'m'+(i-1):'d0';
+            cells.setItem(alias,null,{tag:'cell',field:alias,name:field,dtype:i?'N':'T'});
+            return {field,mode:i?'sum':'break'};
+        });
+        const incoming=f.app.data.getItem(path).deepcopy();
+        incoming.setItem('view_0.rows_0',cells);
+        f.app.data.setItem(path,incoming);
+        return ()=>f.app.data.setItem('model.state',new Bag({plan:JSON.stringify(plan),revision}));
+    }
+    project(['customer','net','vat'],1)();
+    await settle();
+    await f.click('configuratorPalette');
+    await f.click('edit');
+    const id=f.app.data.keys().find(key=>key.startsWith('columns_'));
+    const draft=f.app.data.getItem(id);
+    draft.setItem('rows.m0.name','Amount');
+    const editor=f.app.dom.getDomNode(f.app.src.binding.nodeIds.get(id+'_cells'));
+    editor.selectRow('m0');
+    await settle();
+    const publish=project(['customer','vat','net'],2);
+    await settle();
+    assert.equal(f.app.data.getNode(path+'.view_0.rows_0.m0').getAttr('name'),'vat');
+    publish();
+    await settle();
+    assert.equal(draft.getItem('rows.m0.name'),'vat');
+    assert.equal(draft.getItem('rows.m1.name'),'Amount');
+    assert.equal(draft.getItem('selected'),'m1');
+    assert.equal(editor.shadowRoot.querySelector('tr[aria-selected=true]')?.dataset.row,'m1');
+    assert.deepEqual(f.errors,[]);
+});
+
+test('open configurator keeps only rules and local formulas with available operands', async t=>{
+    const f=await mount(t,{tools:{configuratorPalette:true}});
+    await f.click('configuratorPalette');
+    await f.click('edit');
+    const id=f.app.data.keys().find(key=>key.startsWith('columns_'));
+    const path=f.gridNode.getAttr('structpath'), draft=f.app.data.getItem(id);
+    const incoming=f.app.data.getItem(path).deepcopy();
+    const [,,price,total]=draft.getItem('rows').getNodes();
+    const settle=async()=>{await tick();f.flush();await tick();};
+    const rules=price.staticValue.getItem('ranges');
+    for (const [code,condition] of [['low','value<1000'],['other','quantity>0']])
+        rules.setItem(code,new Bag({code,condition,styles_cells:{color:'red'}}));
+    for (const [field,formula] of [['net','price * 2'],['gross','net + quantity']]) {
+        const row=total.staticValue.deepcopy();
+        row.setItem('field',field);
+        row.setItem('formula',formula);
+        draft.getItem('rows').setItem('calc_'+field,row);
+    }
+    await settle();
+    assert.equal(draft.getItem('error'),'');
+    const cells=incoming.getItem('view_0.rows_0');
+    cells.popNode(total.label);
+    cells.popNode(cells.getNodes()[1].label);
+    f.app.data.setItem(path,incoming);
+    await settle();
+    assert.equal(draft.getItem('error'),'');
+    assert.deepEqual(f.gridNode._internal.gridColumnPalette.structure.fields,['name','price','net']);
+    const kept=draft.getItem('rows.'+price.label+'.ranges').getNodes();
+    assert.deepEqual(kept.map(n=>n.staticValue.getItem('condition')),['value<1000']);
+    assert.deepEqual(f.errors,[]);
+});

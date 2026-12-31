@@ -1,7 +1,7 @@
 /** A press can become a drag even after the popup has opened. Keep the
  * original contact until lift. Ordinary taps and early movement stay native. */
 const claimed = new WeakSet();
-export function attachMenuTouch(owner, menu, open, signal) {
+export function attachTouchDrag(owner, signal, menu=null, open=null) {
     const doc = owner.ownerDocument, win = doc.defaultView;
     const options = {signal, capture:true};
     let contact, suppressUntil = 0;
@@ -28,8 +28,9 @@ export function attachMenuTouch(owner, menu, open, signal) {
     function down(e) {
         suppressUntil = 0;
         if (contact) { reset(); return; }
-        if (e.pointerType!=='touch' || !e.isPrimary || menu.parameters.modifiers!=null || menu.hidden) return;
+        if (e.pointerType!=='touch' || !e.isPrimary || (menu && (menu.parameters.modifiers!=null || menu.hidden))) return;
         const path=e.composedPath();
+        if (!menu && (!path.includes(owner) || !path.some(n=>n.draggable===true))) return;
         if (path.some(n=>n.localName==='gramlot-menu' || n.disabled || n.isContentEditable ||
             n.matches?.('input,textarea,select,button,a[href],[aria-disabled=true],.column-resize,.row-resize'))) return;
         const target=path[0];
@@ -38,7 +39,7 @@ export function attachMenuTouch(owner, menu, open, signal) {
         const {pointerId,clientX,clientY}=e;
         contact={pointerId,clientX,clientY,target,path,start:win.performance.now(),events:new win.AbortController()};
         track(contact.events.signal);
-        contact.timer=win.setTimeout(()=>{
+        if (menu) contact.timer=win.setTimeout(()=>{
             if (!target.isConnected) {reset();return;}
             contact.opened=true;
             open(e,path);
@@ -52,7 +53,7 @@ export function attachMenuTouch(owner, menu, open, signal) {
             clearTimeout(c.timer);
             if (!c.opened && win.performance.now()-c.start<250) {reset();return;}
             if (!c.target.isConnected || !c.path.some(n=>n.draggable===true)) {reset();return;}
-            menu.close(false);
+            if (menu) menu.close(false);
             c.transfer=new win.DataTransfer();
             if (!drag('dragstart',c.target,c) || !c.transfer.types.length) {reset();return;}
         }
@@ -70,7 +71,8 @@ export function attachMenuTouch(owner, menu, open, signal) {
         }
         reset();
     }
-    owner.addEventListener('pointerdown',down,{signal});
+    // Give an attached context menu the first chance to claim the gesture.
+    (menu ? owner : doc).addEventListener('pointerdown',down,{signal});
     function track(signal) {
         const options={signal,capture:true};
         doc.addEventListener('pointerdown',e=>{if(contact && e.pointerId!==contact.pointerId)reset();},options);

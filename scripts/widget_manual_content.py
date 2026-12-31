@@ -812,6 +812,12 @@ For an Asqueel virtual selection with a declared grouping field, set
 The left toolbar button opens the group and count columns. The frame
 binds to the store's `selection_groups` automatically. Do not bind a
 second copy in the page. The right field tree uses `configurable=True`.
+Drag a simple field from the tree onto a column heading to place it
+before or after that column. In the grouped grid, choose the aggregation
+and confirm. Cancel leaves the grouping unchanged. Only fields available
+to the server's report can be grouped. Project many-side fields with an
+aggregation first. On touch screens, hold the field briefly before moving
+it. Moving immediately scrolls the tree.
 
 Use `frameGrid(configurable=True)` for the default Columns button or place
 `configurable` in an explicit toolbar. The dialog lists declared columns with
