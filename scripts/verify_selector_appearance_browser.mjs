@@ -95,7 +95,19 @@ async function checkSelectedContrast(row, hover = false) {
         const ink = rgb(s.color), background = rgb(s.backgroundColor);
         const role = name => rgb(s.getPropertyValue('--gramlot-color-' + name).trim());
         const option = el.getAttribute('role') === 'option';
-        const fillRole = role(option ? 'secondary-bg' : 'fill-secondary');
+        // Detached canvas resolves light-dark() as light. Resolve the surface
+        // in the grid's own color scheme before sampling the 40% link tint.
+        let fillRole;
+        if (el.matches('tr[data-row]')) {
+            const probe = el.ownerDocument.createElement('span');
+            probe.style.color = 'var(--gramlot-grid-background)';
+            el.firstElementChild.append(probe);
+            const surface = rgb(getComputedStyle(probe).color);
+            probe.remove();
+            fillRole = role('link').map((value,i) => value * .4 + surface[i] * .6);
+        } else {
+            fillRole = role(option ? 'secondary-bg' : 'fill-secondary');
+        }
         const label = role(option ? 'secondary-bg-ink' : 'text');
         if (background.some((value, i) => Math.abs(value - fillRole[i]) > 1))
             throw new Error('Unexpected selection background ' + s.backgroundColor);
@@ -201,18 +213,22 @@ async function checkGrid(page, touch) {
     const row = grid.locator('tr[data-row=first]');
     const cell = row.locator('td[data-field=name]');
     await cell.click();
-    await grid.locator('.body-viewport').focus();
+    const viewport = grid.locator('.body-viewport');
+    await page.keyboard.press('Tab');
+    await viewport.focus();
     await cell.hover();
-    await checkSelectedContrast(row,true);
-    const selection = () => row.evaluate(el => {
-        const s = getComputedStyle(el);
-        const rgb = key => 'rgb(' + s.getPropertyValue(key).trim().slice(1).match(/../g).map(x => parseInt(x,16)).join(', ') + ')';
-        return [el.getAttribute('aria-selected'),s.outlineStyle,s.outlineColor === rgb('--gramlot-color-primary')];
-    });
-    assert.deepEqual(await selection(),['true','solid',true]);
+    const checkSelection = async focused => {
+        await checkSelectedContrast(row,true);
+        assert.equal(await row.getAttribute('aria-selected'),'true');
+        assert.equal(await row.evaluate(el => getComputedStyle(el).outlineStyle),'none');
+        assert.deepEqual(await viewport.evaluate(el => {
+            const style = getComputedStyle(el);
+            return [el.matches(':focus-visible'),style.outlineStyle];
+        }),[focused,focused ? 'solid' : 'none']);
+    };
+    await checkSelection(true);
     await page.locator('#before-tree button').focus();
-    await checkSelectedContrast(row,true);
-    assert.deepEqual((await selection()).slice(0,2),['true','none']);
+    await checkSelection(false);
     const height = () => cell.evaluate(el => el.getBoundingClientRect().height);
     const before = await height();
     await cell.dblclick();
@@ -445,6 +461,7 @@ try {
                     console.log(name,mode,'mounted tree selection, overrides and keyboard focus passed');
                     await page.evaluate(()=>{app.data.setItem('settings.palette','default');app.data.setItem('settings.appearance','base');});
                     await checkBadge(page);
+                    await page.evaluate(()=>app.data.setItem('settings.focusRing','standard'));
                     for (const touch of ['off','on']) await checkGrid(page,touch);
                     console.log(name,mode,'active and inactive Grid selection, stable desktop and touch cell editors passed');
                     console.log(name,mode,'HTML select, local and database choices, popup checkbox text passed');
