@@ -22,7 +22,7 @@ function valueRows(records) {
     return rows;
 }
 
-async function mount(t, {tools, rpc=null, language = null, page = null, editable = true, mode = 'values', hierarchical = null, records = [{name:'Beta', quantity:2, price:3}, {name:'Alpha', quantity:1, price:5}, {name:'Gamma', quantity:4, price:1}]}) {
+async function mount(t, {tools, customMenu=false, rpc=null, language = null, page = null, editable = true, mode = 'values', hierarchical = null, records = [{name:'Beta', quantity:2, price:3}, {name:'Alpha', quantity:1, price:5}, {name:'Gamma', quantity:4, price:1}]}) {
     const printed = [];
     const virtualConsole = new VirtualConsole();
     virtualConsole.on('jsdomError', error => printed.push(error.message));
@@ -44,6 +44,7 @@ async function mount(t, {tools, rpc=null, language = null, page = null, editable
     app.data.setItem('model', new Bag({rows}));
     const builder = new GramlotBuilder(null, {collections, page});
     const frame = builder.root.frameGrid({node_label:'orders', datapath:'model', storepath:'.rows', rowMode:mode, ...tools});
+    if (customMenu) frame.grid.menu().menuline({caption:'Only custom',node_label:'own'});
     const struct = frame.grid.struct();
     struct.column({field:'name', name:'Name', ...(editable ? {edit:true} : {}), ...(hierarchical ? {hierarchical} : {})});
     struct.column({field:'quantity', name:'Qty', dtype:'L', ...(editable ? {edit:true} : {})});
@@ -903,4 +904,49 @@ test('open configurator keeps only rules and local formulas with available opera
     const kept=draft.getItem('rows.'+price.label+'.ranges').getNodes();
     assert.deepEqual(kept.map(n=>n.staticValue.getItem('condition')),['value<1000']);
     assert.deepEqual(f.errors,[]);
+});
+
+test('standard grid menu follows the target and preserves toolbar export restrictions', async t => {
+    const f = await mount(t, {tools:{configuratorPalette:true,export:'csv,json', searchOn:true},editable:false});
+    const line = code => f.find(f.gridNode, 'context_' + code);
+    const open = tag => {
+        const cell = f.element.shadowRoot.querySelector(tag + '[data-field]');
+        cell.dispatchEvent(new f.window.MouseEvent('contextmenu', {bubbles:true, composed:true, cancelable:true}));
+    };
+    open('th');
+    assert.equal(line('copyCell').getAttr('disabled'),true);
+    assert.equal(line('copyRows').getAttr('disabled'),true);
+    assert.equal(line('pasteRows').getAttr('hidden'),true);
+    assert.equal(line('search'),null);
+    assert.equal(line('configuratorPalette').getAttr('command'),'grid:configuratorPalette');
+    assert.deepEqual(line('export').getAttr('parameters').formats,['csv','json']);
+    await f.click('context_lineNumbers');
+    await f.select('r1');
+    open('td');
+    assert.equal(line('lineNumbers').getAttr('checked'),true);
+    assert.equal(line('copyCell').getAttr('disabled'),false);
+    assert.equal(line('copyRows').getAttr('disabled'),false);
+    assert.deepEqual(f.errors,[]);
+});
+
+for (const mode of ['attributes','values']) test('grid clipboard preserves types and pastes only editable fields · '+mode, async t => {
+    const f = await mount(t,{mode,tools:{addrow:true},records:[{name:'Zero',quantity:0,price:8}]});
+    let text;
+    Object.defineProperty(f.window.navigator,'clipboard',{value:{writeText(value){text=value;},readText(){return text;}}});
+    await f.select('r1');
+    await f.click('context_copyRows');
+    await f.click('context_pasteRows');
+    await t.waitFor(()=>assert.equal(f.rows.getNodes().length,2),{timeout:1000});
+    const row=f.rows.getNodes()[1];
+    const record=mode==='attributes'?row.getAttr():row.staticValue.asDict();
+    assert.equal(record.quantity,0);
+    assert.equal(record.name,'Zero');
+    assert.equal(record.price,undefined);
+    assert.deepEqual(f.errors,[]);
+});
+
+test('explicit grid menu replaces the standard popup', async t => {
+    const f = await mount(t,{tools:{},customMenu:true});
+    assert.ok(f.find(f.gridNode,'own'));
+    assert.equal(f.find(f.gridNode,'context_lineNumbers'),null);
 });

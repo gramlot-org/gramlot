@@ -74,3 +74,10 @@ def test_bound_url_is_checked_again_after_data_changes(tag, attribute, projected
             builder.render()
         builder.data.set_item('url', '/recovered')
         assert f'{projected}="/recovered"' in builder.render()
+
+
+def test_on_opening_menu_rejects_browser_code():
+    builder = GramlotBuilder()
+    builder.root.div(onOpeningMenu="alert(1)")
+    with pytest.raises(ValueError, match="onOpeningMenu requires a named menu Logic method"):
+        builder.render()

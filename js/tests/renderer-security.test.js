@@ -147,3 +147,9 @@ for (const [tag, attribute, projected] of [
         } finally { app.dispose(); window.close(); }
     });
 }
+
+test('onOpeningMenu never accepts browser event code', () => {
+    const builder = new GramlotBuilder();
+    builder.root.div({onOpeningMenu:'alert(1)'});
+    assert.throws(() => builder.render(), /onOpeningMenu requires a named menu Logic method/);
+});

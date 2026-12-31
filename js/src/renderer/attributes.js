@@ -21,7 +21,7 @@ export const META_ATTRIBUTES = new Set(['_meta', 'datapath', 'nodeId', 'ns', 'fo
 const BINDING_ATTRIBUTES = new Set([
     'default', 'default_value', 'live', 'group', 'visible', 'action', 'fire', 'ask', '_ask', '_ask_if', '_ask_title', '_ask_onCancel',
     'if', 'else', '_init', '_onStart', '_onBuilt', '_delay', '_timing', '_userChanges',
-    'remote', '_cachedRemote', '_onRemote', '_onCalling', '_waitingMessage', 'onComplete', 'onFinish', 'onCancel', 'onClose', 'onEnd', 'onChecked', 'onDroppedColumn', 'onDrag', 'onDrop', 'dropTargetCb', 'onDragEnd',
+    'remote', '_cachedRemote', '_onRemote', '_onCalling', '_waitingMessage', 'onComplete', 'onFinish', 'onCancel', 'onClose', 'onEnd', 'onChecked', 'onOpeningMenu', 'onDroppedColumn', 'onDrag', 'onDrop', 'dropTargetCb', 'onDragEnd',
     'dropTarget', 'dropTypes', 'dragTags', 'dropTags', 'effectAllowed', 'dropEffect', 'dragClass',
 ]);
 const BINDING_ATTRIBUTE_PREFIXES = ['default_', 'attr_', 'fire_', 'connect_on', 'subscribe_', 'selfsubscribe_', 'formsubscribe_', 'remote_'];
@@ -77,6 +77,10 @@ export function requireNoScriptAttributes(node, attrs, prefixes = []) {
     }
     if (attrs.onEnd != null && (node.nodeTag.toLowerCase() !== 'transformpane' || !node._getMeta('gramlot_component')?.parameters?.onEnd)) {
         throw new Error('onEnd is only supported on transformPane');
+    }
+    if (attrs.onOpeningMenu != null && (!node._getMeta('gramlot_component')?.parameters?.onOpeningMenu ||
+        !isLogicMethod(attrs.onOpeningMenu))) {
+        throw new Error('onOpeningMenu requires a named menu Logic method');
     }
     if (attrs.onDroppedColumn != null && (!node._getMeta('gramlot_component')?.parameters?.onDroppedColumn ||
         !isLogicMethod(attrs.onDroppedColumn))) {
