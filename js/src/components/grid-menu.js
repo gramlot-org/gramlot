@@ -89,7 +89,7 @@ export function attachGridMenu(tools, host, context) {
             const search = gridSearch(source);
             const {view} = search;
             const answer = await runtime.askDialog.show(runtime.bindingFor(source),
-                {title:tr('Search'), fields:[{name:'value',lbl:tr('All columns')}]}, {value:view.filter?.value ?? ''});
+                {title:tr('Search…'), fields:[{name:'value',lbl:tr('All columns')}]}, {value:view.filter?.value ?? ''});
             if (answer && view && view === search.view) {
                 const value = answer.value ?? '';
                 view.applyFilter(value.trim() ? {value, columns:search.columns.map(c => c.field), dtype:'T',
@@ -122,6 +122,6 @@ export function attachGridMenu(tools, host, context) {
     item('copyCell','Copy cell');
     item('copyRows','Copy selected rows');
     item('pasteRows','Paste rows');
-    if (!commands.has('search') && !source.getAttr('windowInfo')) item('search','Search');
+    if (!commands.has('search') && !source.getAttr('windowInfo')) item('search','Search…');
     item('lineNumbers','Line numbers',true);
 }

@@ -21,6 +21,12 @@ with printing intercepted. Chromium also copied a formatted cell and
 two selected rows through its clipboard API for each invoice view. Chromium simulated touch at 390 and 1280 px. Field drag
 still works. Hardware touch, hosted CI and owner acceptance remain open.
 
+PR #416: the first hosted build regenerated the Grid dictionary without
+the four popup actions. Declare them in the control manifest, reuse the
+existing search prompt and generate both clipboard labels and Paste rows
+from the core catalog. The regression checks all nine languages after
+generation. The second local generation produced the same bytes.
+
 <a id="gc-070-grid-replacement"></a>
 ### Open Grid Configurator and projection changes · #411
 
