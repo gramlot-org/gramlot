@@ -89,7 +89,8 @@ export const Grid = defineComponent({
         #selection;
         /** Click selects (single); Ctrl/Cmd+click toggles and Shift+click extends (multi). Double-click still edits. */
         #selectRow = event => {
-            if (this.#pickerRows() && pathElement(event, 'input.grid-set-check')) return;
+            const check = pathElement(event, 'input.grid-set-check');
+            if (check && (check.type === 'checkbox' || this.#pickerRows())) return;
             const label = this.#labelOf(pathElement(event, 'tr[data-row]'));
             if (label === null || this.#selection.mode === 'none' || fromTemplateControl(event)) return;
             try {

@@ -1,5 +1,29 @@
 # 070 · Release and current development status
 
+<a id="gc-070-grid-focus-selection"></a>
+### Grid selection and keyboard focus · #409
+
+Owner request in #409 and session 01a2cbc3-01eb-7cf3-a5c4-a7fd25af203e.
+Grid keeps internal separators and removes the outer border. Theme roles
+control row selection, hover and keyboard focus. Focusing a descendant no
+longer outlines every selected row. External set checkboxes toggle membership
+without moving the selected row or its detail. Picker checks remain isolated.
+Live boolean editing is absent from this develop revision and stays in the
+invoice preview. Validation, draft and drag indicators retain their own roles.
+
+Owner follow-up for #409 in the invoice preview: improve light and dark
+headers, column separators, standard icon contrast and selected rows without
+a border. Preserve the list variant's borderless columns. The default table
+fill mixes 40% palette link color into the grid surface. Explicit grid and
+state selections take precedence. Standard icons follow text unless colored
+explicitly. Custom artwork keeps its own colors.
+
+327 targeted Grid, FrameGrid and theme tests passed on the isolated develop
+copy. Chromium and WebKit passed both schemes, keyboard toggling and explicit
+selection overrides. Chromium also passed forced colors. Both invoice previews
+passed selection checks in both engines and schemes. Sage MCP was unavailable.
+Release integration and qualification remain with the 0.7.3 Master.
+
 <a id="gc-070-invoice-configurator"></a>
 ### Grid configurator qualification · 2026-12-30
 

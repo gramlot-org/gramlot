@@ -98,13 +98,15 @@ test('cell values and padding reject native text selection outside the editing l
     assert.doesNotMatch(gridStyles, /user-select:[^;}]*text/);
 });
 
-test('Grid separates selected rows, active indication and hover without resizing the editor', () => {
+test('Grid delegates selection, keyboard focus and hover to the theme without resizing the editor', () => {
     const selected = /tbody tr\[aria-selected=true\] \{([^}]+)\}/.exec(gridStyles)[1];
-    assert.match(selected, /--gramlot-grid-selected-background, .*--gramlot-color-fill-secondary/);
-    assert.match(selected, /--gramlot-grid-color, .*--gramlot-color-text/);
+    assert.match(selected, /--gramlot-grid-selected-background, var\(--gramlot-state-selected-background, .*--gramlot-color-fill-secondary/);
+    assert.match(selected, /--gramlot-state-selected-text, .*--gramlot-grid-color, .*--gramlot-color-text/);
     assert.doesNotMatch(selected, /outline/);
-    assert.match(gridStyles, /:host\(:focus-within\) tbody tr\[aria-selected=true\] \{[^}]*--gramlot-color-primary/);
-    assert.match(gridStyles, /tbody tr:hover:not\(\[aria-selected=true\]\) \{[^}]*--gramlot-grid-row-hover-background[^}]*--gramlot-sys-state-hover-state-layer-opacity/);
+    assert.doesNotMatch(gridStyles, /:focus-within[^{}]*aria-selected/);
+    assert.doesNotMatch(/\.control-box \{([^}]+)\}/.exec(gridStyles)[1], /\bborder\s*:/);
+    assert.match(gridStyles, /\.body-viewport:focus-visible, td\[data-field\]:focus-visible \{[^}]*--gramlot-focus-outline/);
+    assert.match(gridStyles, /tbody tr:hover \{[^}]*--gramlot-grid-row-hover-background[^}]*--gramlot-sys-state-hover-state-layer-opacity/);
     assert.match(gridStyles, /@media \(forced-colors: active\)[^}]*background: Highlight; color: HighlightText/);
     const editor = /\.cell-editor\{([^}]+)\}/.exec(gridStyles)[1];
     assert.match(editor, /--gramlot-field-radius:0px/);
@@ -1255,6 +1257,31 @@ test('a windowed grid hides the header checkbox: it does not know every ID', t =
     f.source.setAttr({windowInfo:'^.window',viewport:'^.viewport'});
     f.flush(); f.layout.flush();
     assert.equal(header().hidden,true);
+});
+
+test('a checkbox toggles its set without moving the selected row or detail', t => {
+    const f = fixture(t, {attrs:{selectionMode:'single', selectedId:'^.id', selectedRowData:'^.detail'}});
+    f.rows.setItem('r2', null, {code:'B', amount:8});
+    f.app.data.setItem('model.members', '');
+    f.app.data.getItem('model.structure.view_0.rows_0').setItem('member', null,
+        {tag:'cell', field:'member', check:'multiple', checked:'^.members', checkedField:'code'});
+    f.flush();
+    const cell = row => f.host.shadowRoot.querySelector('tr[data-row="' + row + '"] td[data-field="code"]');
+    cell('r1').click();
+    f.flush();
+    const detail = f.app.data.getItem('model.detail');
+    assert.equal(f.app.data.getItem('model.id'), 'r1');
+    for (const expected of ['B', '']) {
+        f.host.shadowRoot.querySelector('tr[data-row="r2"] input.grid-set-check').click();
+        f.flush();
+        assert.equal(f.app.data.getItem('model.members'), expected);
+        assert.equal(f.app.data.getItem('model.id'), 'r1');
+        assert.equal(f.app.data.getItem('model.detail'), detail);
+        assert.equal(cell('r1').parentElement.getAttribute('aria-selected'), 'true');
+    }
+    cell('r2').click();
+    f.flush();
+    assert.equal(f.app.data.getItem('model.id'), 'r2');
 });
 
 test('external checks use literal IDs, not regex, and react to replacing their Data branch', t => {
