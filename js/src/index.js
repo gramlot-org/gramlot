@@ -35,7 +35,7 @@ export {RpcError} from './handlers/rpc-handler.js';
 export {InOut} from './inout.js';
 
 export {IndexPage} from './server/index-page.js';
-export {MultiFramePage} from './server/multi-frame-page.js';
+export {AppSwitcher, MultiFramePage} from './server/multi-frame-page.js';
 export {watchTheme} from './theme.js';
 export {HOSTED_ICON_WEIGHTS, setHostedIconAssets} from './icons.js';
 export {IndexLogic, mountIndexPage} from './index-page-runtime.js';

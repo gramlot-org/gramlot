@@ -16,6 +16,12 @@ gramlot.addProxy('frameManager', {
         node.setRelativeData('.active', node.getAttr('parameters').frame);
     },
 
+    /** navigationList has already written the selected key. */
+    choose(node, {event}) {
+        event.stopPropagation();
+        gramlot.dom.getDomNode(node).closest('gramlot-menu').closeChain();
+    },
+
     /** The active frame changed: load its page the first time and mark its icon. */
     frameSelected(node, {active}) {
         const urls = node.getRelativeData('.urls');

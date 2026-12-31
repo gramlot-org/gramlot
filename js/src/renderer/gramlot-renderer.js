@@ -101,21 +101,21 @@ export class GramlotRenderer extends GramlotHtmlRenderer {
     /** Prepare a local payload snapshot: no DataTransfer writes or native gesture commit. */
     prepareDrag(node, event) { return this.dragPreparation.prepare(node, event); }
     /** Dynamic eligibility only; cannot replace the independent type/tag/effect policy. */
-    checkDropTarget(node, {dropValues, item, path, source, selfdrop, dropEffect, dataAvailable, placement}) {
+    checkDropTarget(node, {dropValues, item, path, source, selfdrop, dropEffect, dataAvailable, placement, shiftKey}) {
         const record = this.records.get(node);
         if (!record) return false;
         if (!record.resolved.dropTargetCb) return true;
         const allowed = this.html.callLogic(node, record.resolved.dropTargetCb,
-            {dropValues, item, path, source, selfdrop, dropEffect, dataAvailable, ...(placement === undefined ? {} : {placement})});
+            {dropValues, item, path, source, selfdrop, dropEffect, dataAvailable, ...(shiftKey === undefined ? {} : {shiftKey}), ...(placement === undefined ? {} : {placement})});
         if (typeof allowed !== 'boolean') throw new TypeError('dropTargetCb must return a boolean synchronously');
         return allowed;
     }
     /** Invoke only the general action, after acceptance and removal of data handled by typed actions. */
-    async invokeDrop(node, {dropValues, item, path, source, selfdrop, dropEffect, dataAvailable, placement}) {
+    async invokeDrop(node, {dropValues, item, path, source, selfdrop, dropEffect, dataAvailable, placement, shiftKey}) {
         const record = this.records.get(node);
         if (!record || !record.resolved.onDrop || Object.keys(dropValues).length === 0) return;
         await this.html.callLogic(node, record.resolved.onDrop,
-            {dropValues, item, path, source, selfdrop, dropEffect, dataAvailable, ...(placement === undefined ? {} : {placement})});
+            {dropValues, item, path, source, selfdrop, dropEffect, dataAvailable, ...(shiftKey === undefined ? {} : {shiftKey}), ...(placement === undefined ? {} : {placement})});
     }
     /** Notify origin completion independently of application-operation success. */
     async endDrag(node, {source, dropEffect}, topic) {

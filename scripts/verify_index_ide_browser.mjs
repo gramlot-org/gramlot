@@ -248,6 +248,12 @@ try {
                 assert.equal(await frame.locator('li').count(), 2);
             };
             await openMarkdown();
+            await page.locator('.gramlot-editor-options-button:visible button').click();
+            const settings = page.locator('.gramlot-editor-settings:visible gramlot-formlet');
+            await settings.waitFor();
+            assert.equal(await settings.getByRole('checkbox').count(), 9);
+            await page.keyboard.press('Escape');
+            await settings.waitFor({state:'hidden'});
             const source = page.locator('.cm-content:visible');
             await source.locator('.cm-line').first().click();
             await source.press('End');

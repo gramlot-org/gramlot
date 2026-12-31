@@ -1592,6 +1592,12 @@
     "--gramlot-warning",
     "--gramlot-warning-background"
   ],
+  "gramlot-welcome-pane": [
+    "--gramlot-focus-custom-offset",
+    "--gramlot-focus-outline",
+    "--gramlot-ink",
+    "--gramlot-space-6"
+  ],
   "gramlot-transform-pane": [
     "--gramlot-focus-custom-offset",
     "--gramlot-focus-outline",

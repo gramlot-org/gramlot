@@ -97,6 +97,7 @@ export class Page extends Exposed {
     /** The builder class that authors the Source of the page. */
     static sourceBuilder: typeof GramlotBuilder;
     slot_searchOn(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
+    slot_picker(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
     slot_addrow(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
     slot_duprow(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
     slot_delrow(bar: import('../builder/gramlot-builder.js').GramlotSourceNode, options?: Record<string, unknown>): void;
@@ -131,7 +132,7 @@ export class Page extends Exposed {
 
 export {SettingsPane} from './settings-pane.js';
 export {IndexPage} from "./index-page.js";
-export {MultiFramePage} from "./multi-frame-page.js";
+export {AppSwitcher, MultiFramePage} from "./multi-frame-page.js";
 export {IndexLogic, mountIndexPage} from "../index-page-runtime.js";
 
 export {FramePage} from "./frame-page.js";

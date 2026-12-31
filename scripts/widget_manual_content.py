@@ -215,6 +215,40 @@ Its rows come from a Data Bag. Use `menu` for commands. See
 [navigation lists](350-menus-toolbars-and-windows.md#gc-350-navigation-list).
 """,
     "layout": """
+<a id="gc-420-home"></a>
+## Resume work from a shared Home
+
+Use `welcomePane` for a Home that remains available after startup. By convention
+the first direct `contentPane` holds the introduction and the second holds
+actions. The grammar accepts arbitrary children. At narrow widths the panes
+stack in reading order. In right-to-left layouts the introduction starts on
+the right. Keep the toolbar, sidebar, routing and open documents in the host.
+
+Give each instance a Data context. This example uses a decorative illustration
+provided by the host. Select Notes to display its stable key below the title.
+
+```python
+from genro_bag import Bag
+
+home = root.welcomePane(datapath="home", aria_label="Home")
+recent = Bag()
+recent.set_item("notes", None, title="Notes", icon="folder")
+home.dataSetter(".recent", recent)
+intro = home.contentPane()
+intro.img(src=artwork, alt="", width="100%")
+intro.h1("Workspace")
+intro.p("^.active")
+actions = home.contentPane()
+actions.h2("Recent projects")
+actions.navigationList(storepath=".recent", selectedPath="^.active",
+                       aria_label="Recent projects")
+```
+
+Supply translated text and meaningful alternative text for informative
+illustrations. Use one ordered Bag per group, update it as work changes,
+and bind an empty-state message when the list is empty. The host resolves
+the key and checks access before opening a document.
+
 ## Compose retained content and bind only the state you need
 
 `formlet` arranges labelled fields on a grid; choose a positive `columns` count,
@@ -733,6 +767,45 @@ row modes work. JavaScript uses arrays of pairs, for example
 The presets are static. A legacy menu path or a Bag of menu choices is
 outside this interface.
 
+<a id="gc-445-grid-picker"></a>
+### Pick records from a resident Bag
+
+Use the `picker` slot to add several records to an editable grid. Give the
+surrounding pane its own datapath. In this example `.catalog` and `.rows`
+are resident Bags in that scope.
+
+```python
+frame = pane.frameGrid(
+    storepath=".rows", rowMode="values", height="320px",
+    toolbar="picker,delrow", picker="product_id",
+    picker_storepath=".catalog", picker_identifier="id",
+    picker_columns="code,description,unit_price",
+    picker_searchOn="code,description",
+    picker_filter=dict(columns=["status"], dtype="T", value="^active$"),
+    picker_mapping={"description": "name"},
+    picker_defaults={"quantity": 1}, picker_nodup=True,
+)
+cells = frame.grid.struct()
+cells.column("product_id", name="Product")
+cells.column("name", name="Description")
+cells.column("quantity", name="Quantity", dtype="L", edit=True)
+```
+
+The catalog can store fields in row attributes or in a Bag per row.
+Supply a unique identifier for every candidate. The picker copies defaults,
+maps each source field to its destination and writes the identifier to the
+field named by `picker`. The optional filter takes the Grid filter definition.
+Search narrows the visible choices. Check rows with Space or a tap, then
+choose **Add** to keep the palette open or **Add and close** to finish.
+Dragging a checked row transfers the same set and keeps the palette open
+for further drops. Cancel drops
+pending selections. Earlier additions stay in the local editing session.
+
+The picker excludes assigned keys when it opens and checks them again
+before insertion. Use `picker_nodup=False` for repeated entries. The page
+owns row calculations, relation loading and saving. The picker uses the
+grid drop target and cannot share it with another drop handler.
+
 <a id="gc-445-groupable"></a>
 For an Asqueel virtual selection with a declared grouping field, set
 `groupable=True` on a frameGrid with its own `datapath` and `table`.
@@ -764,7 +837,10 @@ a snapshot leaves the current layout in place.
   for text, background and typography. Edit width (such as `12em`) inline.
   On flat resident data, use sort priority 1 for ascending or -1 for
   descending, then 2 or -2 for a second key. Zero clears a key.
-* The column dialog has **General**, **Appearance** and **Range** tabs.
+* The column dialog has **General**, **Appearance**, **Advanced** and **Range** tabs.
+  Advanced edits the column title, footer text and footer format. A total
+  replaces the footer text. Set `footer=True` on the frame to display totals.
+  A rejected format leaves the applied layout and sorting unchanged.
   In Range, add one row per condition. Double-click the condition to enter
   `value > 50000`, then choose text or background colors, bold or italic.
   Here `value` is the current cell. Refer to other declared fields by name,
@@ -777,12 +853,42 @@ a snapshot leaves the current layout in place.
 * **Formula** follows **Heading**. Double-click a calculated expression
   to edit it inline or use the pencil to open the form. Ordinary fields
   have no inline formula editor.
-* Use **+** for a calculated field. Enter a unique field, heading, numeric
-  type and formula such as `gross_total - vat_total`. User expressions are
-  parsed as data. The JavaScript authoring path is reserved for trusted Source.
+* Use **+** for a calculated field. Enter a unique field and heading.
+  Choose N, L or R for arithmetic such as `gross_total - vat_total`,
+  T for text such as `customer + ' invoice'`, B for a comparison such as
+  `total > 10000`, or D for a date field reference. The **Field** menu
+  inserts a reference at the cursor. These expressions are parsed as data.
+* Hold Shift and press a column or group heading for a moment to edit it.
+  A short Shift click still adds a sort key. A windowed grid with a bound
+  `sortRequest` sends the ordering to its provider. Calculated expressions
+  cannot be used as remote sort keys.
+* **Copy Python** writes Python code that recreates the validated structure
+  as a Bag named `structure`. It includes groups and ranges. Invoice records
+  and the current sort order are outside the structure.
 * **Save** updates this Grid immediately. Drag a row to change column order
   or use **−** to remove the selected column. Closing retains current changes.
-  **Save view** persists a named layout in this browser for this page and Grid.
+  **Save view** persists a named layout in this browser for this page and Grid
+  when the page does not specify a service.
+* Set `viewStore` on FrameGrid to the name of a page data method. The method
+  receives `grid` and `action`. The host supplies the authenticated user and
+  the page. Validate the grid against that page. Never accept a user or page
+  from the caller. Return a JSON string for `list` (entries with `name`,
+  `favorite`, `default`) and `load` (the layout named by `name`). Accept
+  `save` with `name` and a JSON `layout`, `delete` with `name`, and `favorite`
+  or `default` with `name` and boolean `enabled`. Only one view can be the
+  default per user, page and grid. The grid loads that view at startup.
+  A configured service never reads or writes local views.
+* Select **Subtotals** on a nonnumeric column to close each consecutive run
+  of equal values in view order. The sum uses the columns marked **Total**.
+  With a paged selection, `selection_totals` receives `subtotal` (field names),
+  `start` and `count`. The server verifies the revision and returns
+  `subtotals` keyed by zero-based closing position. Each entry is a list of
+  fields and their values in total plan order. A group can span pages.
+* A DB field drop passes `shiftKey` to the optional named Logic handler
+  `onDroppedColumn`. The handler receives the destination column, placement
+  and field metadata, including the source `treeNode`. With Shift, the tree
+  supplies `fieldcellattr` for single fields. This contains presentation
+  attributes only. The server verifies projections and aggregations.
 * **Column sets** defines a code and heading. Assign the code to adjacent
   columns using the inline selector. **Styles** controls the shared heading.
   **Cell styles** sets defaults for the member cells. A column's own styles

@@ -1,3 +1,5 @@
+import {callLogic} from '../binding/hooks.js';
+import {GridPicker} from './grid-picker.js';
 import {gridText} from './grid-messages.js';
 import {openConfigurator} from './grid-configurator.js';
 import {gridColumnPalette} from './grid-column-palette.js';
@@ -168,8 +170,16 @@ function registerFieldsTree(runtime) {
                 node.SET('.selection',null);
             }
         }
-        place(node,{dropValues,path,placement}) {
-            return add(node, dropValues.nodeattr, {target:path ?? null, placement});
+        place(node,context) {
+            const {dropValues,path,placement,shiftKey}=context;
+            const data=dropValues.nodeattr;
+            const handler=node.getAttr('onDroppedColumn');
+            if (handler) {
+                const treeNode=runtime.gramlot.src.source.getNode(context.source.sourcePath.slice('_root_.'.length));
+                return callLogic(runtime,node,handler,{...context,data,column:path,treeNode,
+                    fieldcellattr:shiftKey && !data.many_path ? data.fieldcellattr ?? null : null});
+            }
+            return add(node,data,{target:path ?? null,placement});
         }
         remove(node,{dropValues}) { publish({field:dropValues.gridcolumn,placement:'remove'}); }
     }
@@ -194,6 +204,7 @@ export const GRID_COMMANDS = Object.freeze({
     export: {label:'Export', publish:'export', icon:'download', tooltip:'Export the grid rows'},
     printRows: {label:'Print', publish:'printRows', icon:'print', tooltip:'Print the grid rows'},
     lineNumbers: {label:'Line numbers', publish:'lineNumbers', tooltip:'Show or hide the row numbers'},
+    picker: {label:'Pick records', publish:'picker', icon:'search', tooltip:'Pick records'},
     addrow: {label:'New row', publish:'addrow', tooltip:'Add a row'},
     duprow: {label:'Duplicate', publish:'duprow', icon:'duplicate', tooltip:'Duplicate the selected rows'},
     delrow: {label:'Delete', publish:'delrow', tooltip:'Delete the selected rows'},
@@ -204,7 +215,7 @@ export const GRID_COMMANDS = Object.freeze({
 });
 
 // Commands that change rows: they require at least one editable column.
-const EDIT_COMMANDS = new Set(['grid:saveChangedRows', 'grid:addrow', 'grid:duprow', 'grid:delrow']);
+const EDIT_COMMANDS = new Set(['grid:picker', 'grid:saveChangedRows', 'grid:addrow', 'grid:duprow', 'grid:delrow']);
 // Commands that act on the selected rows: they require a selection mode.
 const SELECTION_COMMANDS = new Set(['grid:duprow', 'grid:delrow']);
 
@@ -252,6 +263,7 @@ export class GridTools {
     #context;
     #host;
     #handles = [];
+    #picker;
 
     /**
      * `host` gives `columns()`, `rows(scope, closedBranches)` (the rows of a ROW_SCOPES scope, in view order),
@@ -266,17 +278,36 @@ export class GridTools {
     get source() { return this.#context.sourceNode; }
     get runtime() { return this.source.rootBuilder.binding; }
 
+    #initialized=false;
+    loadDefault() {
+        if (this.#initialized || this.source.getAttr('viewStore')==null ||
+            this.source.getAttr('selfsubscribe_configuratorPalette')) return;
+        this.#initialized=true;
+        openConfigurator(this.runtime,this.#context,gridColumnPalette(this.source),'initial')
+            .catch(error=>this.#context.reportError(error,'Grid tool'));
+    }
+
+    quickEdit(field,code) {
+        if (!this.source.getAttr('frameTarget') || this.source.getAttr('selfsubscribe_configuratorPalette') ||
+            !this.source.parentNode.parentNode.value.getNode('top.bar.configuratorPalette')) return false;
+        openConfigurator(this.runtime,this.#context,gridColumnPalette(this.source),'edit',{field,code})
+            .catch(error=>this.#context.reportError(error,'Grid tool'));
+        return true;
+    }
+
     connect() {
         if (this.#handles.length) return;
         if (this.source.getAttr('onDrag') === 'gridFields.header' || this.source.getAttr('onDrop') === 'gridFields.group') registerFieldsTree(this.runtime);
+        if (this.source.getAttr('onDrop') === 'gridPicker.drop')
+            this.#picker = new GridPicker(this.runtime, this.source, row => this.addRow(row));
         const subscriptions = this.runtime.subscriptions;
-        const handlers = {export:message => this.exportCommand(message), printRows:message => this.printCommand(message),
+        const handlers = {picker:message => this.#picker.open(message), export:message => this.exportCommand(message), printRows:message => this.printCommand(message),
             lineNumbers:() => this.toggleLineNumbers(), addrow:message => this.addRow(message.parameters.defaults ?? {}),
             duprow:() => this.duplicateRows(), delrow:() => this.deleteRows(), chart:() => this.openChart(),
             saveChangedRows:() => this.source.saveChangedRows(),
             configuratorPalette:message => {
                 if (!this.source.getAttr('selfsubscribe_configuratorPalette')) {
-                    return openConfigurator(this.runtime,this.source,this.#context.attrDatapath('structpath'),gridColumnPalette(this.source),message.parameters.action);
+                    return openConfigurator(this.runtime,this.#context,gridColumnPalette(this.source),message.parameters.action);
                 }
             },
             configurable:() => this.configureColumns()};
@@ -288,6 +319,7 @@ export class GridTools {
     }
 
     disconnect() {
+        this.#picker?.close();
         for (const handle of this.#handles) this.runtime.subscriptions.unsubscribe(handle);
         this.#handles = [];
     }

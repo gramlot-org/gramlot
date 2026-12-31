@@ -22,7 +22,7 @@ function valueRows(records) {
     return rows;
 }
 
-async function mount(t, {tools, language = null, page = null, editable = true, mode = 'values', hierarchical = null, records = [{name:'Beta', quantity:2, price:3}, {name:'Alpha', quantity:1, price:5}, {name:'Gamma', quantity:4, price:1}]}) {
+async function mount(t, {tools, rpc=null, language = null, page = null, editable = true, mode = 'values', hierarchical = null, records = [{name:'Beta', quantity:2, price:3}, {name:'Alpha', quantity:1, price:5}, {name:'Gamma', quantity:4, price:1}]}) {
     const printed = [];
     const virtualConsole = new VirtualConsole();
     virtualConsole.on('jsdomError', error => printed.push(error.message));
@@ -35,6 +35,7 @@ async function mount(t, {tools, language = null, page = null, editable = true, m
     window.HTMLDialogElement.prototype.close = function() { this.open = false; };
     const app = new Gramlot({document:window.document, transport:false, collections, sourceLanguage:language ? 'en' : null, locale:'en-US'});
     grid.registerCommands(app);
+    if (rpc) t.mock.method(app.rpc,'call',rpc);
     const errors = [];
     t.mock.method(app.src.binding, 'reportError', error => errors.push(error.message));
     t.after(() => { app.dispose(); window.close(); });
@@ -480,6 +481,45 @@ test('configuratorPalette updates validated columns immediately',async t=>{
     assert.deepEqual(f.errors,[]);
 });
 
+test('configurator rejects invalid formats before sorting or replacing the grid',async t=>{
+    const f=await mount(t,{tools:{configuratorPalette:true}});
+    const path=f.gridNode.getAttr('structpath'), original=f.app.data.getItem(path);
+    await f.click('configuratorPalette');
+    await f.click('edit');
+    const id=f.app.data.keys().find(key=>key.startsWith('columns_'));
+    const row=f.app.data.getItem(id+'.rows').getNodes()[1].staticValue;
+    row.setItem('sort',1);
+    row.setItem('format','0.00;bad');
+    await tick();
+    assert.equal(f.app.data.getItem(path),original);
+    assert.ok(!f.view.sortedBy);
+    assert.match(f.app.data.getItem(id+'.error'),/Invalid format for Qty/);
+    row.setItem('format','#,###.00');
+    await tick();
+    assert.equal(f.app.data.getItem(id+'.error'),'');
+    assert.equal(f.view.sortedBy,'quantity:a');
+    assert.equal(f.app.data.getItem(path+'.view_0.rows_0').getNodes()[1].getAttr('format'),'#,###.00');
+    assert.deepEqual(f.errors,[]);
+});
+
+test('configurator requests global ordering without sorting the resident window',async t=>{
+    const f=await mount(t,{tools:{configuratorPalette:true},editable:false});
+    f.app.data.setItem('model.window',new Bag({start:0,total:300,revision:1,sortedBy:'name:d'}));
+    f.gridNode.setAttr({windowInfo:'^.window',viewport:'^.viewport',sortRequest:'^.sortRequest'});
+    await tick();
+    await f.click('configuratorPalette');
+    await f.click('edit');
+    const id=f.app.data.keys().find(key=>key.startsWith('columns_'));
+    const rows=f.app.data.getItem(id+'.rows').getNodes().map(node=>node.staticValue);
+    assert.equal(rows[0].getItem('sort'),-1);
+    assert.equal(rows[3].getItem('unsortable'),true);
+    rows[1].setItem('sort',2);
+    await tick();
+    assert.equal(f.app.data.getItem('model.sortRequest'),'name:d,quantity:a');
+    assert.ok(!f.view.sortedBy);
+    assert.deepEqual(f.errors,[]);
+});
+
 test('configuratorPalette guards filtered columns',async t=>{
     const f=await mount(t,{tools:{configuratorPalette:true}});
     f.view.applyColumnFilter('quantity',[1,2]);
@@ -626,4 +666,99 @@ test('Italian export captions preserve scope codes, format and file content', as
     await f.answer({scope:'visible', format:'csv'});
     const file = await saveOne(t, f);
     assert.deepEqual(file, await exported(t, 'csv'));
+});
+
+for (const mode of ['attributes','values']) test('picker rechecks resident keys at insertion · ' + mode, async t => {
+    const f = await mount(t, {mode,records:[],tools:{toolbar:'picker,addrow',picker:'key',
+        picker_storepath:'.catalog',picker_identifier:'id',picker_columns:'title,price',
+        picker_filter:{columns:['title'],dtype:'T',value:'^A'},picker_mapping:{title:'name',price:'price'},
+        picker_defaults:{quantity:2}}});
+    const catalog = valueRows([{id:1,title:'Alpha',price:3},{id:2,title:'Amber',price:4},{id:3,title:'Blue',price:7}]);
+    f.app.data.setItem('model.catalog',catalog);
+    await f.click('picker');
+    assert.deepEqual(f.errors,[]);
+    const id = f.app.data.getNodes().find(n=>n.label.startsWith('picker_')).label;
+    const draft = f.app.data.getItem(id);
+    assert.equal(draft.getItem('rows').length,2);
+    draft.setItem('checked','r_0,r_1');
+    if (mode === 'values') f.rows.setItem('other',new Bag({key:1}));
+    else f.rows.setItem('other',null,{key:1});
+    const line = f.app.src.source.getItem(id).getNodeByAttr('action','gridPicker.confirm');
+    f.app.dom.getDomNode(line).control.click();
+    await tick(); f.flush(); await tick();
+    assert.deepEqual(f.errors,[]);
+    assert.equal(f.rows.length,2);
+    const node = f.rows.getNodes()[1];
+    const record = mode === 'values' ? node.staticValue.asDict() : node.getAttr();
+    assert.equal(record.key,2);
+    assert.equal(record.name,'Amber');
+    assert.equal(record.quantity,2);
+    assert.equal(record.total,8);
+    assert.equal(f.app.data.getNode(id),null);
+});
+
+test('picker stays open across consecutive drops and closes on confirmation', async t => {
+    const f = await mount(t, {mode:'attributes', records:[], tools:{
+        toolbar:'picker,addrow', picker:'key', picker_storepath:'.catalog',
+        picker_identifier:'id', picker_columns:'title', picker_mapping:{title:'name'}
+    }});
+    f.app.data.setItem('model.catalog', valueRows([{id:1,title:'Alpha'}, {id:2,title:'Beta'}, {id:3,title:'Gamma'}]));
+    await f.click('picker');
+    const id = f.app.data.getNodes().find(n => n.label.startsWith('picker_')).label;
+    const draft = f.app.data.getItem(id);
+    const {group, method} = f.app.src.logicRegistry.resolve('gridPicker.drop', f.gridNode);
+    for (const key of [1, 2]) {
+        method.call(group, f.gridNode, {dropValues:{picker:[key]}});
+        await tick(); f.flush(); await tick();
+        assert.equal(f.app.data.getItem(id), draft);
+        assert.equal(draft.getItem('rows').length, 3 - key);
+        assert.equal(f.rows.length, key);
+    }
+    draft.setItem('checked', draft.getItem('rows').getNodes()[0].label);
+    const confirm = f.app.src.source.getItem(id).getNodeByAttr('action','gridPicker.confirm');
+    f.app.dom.getDomNode(confirm).control.click();
+    await tick(); f.flush(); await tick();
+    assert.equal(f.rows.length, 3);
+    assert.ok(!f.app.data.getNode(id));
+    assert.deepEqual(f.errors, []);
+});
+
+test('viewStore restores defaults across documents without reading or writing local views',async t=>{
+    const stores=new Map(), actions=[];
+    const mountUser=async user=>mount(t,{tools:{configuratorPalette:true,viewStore:'views'},rpc:async(kind,method,params)=>{
+        assert.equal(kind,'data');
+        assert.equal(method,'views');
+        const {grid,action,name,layout,enabled}=params;
+        assert.ok(grid);
+        assert.equal('user' in params,false);
+        actions.push(action);
+        const key=JSON.stringify([user,grid]);
+        if (!stores.has(key)) stores.set(key,new Map());
+        const views=stores.get(key);
+        if (action==='list') return JSON.stringify([...views.values()].map(({name,favorite,default:base})=>({name,favorite,default:base})));
+        if (action==='load') return views.get(name).layout;
+        if (action==='save') views.set(name,{name,layout});
+        else if (action==='delete') views.delete(name);
+        else views.get(name)[action]=enabled;
+        return true;
+    }});
+    const f=await mountUser('alice');
+    const heading=f=>f.app.data.getItem(f.gridNode.getAttr('structpath')+'.view_0.rows_0').getNodes()[0].getAttr('name');
+    await f.click('configuratorPalette');await f.click('edit');
+    const id=f.app.data.keys().find(key=>key.startsWith('columns_'));
+    f.app.data.getItem(id+'.rows').getNodes()[0].staticValue.setItem('name','Private');
+    await tick();
+    for (const action of ['save','favorite','default']) {
+        await f.click('configuratorPalette');await f.click(action==='save'?'save':'load');
+        await f.answer(action==='save'?{view:'My view'}:{operation:action});
+    }
+    const second=await mountUser('alice');
+    assert.equal(heading(second),'Private');
+    const other=await mountUser('bob');
+    assert.equal(heading(other),'Name');
+    assert.deepEqual(actions,['list','list','save','list','favorite','list','default','list','load','list']);
+    assert.equal(f.window.localStorage.length,0);
+    await second.click('configuratorPalette');await second.click('delete');await second.answer();
+    assert.equal(heading(await mountUser('alice')),'Name');
+    assert.deepEqual([...f.errors,...second.errors,...other.errors],[]);
 });

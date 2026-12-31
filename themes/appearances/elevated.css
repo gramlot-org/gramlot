@@ -6,7 +6,7 @@
     --gramlot-header-color: var(--gramlot-color-link);
     --gramlot-comp-tab-bar-selected-background: var(--gramlot-color-bg-base);
     --gramlot-comp-tab-bar-selected-color: var(--gramlot-color-link);
-    --gramlot-grid-header-background: var(--gramlot-color-bg-container);
+    --gramlot-grid-header-background: color-mix(in srgb, var(--gramlot-color-text) 13%, var(--gramlot-color-bg-container));
     --gramlot-grid-header-color: var(--gramlot-color-text);
     --gramlot-comp-tab-bar-track: var(--gramlot-color-bg-elevated);
     --gramlot-tab-selected-background: var(--gramlot-color-bg-base);

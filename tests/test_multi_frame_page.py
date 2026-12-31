@@ -162,3 +162,29 @@ def test_the_files_of_the_class_are_beside_it_and_the_server_serves_them(tmp_pat
     for suffix in ("js", "css"):
         served = server.companion_file(f"{folder}/multi_frame_page.{suffix}")
         assert served.read_text() == beside.joinpath(f"multi_frame_page.{suffix}").read_text()
+
+
+def test_app_switcher_catalog():
+    from genro_bag import Bag
+    from gramlot import AppSwitcher
+
+    class Launcher(AppSwitcher):
+        def apps(self):
+            return catalog
+
+    catalog = Bag()
+    assert start_values(nodes(built(Launcher()).source))[".active"] is None
+    catalog.set_item("ide", None, title="IDE", icon="code", description="Edit", url="/ide/")
+    launcher = Launcher()
+    assert start_values(nodes(built(launcher).source))[".active"] == "ide"
+    launcher.home = lambda pane: pane.welcomePane()
+    builder = built(launcher)
+    values = start_values(nodes(builder.source))
+    assert values[".active"] == "home"
+    assert values[".urls"].keys() == ["ide"]
+    iframe = by_id(builder)["multiframe-ide-iframe"]
+    assert iframe.attr["src"] == "^.opened.ide"
+    assert "copy_paths" not in iframe.attr
+    catalog.set_item("home", None, title="Home", url="/")
+    with pytest.raises(ValueError, match="key"):
+        built(launcher)

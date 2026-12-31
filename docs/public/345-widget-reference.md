@@ -2,7 +2,7 @@
 
 Document ID: **GC-345**.
 
-This reference covers all **105 component declarations** in the 16 packaged
+This reference covers all **106 component declarations** in the 16 packaged
 component collections covered here. It is regenerated from their effective
 metadata. Widgets are grouped by purpose; inherited and shared parameters are
 documented once and linked from each applicable widget. Use the manual matching your installed packages when comparing available features.
@@ -53,7 +53,7 @@ connects these controls to runnable lessons and screenshots.
 | --- | --- |
 | [inputs](410-inputs.md) | [editingStatus](#gc-345-editingstatus), [textbox](#gc-345-textbox), [checkbox](#gc-345-checkbox), [radioButtonText](#gc-345-radiobuttontext), [textBoxArea](#gc-345-textboxarea), [passwordbox](#gc-345-passwordbox), [radioButton](#gc-345-radiobutton), [colorpicker](#gc-345-colorpicker), [horizontalSlider](#gc-345-horizontalslider), [verticalSlider](#gc-345-verticalslider), [slider2d](#gc-345-slider2d), [knob](#gc-345-knob), [starRating](#gc-345-starrating), [numberTextBox](#gc-345-numbertextbox), [dateTextBox](#gc-345-datetextbox), [timeTextBox](#gc-345-timetextbox), [filteringSelect](#gc-345-filteringselect), [callbackSelect](#gc-345-callbackselect), [comboBox](#gc-345-combobox), [remoteSelect](#gc-345-remoteselect), [dbSelect](#gc-345-dbselect), [dbComboBox](#gc-345-dbcombobox), [checkBoxText](#gc-345-checkboxtext), [dateCalendar](#gc-345-datecalendar) |
 | [buttons](415-buttons.md) | [button](#gc-345-button), [toggleButton](#gc-345-togglebutton), [dropDownButton](#gc-345-dropdownbutton), [menu](#gc-345-menu), [menuline](#gc-345-menuline), [spacer](#gc-345-spacer), [navigationList](#gc-345-navigationlist) |
-| [layout](420-layout.md) | [transformPane](#gc-345-transformpane), [dialog](#gc-345-dialog), [floatingPane](#gc-345-floatingpane), [framePane](#gc-345-framepane), [trayPane](#gc-345-traypane), [formTrayPane](#gc-345-formtraypane), [formlet](#gc-345-formlet), [groupBox](#gc-345-groupbox), [contentPane](#gc-345-contentpane), [borderContainer](#gc-345-bordercontainer), [stackContainer](#gc-345-stackcontainer), [stackButtons](#gc-345-stackbuttons), [tabContainer](#gc-345-tabcontainer) |
+| [layout](420-layout.md) | [welcomePane](#gc-345-welcomepane), [transformPane](#gc-345-transformpane), [dialog](#gc-345-dialog), [floatingPane](#gc-345-floatingpane), [framePane](#gc-345-framepane), [trayPane](#gc-345-traypane), [formTrayPane](#gc-345-formtraypane), [formlet](#gc-345-formlet), [groupBox](#gc-345-groupbox), [contentPane](#gc-345-contentpane), [borderContainer](#gc-345-bordercontainer), [stackContainer](#gc-345-stackcontainer), [stackButtons](#gc-345-stackbuttons), [tabContainer](#gc-345-tabcontainer) |
 | [tree](425-tree.md) | [tree](#gc-345-tree), [rowActions](#gc-345-rowactions) |
 | [editors](430-editors.md) | [codeMirror](#gc-345-codemirror), [htmlEditorCanvas](#gc-345-htmleditorcanvas), [htmlPreview](#gc-345-htmlpreview), [markdownEditorCanvas](#gc-345-markdowneditorcanvas), [markdownPreview](#gc-345-markdownpreview), [terminal](#gc-345-terminal) |
 | [typst](435-typst.md) | [typstPreview](#gc-345-typstpreview) |
@@ -770,6 +770,8 @@ Collection: **grid**. Browser element: `gramlot-grid`.
 | `columnFilters` | B | False | read | — |
 | `setFilter` | T | '' | read | — |
 | `windowInfo` | X or None | None | read | — |
+| `viewStore` | T or None | None | — | — |
+| `onDroppedColumn` | T or None | None | — | — |
 | `saveMethod` | T or None | None | — | — |
 | `loading` | B | False | read | — |
 | `viewport` | X or None | None | write | — |
@@ -2684,6 +2686,36 @@ Collection: **layout**. Browser element: `gramlot-transform-pane`.
 
 Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
 
+<a id="gc-345-730"></a>
+<a id="gc-345-welcomepane"></a>
+### `welcomePane`
+
+Places an introduction beside live actions and stacks them in reading order on narrow screens.
+
+Collection: **layout**. Browser element: `gramlot-welcome-pane`.
+
+[Forms, borders, panels and tabs](105-components.md#gc-105-085).
+
+
+[Implementation, test and teaching evidence](460-widget-coverage.md#gc-460-welcomepane).
+
+
+**Data contract.** The host supplies Data. Set datapath on the pane and use relative bindings in its descendants.
+
+
+**Interaction and events.** Actions belong to child controls. A navigationList can update selectedPath or call host Logic.
+
+
+**Composition.** Use two direct contentPane children in reading order for the introduction and action groups.
+
+
+**Limits and lifecycle.** The two panes are a convention. The grammar allows arbitrary children. The host owns history and access.
+
+No additional component-specific parameters. Use the shared contracts above and ordinary Source/CSS attributes.
+
+
+Child grammar: `*`; parent grammar: `None`. `*` permits arbitrary Source children; an empty expression permits none; `None` means no parent restriction declared.
+
 <a id="gc-345-325"></a>
 ## Dialogs and floating windows
 
@@ -2773,7 +2805,7 @@ Collection: **systools**. Browser element: `gramlot-multi-value-editor`.
 **Data contract.** Set `storepath` to the Data address of a flat Bag (default `rowMode='values'`) or a node whose attributes you want to edit (`rowMode='attributes'`).
 
 
-**Interaction and events.** Edit a value in the Properties table. Confirm a name in the last row to add a property. A new empty row appears below. On the named row, choose a dtype from the badge and enter its value. Fields with a declared type or widget open their value editor directly. Use the remove command on the property row to delete it. Integer fields have step buttons and support the Up and Down arrow keys. Each typed control writes directly to its bound property. External changes update the editor.
+**Interaction and events.** Edit a value in the Properties table. In the last row, enter a name and use Tab or Enter to reach Type. Choosing a type inserts the property, focuses its value and leaves one empty row below (autinsert). A field with a declared type or widget opens its value editor directly. Escape clears a pending entry. The draft stays outside Data. Use the remove command on the property row to delete it. Integer fields have step buttons and support the Up and Down arrow keys. Each typed control writes directly to its bound property. External changes update the editor.
 
 
 **Composition.** The editor builds its own controls. Bind `fields` to a Bag keyed by property name. Optional node attributes include `label`, `dtype`, `widget` and `values`.
@@ -5010,6 +5042,7 @@ Additional positional arguments: `False`; additional keyword arguments: `True`.
 | `formula` | keyword_only | T | None | [] |
 | `calculated` | keyword_only | B | None | [] |
 | `hidden` | keyword_only | B | None | [] |
+| `subtotal` | keyword_only | B | None | [] |
 | `totalize` | keyword_only | B / T | None | [] |
 | `footer_value` | keyword_only | T | None | [] |
 | `footer_format` | keyword_only | T | None | [] |

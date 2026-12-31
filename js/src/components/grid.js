@@ -52,6 +52,8 @@ export const Grid = defineComponent({
     name: 'grid', tag: 'gramlot-grid', base: Container, dragSource: true, sourceContext: true, subTags: 'struct,div,menu',
     variants: [{name:'list', css:gridListStyles}],
     parameters: {draggable: {dtype:'B', default:false, binding:'read'}, columnFilters: {dtype:'B', default:false, binding:'read'}, setFilter: {dtype:'T', default:'', binding:'read'}, windowInfo: {dtype:'X', nullable:true, default:null, binding:'read'},
+        viewStore: {dtype:'T', nullable:true, default:null},
+        onDroppedColumn: {dtype:'T', nullable:true, default:null},
         saveMethod: {dtype:'T', nullable:true, default:null},
         loading: {dtype:'B', default:false, binding:'read'},
         viewport: {dtype:'X', nullable:true, default:null, binding:'write'},
@@ -87,6 +89,8 @@ export const Grid = defineComponent({
         #selection;
         /** Click selects (single); Ctrl/Cmd+click toggles and Shift+click extends (multi). Double-click still edits. */
         #selectRow = event => {
+            const check = pathElement(event, 'input.grid-set-check');
+            if (check && (check.type === 'checkbox' || this.#pickerRows())) return;
             const label = this.#labelOf(pathElement(event, 'tr[data-row]'));
             if (label === null || this.#selection.mode === 'none' || fromTemplateControl(event)) return;
             try {
@@ -253,11 +257,14 @@ export const Grid = defineComponent({
             this.#columnFilters = new GridColumnFilters(this, this.#head);
             this.#interaction = new GridHeaderInteraction(this.#head, this.control, () => this.#structure, (field, multiple) => this.#sort(field, multiple),
                 () => this.#rowLayout, () => this.#scheduleLayout(),
-                (field, width) => gridColumnPalette(this.#context.sourceNode).previewWidth(field, width));
+                (field, width) => gridColumnPalette(this.#context.sourceNode).previewWidth(field, width),
+                (field,code) => this.#tools.quickEdit(field,code));
             this.#rowInteraction = new GridRowInteraction(this.#body, this.control, () => this.#rowLayout, row => this.#labelOf(row),
-                () => this.#collectionView, () => this.parameters.selfDragRows && !this.#hierarchy, () => this.#scheduleLayout());
+                () => this.#collectionView, () => this.parameters.selfDragRows && !this.#hierarchy, () => this.#scheduleLayout(),
+                () => this.#pickerRows());
             this.#resizeObserver = new doc.defaultView.ResizeObserver(() => this.#scheduleLayout());
         }
+        #pickerRows() { return this.#context.sourceNode.getAttr('onDrag') === 'gridPicker.drag'; }
         getDragContext(event) {
             // A column may be dropped on a header, a body cell or unused space.
             // Only headers can start a column drag.
@@ -272,6 +279,10 @@ export const Grid = defineComponent({
                 const left = event.clientX < rect.left + rect.width / 2;
                 const before = left !== (cell.ownerDocument.defaultView.getComputedStyle(cell).direction === 'rtl');
                 return {element:cell, path, item, placement:before ? 'before' : 'after'};
+            }
+            if (this.#pickerRows()) {
+                const row = event.composedPath().find(element => element.matches?.('tr') && this.#body.contains(element));
+                return row && this.#labelOf(row) ? {element:row,path:this.#labelOf(row),dragValues:{}} : null;
             }
             const header = event.composedPath().find(element => element.matches?.('th[data-field]'));
             if (!header || !this.#head.contains(header)) return null;
@@ -386,7 +397,10 @@ export const Grid = defineComponent({
                 }
             }
             for (const [label, row] of this.#rows) {
-                changed = this.#rowLayout.measure(label, row.getBoundingClientRect().height) || changed;
+                let height = row.getBoundingClientRect().height;
+                for (let next = row.nextElementSibling; next?.getAttribute('part') === 'subtotal'; next = next.nextElementSibling)
+                    height += next.getBoundingClientRect().height;
+                changed = this.#rowLayout.measure(label, height) || changed;
             }
             if (changed && this.#visibleLabels.length) {
                 // Keep the same visible row while estimated heights become exact.
@@ -447,6 +461,7 @@ export const Grid = defineComponent({
                 } else {
                     this.#renderRows(rows, columns, start);
                 }
+                this.#footer.project(labels,start,this.#rows);
                 this.#windowStart = start; this.#windowEnd = end;
                 this.#scheduleLayout();
             }
@@ -508,7 +523,7 @@ export const Grid = defineComponent({
             this.#context = context;
             this.#cellTemplates = new GridCellTemplates(context.sourceNode, this.#body);
             this.#formulas = new GridFormulas(context.sourceNode);
-            this.#footer = new GridFooter(context.sourceNode, context.format, this.#bodyViewport.parentElement);
+            this.#footer = new GridFooter(context.sourceNode, context.format, this.#bodyViewport.parentElement, () => this.#renderWindow(true));
             this.#selection = new GridSelection(context, {view:() => ({getRows:() => this.#selectableRows()}), store:() => this.#collectionStore(),
                 mode:() => this.#selectionMode(), rowData:node => this.#rowData(node)});
             this.#tools = new GridTools(context, {columns:() => this.#structure.columns, rows:(scope, closedBranches) => this.#scopeRows(scope, closedBranches),
@@ -600,7 +615,7 @@ export const Grid = defineComponent({
                 this.#pendingFull = false;
                 this.#pendingRows.clear();
                 try {
-                    if (full || this.#hierarchy) this.#project();
+                    if (full || this.#hierarchy || this.#structure.columns.some(c=>c.subtotal)) this.#project();
                     // View values (#, += and their dependents) of other rows can change too.
                     else this.#projectRows(this.#formulas.viewFields.size ? [...this.#rows.keys()] : labels);
                 } catch (error) {
@@ -695,6 +710,7 @@ export const Grid = defineComponent({
                     field => this.#cellEditor.holdsField(field),
                     field => this.#collectionView.columnFilter(field) !== null || this.#collectionView.columnRange(field) !== null,
                     visible => this.#tools.checkColumnSelection(model.editableColumns(visible)));
+                if (model.columns.length) this.#tools.loadDefault();
             }
             // The grid takes the height of its rows; a max_height style caps it and the body scrolls.
             this.toggleAttribute('data-auto-height', this.parameters.autoHeight);
@@ -706,7 +722,7 @@ export const Grid = defineComponent({
                 this.#renderHeader(model);
                 this.#signature = signature;
             }
-            this.#footer.requestTotals(info, model.formulas.definitions);
+            this.#footer.prepare(info, model.formulas.definitions, rows, this.#formulas);
             this.#declareDerived(structureChanged);
             this.#columnFilters.update(this.#collectionView, model.columns, this.parameters.columnFilters, this.#context.format);
             if (!this.#hierarchy) this.#renderSort();
@@ -910,6 +926,7 @@ export const Grid = defineComponent({
             for (const group of model.groups) {
                 if (grouped && group.name !== null) {
                     const band = header(group.name, group.columns.length, 1, 'colgroup', index, 'center');
+                    band.dataset.columnset = group.code;
                     band.style.background = group.background ?? '';
                     band.style.color = group.color ?? '';
                     band.style.border = group.border ?? '';
@@ -1018,7 +1035,8 @@ export const Grid = defineComponent({
                 else tr.setAttribute('aria-selected', String(this.#selection.isSelected(label)));
                 // Under a filter the numbering covers the visible rows only.
                 const partial = this.#collectionView.isFiltered();
-                tr.draggable = Boolean(node) && this.parameters.selfDragRows && !this.#hierarchy;
+                tr.draggable = Boolean(node) && !this.#hierarchy &&
+                    (this.parameters.selfDragRows || this.#pickerRows());
                 let heading = tr.querySelector('th[scope=row]');
                 if (this.#rowHeaders) {
                     if (!heading) {

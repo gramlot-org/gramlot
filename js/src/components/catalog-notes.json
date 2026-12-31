@@ -55,6 +55,7 @@
     "floatingPane": "A nonmodal window containing a framePane.",
     "formTrayPane": "Field cards with selection handles and palette-owned zoom and layer, using the shared tray geometry Bag.",
     "trayPane": "Data-owned arrangement of labelled live cards with selection, movement, resize, layers, rotation, zoom and snapping.",
+    "welcomePane": "Places an introduction beside live actions and stacks them in reading order on narrow screens.",
     "transformPane": "Tracks translation, rotation and scale gestures; child Source bindings own the visual transform. Gestures write simple reactive pointers despite read-only binding metadata; onEnd reports final values.",
     "framePane": "A border composition exposing top, bottom, left, right and center region builders.",
     "formlet": "Responsive field layout with shared label alignment.",

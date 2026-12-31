@@ -15,13 +15,15 @@ test('Base maps static widget fills to palette roles and applies hover to the ch
         'gramlot-button-background':'primary-bg',
         'gramlot-button-color':'primary-bg-ink',
         'gramlot-header-background':'bg-container',
-        'gramlot-grid-header-background':'bg-container',
         'gramlot-grid-group-background':'bg-elevated',
         'gramlot-grid-row-alt-background':'bg-layout',
-        'gramlot-comp-list-list-item-selected-container-color':'fill-secondary',
-        'gramlot-comp-data-table-row-item-selected-container-color':'fill-secondary'
+        'gramlot-comp-list-list-item-selected-container-color':'fill-secondary'
     })) {
         assert.ok(css.includes('--'+hook+': var(--gramlot-color-'+role+');'),hook);
+    }
+    assert.ok(css.includes('--gramlot-comp-data-table-row-item-selected-container-color: color-mix(in srgb, var(--gramlot-color-link) 40%, var(--gramlot-grid-background));'));
+    for (const token of ['header-background', 'header-border-color', 'column-border-color']) {
+        assert.ok(css.includes('--gramlot-grid-' + token + ': color-mix(in srgb, var(--gramlot-'), token);
     }
     assert.match(css, /--gramlot-button-hover: color-mix\([^;]+var\(--gramlot-sys-state-hover-state-layer-opacity\)[^;]+var\(--gramlot-button-background\)/);
 });

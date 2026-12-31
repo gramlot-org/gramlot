@@ -56,7 +56,6 @@ th:has(.column-filter){padding-inline-end:28px}
         block-size: 100%;
         min-block-size: 0;
         overflow: hidden;
-        border: var(--gramlot-border-width,1px) solid var(--gramlot-grid-border-color, var(--gramlot-border, ButtonBorder));
         border-radius: var(--gramlot-grid-radius, var(--gramlot-radius-sm, 0));
         background: var(--gramlot-grid-background, var(--gramlot-surface, Canvas));
     }
@@ -119,7 +118,7 @@ th:has(.column-filter){padding-inline-end:28px}
         overflow-anchor: none;
     }
     .row-space { pointer-events: none; inline-size: 1px; }
-    .body-viewport:focus-visible {
+    .body-viewport:focus-visible, td[data-field]:focus-visible {
         outline: var(--gramlot-focus-outline,none);
         outline-offset: var(--gramlot-focus-custom-offset,-2px);
     }
@@ -192,6 +191,10 @@ th:has(.column-filter){padding-inline-end:28px}
         text-overflow: ellipsis;
         max-height: var(--grid-cell-max-height, none);
     }
+    .cell-content .standard-icon[iconslot] {
+        --gramlot-icon-original: hidden;
+        --gramlot-icon-default-color: currentColor;
+    }
     td.check-cell { vertical-align: middle; }
     .check-cell > .cell-content {
         display: flex;
@@ -213,22 +216,16 @@ th:has(.column-filter){padding-inline-end:28px}
     }
     tbody tr.alternate { background-color: var(--grid-hierarchy-background, var(--gramlot-grid-row-alt-background, var(--gramlot-surface-subtle, Canvas))); }
     tbody tr[aria-selected=true] {
-        background-color: var(--gramlot-grid-selected-background, var(--gramlot-comp-data-table-row-item-selected-container-color, var(--gramlot-color-fill-secondary, Highlight)));
-        color: var(--gramlot-comp-data-table-row-item-label-text-color, var(--gramlot-grid-color, var(--gramlot-color-text, HighlightText)));
+        background-color: var(--gramlot-grid-selected-background, var(--gramlot-state-selected-background, var(--gramlot-comp-data-table-row-item-selected-container-color, var(--gramlot-color-fill-secondary, Highlight))));
+        color: var(--gramlot-state-selected-text, var(--gramlot-comp-data-table-row-item-label-text-color, var(--gramlot-grid-color, var(--gramlot-color-text, HighlightText))));
     }
-    :host(:focus-within) tbody tr[aria-selected=true] {
-        outline: 2px solid var(--gramlot-color-primary, Highlight);
-        outline-offset: -2px;
-    }
-    tbody tr:hover:not([aria-selected=true]) {
+    tbody tr:hover {
         background-image: linear-gradient(var(--gramlot-grid-row-hover-background, color-mix(in srgb, currentColor calc(100% * var(--gramlot-sys-state-hover-state-layer-opacity, .08)), transparent)) 0 100%);
-    }
-    tbody tr[aria-selected=true]:hover {
-        background-image: linear-gradient(color-mix(in srgb, currentColor calc(100% * var(--gramlot-sys-state-hover-state-layer-opacity, .08)), transparent) 0 100%);
     }
     @media (forced-colors: active) {
         tbody tr[aria-selected=true] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
-        :host(:focus-within) tbody tr[aria-selected=true] { outline-color: HighlightText; }
+        .body-viewport:focus-visible, td[data-field]:focus-visible { outline: auto CanvasText; }
+        tr[aria-selected=true] td[data-field]:focus-visible { outline-color: HighlightText; }
         .invalid-cell { text-decoration: underline wavy; }
     }
     th[data-field] { padding-inline-end: 14px; cursor: grab; user-select: none; }

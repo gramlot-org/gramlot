@@ -189,6 +189,30 @@ row modes work. JavaScript uses arrays of pairs, for example
 The presets are static. A legacy menu path or a Bag of menu choices is
 outside this interface.
 
+<a id="gc-445-grid-picker"></a>
+### Pick records from a resident Bag
+
+Use the `picker` slot to add several records to an editable grid. Give the
+surrounding pane its own datapath. In this example `.catalog` and `.rows`
+are resident Bags in that scope.
+
+[Code for this composition is in the appendix](465-widget-examples.md#gc-465-setup-grid).
+
+The catalog can store fields in row attributes or in a Bag per row.
+Supply a unique identifier for every candidate. The picker copies defaults,
+maps each source field to its destination and writes the identifier to the
+field named by `picker`. The optional filter takes the Grid filter definition.
+Search narrows the visible choices. Check rows with Space or a tap, then
+choose **Add** to keep the palette open or **Add and close** to finish.
+Dragging a checked row transfers the same set and keeps the palette open
+for further drops. Cancel drops
+pending selections. Earlier additions stay in the local editing session.
+
+The picker excludes assigned keys when it opens and checks them again
+before insertion. Use `picker_nodup=False` for repeated entries. The page
+owns row calculations, relation loading and saving. The picker uses the
+grid drop target and cannot share it with another drop handler.
+
 <a id="gc-445-groupable"></a>
 For an Asqueel virtual selection with a declared grouping field, set
 `groupable=True` on a frameGrid with its own `datapath` and `table`.
@@ -220,7 +244,10 @@ a snapshot leaves the current layout in place.
   for text, background and typography. Edit width (such as `12em`) inline.
   On flat resident data, use sort priority 1 for ascending or -1 for
   descending, then 2 or -2 for a second key. Zero clears a key.
-* The column dialog has **General**, **Appearance** and **Range** tabs.
+* The column dialog has **General**, **Appearance**, **Advanced** and **Range** tabs.
+  Advanced edits the column title, footer text and footer format. A total
+  replaces the footer text. Set `footer=True` on the frame to display totals.
+  A rejected format leaves the applied layout and sorting unchanged.
   In Range, add one row per condition. Double-click the condition to enter
   `value > 50000`, then choose text or background colors, bold or italic.
   Here `value` is the current cell. Refer to other declared fields by name,
@@ -233,12 +260,42 @@ a snapshot leaves the current layout in place.
 * **Formula** follows **Heading**. Double-click a calculated expression
   to edit it inline or use the pencil to open the form. Ordinary fields
   have no inline formula editor.
-* Use **+** for a calculated field. Enter a unique field, heading, numeric
-  type and formula such as `gross_total - vat_total`. User expressions are
-  parsed as data. The JavaScript authoring path is reserved for trusted Source.
+* Use **+** for a calculated field. Enter a unique field and heading.
+  Choose N, L or R for arithmetic such as `gross_total - vat_total`,
+  T for text such as `customer + ' invoice'`, B for a comparison such as
+  `total > 10000`, or D for a date field reference. The **Field** menu
+  inserts a reference at the cursor. These expressions are parsed as data.
+* Hold Shift and press a column or group heading for a moment to edit it.
+  A short Shift click still adds a sort key. A windowed grid with a bound
+  `sortRequest` sends the ordering to its provider. Calculated expressions
+  cannot be used as remote sort keys.
+* **Copy Python** writes Python code that recreates the validated structure
+  as a Bag named `structure`. It includes groups and ranges. Invoice records
+  and the current sort order are outside the structure.
 * **Save** updates this Grid immediately. Drag a row to change column order
   or use **−** to remove the selected column. Closing retains current changes.
-  **Save view** persists a named layout in this browser for this page and Grid.
+  **Save view** persists a named layout in this browser for this page and Grid
+  when the page does not specify a service.
+* Set `viewStore` on FrameGrid to the name of a page data method. The method
+  receives `grid` and `action`. The host supplies the authenticated user and
+  the page. Validate the grid against that page. Never accept a user or page
+  from the caller. Return a JSON string for `list` (entries with `name`,
+  `favorite`, `default`) and `load` (the layout named by `name`). Accept
+  `save` with `name` and a JSON `layout`, `delete` with `name`, and `favorite`
+  or `default` with `name` and boolean `enabled`. Only one view can be the
+  default per user, page and grid. The grid loads that view at startup.
+  A configured service never reads or writes local views.
+* Select **Subtotals** on a nonnumeric column to close each consecutive run
+  of equal values in view order. The sum uses the columns marked **Total**.
+  With a paged selection, `selection_totals` receives `subtotal` (field names),
+  `start` and `count`. The server verifies the revision and returns
+  `subtotals` keyed by zero-based closing position. Each entry is a list of
+  fields and their values in total plan order. A group can span pages.
+* A DB field drop passes `shiftKey` to the optional named Logic handler
+  `onDroppedColumn`. The handler receives the destination column, placement
+  and field metadata, including the source `treeNode`. With Shift, the tree
+  supplies `fieldcellattr` for single fields. This contains presentation
+  attributes only. The server verifies projections and aggregations.
 * **Column sets** defines a code and heading. Assign the code to adjacent
   columns using the inline selector. **Styles** controls the shared heading.
   **Cell styles** sets defaults for the member cells. A column's own styles
@@ -461,6 +518,8 @@ Collection: **grid**. Browser element: `gramlot-grid`.
 | `columnFilters` | B | False | read | — |
 | `setFilter` | T | '' | read | — |
 | `windowInfo` | X or None | None | read | — |
+| `viewStore` | T or None | None | — | — |
+| `onDroppedColumn` | T or None | None | — | — |
 | `saveMethod` | T or None | None | — | — |
 | `loading` | B | False | read | — |
 | `viewport` | X or None | None | write | — |
@@ -635,6 +694,7 @@ Additional positional arguments: `False`; additional keyword arguments: `True`.
 | `formula` | keyword_only | T | None | [] |
 | `calculated` | keyword_only | B | None | [] |
 | `hidden` | keyword_only | B | None | [] |
+| `subtotal` | keyword_only | B | None | [] |
 | `totalize` | keyword_only | B / T | None | [] |
 | `footer_value` | keyword_only | T | None | [] |
 | `footer_format` | keyword_only | T | None | [] |

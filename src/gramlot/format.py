@@ -183,7 +183,7 @@ def full_year_date_pattern(locale, intl_formatters):
 
 def numeric_section(section):
     # Only decimal skeletons, sign/parenthesis affixes and one currency sign ¤ are implemented here.
-    match = re.fullmatch(r"(-|\()?(¤[ \u00a0]?)?(#,##0|0+)(?:\.(0*#*))?([ \u00a0]?¤)?(\))?", section)
+    match = re.fullmatch(r"(-|\()?(¤[ \u00a0]?)?(#,##[0#]|0+)(?:\.(0*#*))?([ \u00a0]?¤)?(\))?", section)
     if not match or (match[1] == "(") != (match[6] == ")") or (match[2] and match[5]) or section.endswith(".") \
             or (match[5] and match[4] == ""):
         raise ValueError(f"Unsupported numeric pattern section: {section}")

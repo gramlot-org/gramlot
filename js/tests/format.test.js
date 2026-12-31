@@ -14,6 +14,8 @@ function page(t) {
 
 test('Gramlot.format formats numbers with explicit locale, grouping and decimal precision', t => {
     const app = page(t);
+    assert.deepEqual([0,0.25,-0.25,-5502.36].map(value=>app.format(value,{pattern:'#,###.00',locale:'it-IT'})),
+        ['0,00','0,25','-0,25','-5.502,36']);
     assert.equal(app.format(12345.5, {pattern: '#,##0.00', locale: 'it-IT'}), '12.345,50');
     assert.equal(app.format(12345.5, {pattern: '#,##0.00', locale: 'en-US'}), '12,345.50');
     assert.equal(app.format(1234.5, {pattern: '0.00', locale: 'it-IT', mask: 'Totale: {} €'}), 'Totale: 1234,50 €');

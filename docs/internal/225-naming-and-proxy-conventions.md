@@ -1,4 +1,30 @@
 # 225 · Naming and proxy conventions
+<a id="gc-225-invoice-configurator"></a>
+**Invoice configurator · 2026-12-30.** Owner confirmations in session
+01a2c852-95f6-72a2-a99e-8aaccd5c090d:
+
+- “Confermo viewStore e questa separazione”. Optional FrameGrid `viewStore`
+  selects authenticated server views by user, page and grid. Favorites and
+  defaults belong to that scope. Only grids without this service use local views.
+  “Confermo il metodo dati e le sei operazioni”. The value names a page
+  data method for `list`, `load`, `save`, `delete`, `favorite` and `default`.
+  The host supplies identity and page. Trial adapters persist in PostgreSQL.
+  “Confermo le identità di prova dell’host”. Use two host-assigned test
+  identities across all three adapters. Rust HTTP login is outside this trial.
+- “Confermo subtotal per gruppo completo”. The nonnumeric column flag
+  `subtotal` closes a group at each value change in visible order. Sum all
+  `totalize` columns across the whole run, including across provider windows.
+  “Confermo l’estensione di selection_totals”. `selection_totals` adds
+  `subtotal`, `start` and `count`. The response `subtotals` keys closing
+  rows by position within the full selection. Reject obsolete revisions.
+- “Confermo shiftKey e onDroppedColumn”. Drop context carries `shiftKey`.
+  Optional `onDroppedColumn` names trusted application logic. The server
+  validates fields, builds the projection and computes aggregates.
+  “Confermo fieldcellattr e treeNode”. The DB tree supplies presentation
+  metadata in `fieldcellattr` for single fields. Shift exposes it to the
+  named handler along with the source `treeNode`. Multiple relations still
+  require a server-validated aggregate.
+
 <a id="gc-225-selection-source"></a>
 **Rust virtual selection.** The owner confirmed “Sì, usa source e table”
 (decision 14b57bb4) for `VirtualSelectionStore`. The `source` callback returns
@@ -4256,6 +4282,17 @@ Use `frameGrid(toolbar="addrow,duprow,delrow,*,searchOn")` and the existing
 list of (caption, mapping) pairs. Keep `export`, `printRows`, `advancedTools`,
 `gridsemaphore` and `chart` as spelled on frameGrid. No new runtime marker.
 
+<a id="gc-225-welcome-pane"></a>
+### Welcome pane · 2026-12-28 · #398
+
+The owner requested completion and integration of the #398 pilot on develop
+after reviewing the shared Studio and GramlotX Home design (GC-070).
+The layout component `welcomePane` uses `gramlot-welcome-pane`. Two direct
+`contentPane` children in reading order are a composition convention.
+The grammar permits arbitrary children. The host supplies the artwork,
+localized copy and data. A child `navigationList` retains its existing
+`storepath`, `selectedPath` and `action` contract.
+
 <a id="gc-225-navigation-list"></a>
 ### Navigation list · 2026-12-27 · #393
 
@@ -4295,3 +4332,23 @@ name in catalogue-scope.js. PageDocuments in page-documents.mjs names the
 JavaScript page file service used by Gallery and Studio. Studio alone owns
 VisualEditorDocuments and editor preview. Shared runtime modules keep their
 source paths in sharedModules.
+
+<a id="gc-225-grid-picker"></a>
+### FrameGrid picker · 2026-12-28 · #400
+
+Owner, “Sì, confermo il contratto proposto. Procedi con l’implementazione e fammelo provare sulle fatture.”
+The toolbar slot and target field switch are named `picker`. Use `grid:picker`,
+`GridPicker` in `grid-picker.js` and the existing grid Logic registration
+pattern. Python and JavaScript share `picker_storepath`, `picker_identifier`,
+`picker_columns`, `picker_searchOn`, `picker_filter`, `picker_mapping`
+(source to destination), `picker_defaults` and `picker_nodup` (true by default).
+
+<a id="gc-225-app-switcher"></a>
+### AppSwitcher
+
+Owner approval in the Gramlot Master session, “sì confermo l’API proposta per AppSwitcher”.
+The MultiFramePage subclass AppSwitcher exposes apps(), optional home(pane)
+and logo_url (logoUrl in JavaScript). The ordered Bag uses stable application
+keys with title, url, icon and description. Reserve home for the initial page.
+Reuse frameManager, .active, .urls and .opened. Frame IDs use shell ID, app
+key and iframe separated by hyphens.

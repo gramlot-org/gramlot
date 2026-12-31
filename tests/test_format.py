@@ -28,6 +28,11 @@ class NumberTests(unittest.TestCase):
         self.assertEqual(formatted(12, {"pattern": "0000.0##", "locale": "en-US"}), "0012.0")
         self.assertEqual(formatted(-12.5, {"pattern": "0.00", "locale": "en-US"}), "-12.50")
 
+    def test_invoice_grouping(self):
+        pattern = {"pattern": "#,###.00", "locale": "it-IT"}
+        self.assertEqual([formatted(value, pattern) for value in (0, 0.25, -0.25, -5502.36)],
+                         ["0,00", "0,25", "-0,25", "-5.502,36"])
+
     def test_sections_and_decimal_values(self):
         two = {"pattern": "#,##0.00;(#,##0.00)", "locale": "it-IT"}
         three = {**two, "pattern": "#,##0.00;-;(#,##0.00)"}

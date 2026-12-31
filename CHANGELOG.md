@@ -7,6 +7,41 @@ in `.github/release-notes/`.
 
 ## [Unreleased]
 
+## [0.7.3] — 2026-12-30
+
+### Added
+
+- Configure Grid views with typed formulas, quick edits, advanced column
+  attributes and Python export. Save personal defaults and favorites
+  with a host-provided view store. Configure ordered group subtotals
+  and field drops with Shift.
+
+- Switch between authorized applications with `AppSwitcher`. An optional
+  Home appears at startup. Each app loads on first use and retains its
+  work while you switch. Apps share appearance settings and keep their
+  other preferences separate (#406).
+- Place an introduction beside actions and recent work with `welcomePane`.
+  The panels stack in reading order on narrow screens (#398).
+- Add several records to an editable FrameGrid with the `picker` slot.
+  Search, select and drag rows without closing the picker. Assigned keys
+  are excluded by default (#400).
+
+### Changed
+
+- Grid selection uses a theme tint without an outline. Headers, separators
+  and standard icons remain distinct in light and dark themes. Keyboard
+  focus and external checkboxes no longer disturb row selection (#409).
+
+- Grid accepts grouped decimal patterns such as `#,###.00` and keeps the
+  previous format when an invalid edit is submitted. The configurator
+  explains where totals are available when the footer is hidden.
+
+- Editor options use two columns when space permits and a single column
+  on narrow screens in both the IDE and standalone CodeMirror editors (#403).
+- In multiValueEditor, enter a name and choose its type in the last row.
+  The editor focuses the new value and keeps unfinished entries out of Data.
+  Property rows are more compact and show plain type codes (#404).
+
 ## [0.7.2] — 2026-12-28
 
 ### Added
