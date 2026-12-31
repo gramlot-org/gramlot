@@ -1893,3 +1893,18 @@ test('DB drops carry the Shift modifier to a named column handler',t=>{
         assert.equal(context.fieldcellattr,shiftKey?data.fieldcellattr:null);
     }
 });
+
+test('field tree drags expose simple columns to grouped grids without changing the regular drop',t=>{
+    const f=fixture(t,{attrs:{onDrop:'gridFields.group',dropTarget:true,dropTypes:'groupfield'}});
+    const {group,method}=f.app.src.logicRegistry.resolve('gridFields.field',f.source);
+    const column={node_kind:'column',fieldpath:'state',fullcaption:'Province',dtype:'T'};
+    for (const extra of [{},{many_path:'rows'},{node_kind:'relation'},{node_kind:'group'}]) {
+        const attr={...column,...extra}, dragValues={nodeattr:attr};
+        const result=method.call(group,f.source,{item:{attr},dragValues});
+        assert.equal(dragValues.nodeattr,attr);
+        if(attr.node_kind==='group') assert.equal(result,false);
+        else assert.equal(dragValues['text/plain'],'state');
+        assert.deepEqual(dragValues.groupfield,Object.keys(extra).length ? undefined :
+            {field:'state',caption:'Province',dtype:'T'});
+    }
+});

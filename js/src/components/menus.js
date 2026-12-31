@@ -5,7 +5,7 @@ import {projectToolbarIconStyle} from './toolbar-icon-style.js';
 import {projectParameters} from './parameters.js';
 import {positionPopup} from './popup.js';
 import {commandStyle} from '../icon-presets.js';
-import {attachMenuTouch} from './menu-touch.js';
+import {attachTouchDrag} from './menu-touch.js';
 import {ToolbarOverflow} from './toolbar-overflow.js';
 
 const statusText = {loading:'Loading…', empty:'No items', error:'Could not load'};
@@ -153,7 +153,7 @@ export function MenuContainer(HTMLElement) {
                 const rect=keyboard ? owner.getBoundingClientRect() : null;
                 this.open(owner,false,keyboard ? {x:this.matches(':dir(rtl)') ? rect.right-8 : rect.left+8,y:rect.top+8} : {x:event.clientX,y:event.clientY});
             };
-            if (this.parameters.modifiers==null) attachMenuTouch(owner,this,open,options.signal);
+            if (this.parameters.modifiers==null) attachTouchDrag(owner,options.signal,this,open);
             owner.addEventListener('click',open,{...options,capture:this.parameters.modifiers!=null});
             owner.addEventListener('contextmenu',open,options);
             owner.addEventListener('keydown',event=>{

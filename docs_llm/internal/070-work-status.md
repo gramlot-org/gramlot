@@ -1,5 +1,35 @@
 # 070 · Release and current development status
 
+<a id="gc-070-grid-replacement"></a>
+### Open Grid Configurator and projection changes · #411
+
+Owner approval in session 01a2998d-0365-7d42-b21a-8cb9410235a2,
+“sì confermo la sincronizzazione della struttura”. The local candidate
+reconciles an open configurator against the server projection. Retain
+compatible edits and selection by field and type. For groups, wait for
+the plan revision and identify measures by meaning before reusing layout.
+Do not restore withdrawn columns or calculations and rules that need them.
+
+The first qualification covered 87 targeted tests and projection changes.
+The owner then requested field tree drag and drop on both invoice pages.
+Simple field drags now provide the grouped destination with the same field,
+caption and type as header drags. The configurator selects the remapped
+row through Grid.selectRow because selectedLabel is an output.
+
+Local follow-up passed 16 focused tests and four mouse paths (Chromium
+light and WebKit dark, ordinary and grouped invoices). The Python preview
+used a native tree of six allowed fields and five synthetic PostgreSQL
+invoices. Dropping Province before Date retained the heading, width and
+visible selection. Grouping cancellation, confirmation, continued editing
+and removal passed.
+
+The owner requested touch qualification and a PR for #411. Reuse the
+long-press gesture for draggable tree rows. In Chromium touch emulation,
+dragging Province at 390 and 1280 CSS pixels passed on both invoice pages.
+The browser test checks that early movement does not trigger a drop.
+Mouse drops with and without Shift passed in Chromium and WebKit. All 164
+focused menu, tree and touch tests passed. No physical device was tested.
+
 <a id="gc-070-grid-focus-selection"></a>
 ### Grid selection and keyboard focus · #409
 

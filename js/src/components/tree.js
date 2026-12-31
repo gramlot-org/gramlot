@@ -1,3 +1,4 @@
+import {attachTouchDrag} from './menu-touch.js';
 import {navigationText} from './navigation-messages.js';
 import {iconSource,renderIcon} from '../icons.js';
 /** Bag hierarchy, lazy branch expansion, captions and path selection. */
@@ -342,11 +343,14 @@ export const Tree = defineComponent({
             this.#schedule();
             return rest;
         }
+        #touch;
         connectedCallback() {
+            this.#touch=new this.ownerDocument.defaultView.AbortController();
+            attachTouchDrag(this,this.#touch.signal);
             if (this.#searchTimer === null) this.#searchText = this.#searchInput.toLowerCase();
             this.#schedule();
         }
-        disconnectedCallback() { this.#resetSearch(); }
+        disconnectedCallback() { this.#touch.abort(); this.#resetSearch(); }
         #resetSearch() {
             clearTimeout(this.#searchTimer); this.#searchTimer = null;
             this.#searchVersion++; this.#searching = false;

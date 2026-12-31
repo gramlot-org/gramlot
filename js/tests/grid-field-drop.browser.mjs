@@ -38,7 +38,7 @@ app.src.startSource(builder.toTytx());`}})).outputFiles[0].text;
 for (const engine of [chromium,webkit]) {
     const b=await engine.launch();
     try{
-        const p=await b.newPage();p.setDefaultTimeout(8000);
+        const p=await b.newPage({hasTouch:engine===chromium});p.setDefaultTimeout(8000);
         const errors=[];p.on('pageerror',e=>errors.push(e.message));
         await p.route('https://drag.test/**',route=>route.fulfill({contentType:'text/html',body:'<!doctype html><main id="gramlot-root"></main>'}));
         await p.goto('https://drag.test/');
@@ -46,6 +46,27 @@ for (const engine of [chromium,webkit]) {
         await p.addScriptTag({type:'module',content:script});
         await p.getByRole('button').first().click();
         const source=p.getByText('Province',{exact:true}), target=p.getByRole('columnheader',{name:'Total',exact:true});
+        if (engine===chromium) {
+            const client=await p.context().newCDPSession(p);
+            const send=(type,x,y)=>client.send('Input.dispatchTouchEvent',{
+                type,touchPoints:type==='touchEnd' ? [] : [{x,y,id:1}]
+            });
+            await source.waitFor();
+            const from=await source.boundingBox(), to=await target.boundingBox();
+            const x=from.x+from.width/2, y=from.y+from.height/2;
+            const result=p.getByText('tree/total/false/none',{exact:true});
+            // A swipe must not place a field. A held drag uses the same drop handler as a mouse.
+            for (const hold of [false,true]) {
+                await send('touchStart',x,y);
+                if (hold) await p.waitForTimeout(650);
+                for (let i=1;i<=26;i++) {
+                    await send('touchMove',x+(to.x+20-x)*i/26,y+(to.y+12-y)*i/26);
+                }
+                await send('touchEnd');
+                if (hold) await result.waitFor();
+                else { await p.waitForTimeout(500); assert.equal(await result.count(),0); }
+            }
+        }
         for(const shift of [true,false]){
             // The modifier belongs to the drop. Start dragging before pressing Shift.
             await source.hover();await p.mouse.down();await target.hover();

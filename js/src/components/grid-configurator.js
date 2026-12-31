@@ -31,12 +31,13 @@ function validateExpression(cell, fields, windowed, tr) {
         if (code !== '#') requireField(code.slice(2).trim());
         return;
     }
-    const visit = node => {
-        if (node.kind === 'name') requireField(node.value);
-        if (node.kind === 'unary') visit(node.child);
-        if (node.kind === 'binary') { visit(node.left); visit(node.right); }
-    };
-    visit(parseArithmetic(code,false,true));
+    visitFields(parseArithmetic(code,false,true),requireField);
+}
+
+function visitFields(node, visit) {
+    if (node.kind==='name') visit(node.value);
+    if (node.kind==='unary') visitFields(node.child,visit);
+    if (node.kind==='binary') { visitFields(node.left,visit); visitFields(node.right,visit); }
 }
 
 const formulaTypes = ['N','L','R','T','D','B'];
@@ -173,7 +174,7 @@ function configured(struct, data, palette, tr, app) {
     palette.checkSelection(new Set(model.columns.map(column => column.field)));
     const order = [...sorting.keys()].sort((a,b) => a-b).map(k => sorting.get(k)).join(',');
     declarations.set(next,declarations.get(struct) ?? struct);
-    return {next,order};
+    return {next,order,model};
 }
 
 // Persist only editable presentation values. Never deserialize Source attributes,
@@ -212,6 +213,72 @@ function restoreView(data,record, tr) {
     const keep=new Set(record.cells.map(c=>c.field));
     for (const [field,node] of existing) if (!keep.has(field)) rows.popNode(node.label);
     data.setItem('headers.sets',sets);
+}
+
+// A grouped alias such as m0 can refer to a different measure after a drop.
+export function groupAliases(plan) {
+    let d=0,m=0;
+    return new Map(plan.map(item=>[['break','join','date','year','month','day'].includes(item.mode)?'d'+d++:'m'+m++,item]));
+}
+function projectionKeys(state) {
+    const keys=new Map(), counts=new Map();
+    if (state) for (const [alias,{field,mode,pattern}] of groupAliases(JSON.parse(state.getItem('plan')))) {
+        const key=JSON.stringify([field,mode,pattern]);
+        const rank=counts.get(key) ?? 0;
+        keys.set(alias,key+rank);
+        counts.set(key,rank+1);
+    }
+    return keys;
+}
+
+// Start from the incoming declaration. Only editable layout values cross projections.
+function reconcile(fresh, prior, oldKeys, keys, formulas, declared, tr) {
+    const record=viewDescriptor(fresh);
+    const previous=new Map(prior.cells.map(c=>[oldKeys.get(c.field) ?? c.field,c]));
+    const retained=new Map(), order=[];
+    for (const cell of record.cells) {
+        const old=previous.get(keys.get(cell.field) ?? cell.field);
+        if (!old || old.dtype!==cell.dtype) continue;
+        retained.set(old.field,cell.field);
+        order.push(old);
+    }
+    const fields=new Set(record.cells.map(c=>c.field));
+    const compatible=new Set();
+    const unchanged=ref=>retained.get(ref)===ref;
+    for (const field of formulas.order) {
+        const {references,parameters,calculated}=formulas.definitions.get(field);
+        if (!calculated || [...references].some(ref=>!parameters.has(ref) && !unchanged(ref))) continue;
+        if (!fields.has(field) && !declared.has(field)) {
+            const local=previous.get(field);
+            record.cells.push(local);
+            retained.set(field,field);
+            order.push(local);
+        }
+        compatible.add(field);
+    }
+    // New columns keep their server slot. A grouped plan owns its own order.
+    if (!keys.size) order.sort((a,b)=>a.position-b.position);
+    const byField=new Map(record.cells.map(c=>[c.field,c]));
+    const kept=new Set(retained.values());
+    let index=0;
+    record.cells=record.cells.map((cell,i)=>{
+        if (!kept.has(cell.field)) return cell;
+        const old=order[index++], field=retained.get(old.field), base=byField.get(field);
+        // A rule tied to 'value' travels with the cell. Named operands must still identify the same field.
+        const ranges=old.ranges.filter(rule=>{
+            let valid=true;
+            visitFields(parseArithmetic(rule.condition,true),name=>{
+                if (name!=='value' && !unchanged(name)) valid=false;
+            });
+            return valid;
+        });
+        return {...old,field,ranges,position:i+1,sort:base.sort,
+            formula:compatible.has(old.field) ? old.formula : base.formula};
+    });
+    const sets=new Map(record.sets.map(set=>[set.code,set]));
+    for (const set of prior.sets) if (order.some(c=>c.columnset===set.code)) sets.set(set.code,set);
+    restoreView(fresh,{cells:record.cells,sets:[...sets.values()]},tr);
+    return retained;
 }
 
 // Emit only literals and Bag constructors. A label, heading or expression is always quoted.
@@ -452,7 +519,8 @@ export async function openConfigurator(runtime, context, palette, action='edit',
     }
     const app = runtime.gramlot, {group,requests} = registry(runtime);
     const tr = (key, values) => gridText(app.src.renderer.destination.ownerDocument, key, values);
-    const id = 'columns_'+randomId(), struct = app.data.getItem(path);
+    const id = 'columns_'+randomId();
+    let struct = app.data.getItem(path);
     if (quick) {
         const data=draft(struct,model,view,context);
         const set=quick.code!==undefined;
@@ -573,8 +641,67 @@ export async function openConfigurator(runtime, context, palette, action='edit',
         const value=width ?? current.getNode('view_0.rows_0.'+node.label)?.getAttr('width') ?? null;
         if (node.staticValue.getItem('width')!==value) reflect(()=>node.staticValue.setItem('width',value));
     }
+    const groupState=()=>source.getAttr('onDrop')==='gridFields.group' ? source.getRelativeData('.state') : null;
+    let revision=groupState()?.getItem('revision'), keys=projectionKeys(groupState());
+    let waiting=false;
+    function stopWaiting() {
+        if (waiting) app.data.unsubscribe(id,{any:true});
+        waiting=false;
+    }
+    function onPlan() {
+        if (groupState()?.getItem('revision')===revision) return;
+        stopWaiting();
+        syncLayout();
+    }
+    function replaceProjection(incoming) {
+        const selected=data.getItem('selected');
+        const field=selected && data.getItem('rows').getNode(selected)?.staticValue.getItem('field');
+        const nextKeys=projectionKeys(groupState());
+        let fresh=draft(incoming,palette.structure,view,context), next=incoming, target=field;
+        if (!declarations.has(incoming)) {
+            const declared=new Set((declarations.get(struct) ?? struct).getItem('view_0.rows_0').getNodes().map(n=>n.getAttr('field')));
+            const prior=new GridStructure(current);
+            const layout=viewDescriptor(draft(current,prior,view,context));
+            const retained=reconcile(fresh,layout,keys,nextKeys,prior.formulas,declared,tr);
+            target=retained.get(field);
+            const validated=configured(incoming,fresh,palette,tr,app);
+            next=validated.next;
+            fresh=draft(next,validated.model,view,context);
+        }
+        struct=incoming;
+        current=next;
+        keys=nextKeys;
+        revision=groupState()?.getItem('revision');
+        reflect(()=>{
+            if (store().getCurrentPkey()!=null) store().doDismiss();
+            data.setItem('rows',fresh.getItem('rows').deepcopy());
+            data.setItem('headers.sets',fresh.getItem('headers.sets').deepcopy());
+            syncSets();
+            const selectedRow=data.getItem('rows').getNodes().find(n=>n.staticValue.getItem('field')===target);
+            app.dom.getDomNode(runtime.nodeIds.get(id+'_cells')).selectRow(selectedRow?.label ?? null);
+            data.setItem('error','');
+            last=JSON.stringify(viewDescriptor(data));
+        });
+        if (next!==incoming) app.data.setItem(path,next);
+    }
     function syncLayout() {
-        if (!palette.structure || app.data.getItem(path)!==current) return;
+        const incoming=app.data.getItem(path);
+        if (!palette.structure || !incoming) return;
+        if (incoming!==current) {
+            queueMicrotask(()=>{
+                if (!requests.has(id) || !palette.structure || incoming===current || app.data.getItem(path)!==incoming) return;
+                // The structure and group plan travel through separate Data binders.
+                if (!declarations.has(incoming) && groupState() && groupState().getItem('revision')===revision) {
+                    if (!waiting) app.data.subscribe(id,{any:onPlan});
+                    waiting=true;
+                    return;
+                }
+                stopWaiting();
+                try { replaceProjection(incoming); }
+                catch(error) { data.setItem('error',error.message); }
+            });
+            return;
+        }
         const cells=current.getItem('view_0.rows_0').getNodes();
         const rows=columnView().getRows(false);
         if (cells.length!==rows.length) return;
@@ -691,21 +818,18 @@ export async function openConfigurator(runtime, context, palette, action='edit',
         const key=data.getItem('selected'), rows=data.getItem('rows');
         if (!key || !rows.getNode(key)) {data.setItem('error',tr('Select a column first.'));return;}
         try {
-            const report = source.getAttr('onDrop')==='gridFields.group' && source.getRelativeData('.state');
+            const report=groupState();
             if (report && !key.startsWith('calc_')) {
                 if (app.data.getItem(path)!==current) throw new Error(tr('Columns changed. Reopen the configurator.'));
                 if (key==='path') throw new Error(tr('Switch to Flat to remove a grouping level.'));
                 const {tree,counter,revision,plan}=report.asDict();
-                let d=0,m=0;
-                const next=JSON.parse(plan).filter(item=>{
-                    const dimension=['break','join','date','year','month','day'].includes(item.mode);
-                    return (dimension?'d'+d++:'m'+m++)!==key;
-                });
+                const aliases=groupAliases(JSON.parse(plan));
+                aliases.delete(key);
+                const next=[...aliases.values()];
                 const first=next.find(item=>['break','join','date','year','month','day'].includes(item.mode));
                 if (!first || first.mode==='join' || first.noBreak) throw new Error(tr('Keep a grouping level.'));
                 app.publish({topic:'selection_branch',server:true},
                     {plan:JSON.stringify(next),tree,counter:counter && key!=='nrows',revision});
-                close();
                 return;
             }
             const copy=data.deepcopy();
@@ -730,7 +854,7 @@ export async function openConfigurator(runtime, context, palette, action='edit',
         const off=columnView().subscribe(refresh);
         data.subscribe(id,{any:refresh});
         const offLayout=palette.subscribe(syncLayout), offWidth=palette.subscribeWidth(previewWidth);
-        unsubscribe=()=>{offLayout();offWidth();off();data.unsubscribe(id,{any:true});};
+        unsubscribe=()=>{stopWaiting();offLayout();offWidth();off();data.unsubscribe(id,{any:true});};
     } catch (error) {
         close();
         throw error;
