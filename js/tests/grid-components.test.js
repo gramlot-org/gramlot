@@ -1908,3 +1908,16 @@ test('field tree drags expose simple columns to grouped grids without changing t
             {field:'state',caption:'Province',dtype:'T'});
     }
 });
+
+test('the generated Grid dictionary includes context actions in every supported language', () => {
+    const labels = ['Copy cell', 'Copy selected rows', 'Paste rows', 'Search…'];
+    for (const lang of ['en','it','es','fr','de','ar','zh','pl','pt']) {
+        const doc = {documentElement:{lang}};
+        for (const label of labels) {
+            const text = gridText(doc, label);
+            assert.ok(text.trim());
+            if (lang === 'en') assert.equal(text, label);
+            else assert.notEqual(text, label, lang + ': ' + label);
+        }
+    }
+});

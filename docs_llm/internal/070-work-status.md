@@ -1,5 +1,32 @@
 # 070 · Release and current development status
 
+<a id="gc-070-grid-standard-menu"></a>
+### Standard Grid context menu · 0.7.4 candidate
+
+The owner requested the standard legacy Grid menu for 0.7.4 in session
+01a2998d-0365-7d42-b21a-8cb9410235a2, including the configurator and line
+numbers. The default popup uses native menu lines and Grid tools. An
+authored default popup takes precedence. Frame commands use the toolbar
+parameters. Search uses the resident view. Selected rows use typed TYTX.
+Archive, reload and record count are TableHandler responsibilities.
+The renderer accepts a declared named onOpeningMenu method only.
+
+Local checks passed for Grid and menu behavior and renderer security
+(234 JS, 27 Python). Ordinary and grouped invoice previews exercised
+header and cell actions in Chromium and WebKit, search and reset, line
+numbers and the configurator. Follow-up checks read 20 downloads across
+CSV, JSON, TYTX, XML and XLSX, plus visible-row JSON after filtering.
+The print table, heading, orientation and cleanup matched expectations
+with printing intercepted. Chromium also copied a formatted cell and
+two selected rows through its clipboard API for each invoice view. Chromium simulated touch at 390 and 1280 px. Field drag
+still works. Hardware touch, hosted CI and owner acceptance remain open.
+
+PR #416: the first hosted build regenerated the Grid dictionary without
+the four popup actions. Declare them in the control manifest, reuse the
+existing search prompt and generate both clipboard labels and Paste rows
+from the core catalog. The regression checks all nine languages after
+generation. The second local generation produced the same bytes.
+
 <a id="gc-070-grid-replacement"></a>
 ### Open Grid Configurator and projection changes · #411
 

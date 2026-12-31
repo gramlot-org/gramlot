@@ -1,3 +1,4 @@
+import {attachGridMenu} from './grid-menu.js';
 import {callLogic} from '../binding/hooks.js';
 import {GridPicker} from './grid-picker.js';
 import {gridText} from './grid-messages.js';
@@ -299,6 +300,9 @@ export class GridTools {
         if (this.source.getAttr('onDrag') === 'gridFields.header' || this.source.getAttr('onDrop') === 'gridFields.group') registerFieldsTree(this.runtime);
         if (this.source.getAttr('onDrop') === 'gridPicker.drop')
             this.#picker = new GridPicker(this.runtime, this.source, row => this.addRow(row));
+        queueMicrotask(() => {
+            if (this.#handles.length) attachGridMenu(this, this.#host, this.#context);
+        });
         const subscriptions = this.runtime.subscriptions;
         const handlers = {picker:message => this.#picker.open(message), export:message => this.exportCommand(message), printRows:message => this.printCommand(message),
             lineNumbers:() => this.toggleLineNumbers(), addrow:message => this.addRow(message.parameters.defaults ?? {}),

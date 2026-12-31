@@ -689,6 +689,16 @@
     "pl": "Obramowanie",
     "pt": "Borda"
   },
+  "Search…": {
+    "it": "Cerca…",
+    "es": "Buscar…",
+    "fr": "Recherche…",
+    "de": "Suchen…",
+    "ar": "بحث…",
+    "zh": "搜索…",
+    "pl": "Szukaj…",
+    "pt": "Pesquisar…"
+  },
   "Clear filter": {
     "it": "Cancella filtro",
     "es": "Borrar filtro",
@@ -2446,5 +2456,35 @@
     "zh": "无法计算选中项总计",
     "pl": "Suma zaznaczenia niedostępna",
     "pt": "Total da seleção indisponível"
+  },
+  "Copy cell": {
+    "it": "Copia cella",
+    "es": "Copiar celda",
+    "fr": "Copier la cellule",
+    "de": "Zelle kopieren",
+    "ar": "نسخ الخلية",
+    "zh": "复制单元格",
+    "pl": "Kopiuj komórkę",
+    "pt": "Copiar célula"
+  },
+  "Copy selected rows": {
+    "it": "Copia righe selezionate",
+    "es": "Copiar filas seleccionadas",
+    "fr": "Copier les lignes sélectionnées",
+    "de": "Ausgewählte Zeilen kopieren",
+    "ar": "نسخ الصفوف المحددة",
+    "zh": "复制选中行",
+    "pl": "Kopiuj zaznaczone wiersze",
+    "pt": "Copiar linhas selecionadas"
+  },
+  "Paste rows": {
+    "it": "Incolla righe",
+    "es": "Pegar filas",
+    "fr": "Coller les lignes",
+    "de": "Zeilen einfügen",
+    "ar": "لصق الصفوف",
+    "zh": "粘贴行",
+    "pl": "Wklej wiersze",
+    "pt": "Colar linhas"
   }
 }

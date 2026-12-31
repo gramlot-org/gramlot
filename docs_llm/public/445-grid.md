@@ -146,6 +146,18 @@ to the server's report can be grouped. Project many-side fields with an
 aggregation first. On touch screens, hold the field briefly before moving
 it. Moving immediately scrolls the tree.
 
+Right-click a cell or header, or hold still on touch, for the standard
+Grid menu. An explicit default menu replaces it. Modified menus remain
+available. Export and Print use the Grid commands. Line numbers toggles
+row headers unless resizing requires them. Configure grid and Chart follow
+the frame tools. Search filters resident rows when there is no search box.
+Clear the search text to restore the previous set of rows.
+
+Copy cell uses the displayed text. Copy selected rows writes a typed TYTX
+Bag. Paste rows needs an enabled New row command and editable columns.
+It appends new rows with the frame defaults and copies only writable
+fields. A read-only report never offers Paste rows.
+
 Use `frameGrid(configurable=True)` for the default Columns button or place
 `configurable` in an explicit toolbar. The dialog lists declared columns with
 their group labels. Restore resets visibility, order and widths for the shared
