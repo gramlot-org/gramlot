@@ -22,7 +22,7 @@ function valueRows(records) {
     return rows;
 }
 
-async function mount(t, {tools, customMenu=false, rpc=null, language = null, page = null, editable = true, mode = 'values', hierarchical = null, records = [{name:'Beta', quantity:2, price:3}, {name:'Alpha', quantity:1, price:5}, {name:'Gamma', quantity:4, price:1}]}) {
+async function mount(t, {tools, bindStructure=false, customMenu=false, rpc=null, language = null, page = null, editable = true, mode = 'values', hierarchical = null, records = [{name:'Beta', quantity:2, price:3}, {name:'Alpha', quantity:1, price:5}, {name:'Gamma', quantity:4, price:1}]}) {
     const printed = [];
     const virtualConsole = new VirtualConsole();
     virtualConsole.on('jsdomError', error => printed.push(error.message));
@@ -45,11 +45,18 @@ async function mount(t, {tools, customMenu=false, rpc=null, language = null, pag
     const builder = new GramlotBuilder(null, {collections, page});
     const frame = builder.root.frameGrid({node_label:'orders', datapath:'model', storepath:'.rows', rowMode:mode, ...tools});
     if (customMenu) frame.grid.menu().menuline({caption:'Only custom',node_label:'own'});
-    const struct = frame.grid.struct();
-    struct.column({field:'name', name:'Name', ...(editable ? {edit:true} : {}), ...(hierarchical ? {hierarchical} : {})});
-    struct.column({field:'quantity', name:'Qty', dtype:'L', ...(editable ? {edit:true} : {})});
-    struct.column({field:'price', name:'Price', dtype:'L'});
-    struct.column({field:'total', name:'Total', dtype:'L', formula:'quantity * price', calculated:true, totalize:true});
+    if (bindStructure) {
+        const cells=new Bag();
+        cells.setItem('first',null,{tag:'cell',field:'name',name:'Name',dtype:'T'});
+        app.data.setItem('model.structure',new Bag({view_0:new Bag({rows_0:cells}),info:new Bag({columnsets:new Bag()})}));
+        builder.root.dataBinder({destination_path:'model.structure',server_path:'columns',connection:'invoice'});
+    } else {
+        const struct = frame.grid.struct();
+        struct.column({field:'name', name:'Name', ...(editable ? {edit:true} : {}), ...(hierarchical ? {hierarchical} : {})});
+        struct.column({field:'quantity', name:'Qty', dtype:'L', ...(editable ? {edit:true} : {})});
+        struct.column({field:'price', name:'Price', dtype:'L'});
+        struct.column({field:'total', name:'Total', dtype:'L', formula:'quantity * price', calculated:true, totalize:true});
+    }
     app.src.startSource(builder.toTytx());
     await tick(); layoutFrames.flush(); await tick();
     const source = app.src.source.getNode('main.orders');
@@ -994,4 +1001,57 @@ test('header drops hide only outside the grid and the menu restores the same dec
     await tick();
     assert.deepEqual(fields(), ['name','price','quantity','total']);
     assert.deepEqual(f.errors, []);
+});
+
+test('viewStore denial at startup and logout during Save never use browser views',async t=>{
+    let authorized=false;
+    const actions=[];
+    const f=await mount(t,{tools:{configuratorPalette:true,viewStore:'views'},rpc:async(kind,method,params)=>{
+        actions.push(params.action);
+        assert.equal('user' in params || 'page' in params,false);
+        if (!authorized) throw new Error('View access denied');
+        return '[]';
+    }});
+    assert.deepEqual(f.errors,['View access denied']);
+    const storage=f.window.Storage.prototype;
+    const read=t.mock.method(storage,'getItem');
+    const write=t.mock.method(storage,'setItem');
+    authorized=true;
+    await f.click('configuratorPalette');await f.click('save');
+    authorized=false;
+    await f.answer({view:'Private'});
+    await f.click('configuratorPalette');await f.click('load');
+    assert.deepEqual(actions,['list','list','save','list']);
+    assert.deepEqual(f.errors,Array(3).fill('View access denied'));
+    assert.equal(f.dialog(),null);
+    assert.equal(read.mock.callCount(),0);
+    assert.equal(write.mock.callCount(),0);
+});
+
+test('missing source columns reject a saved default without partially applying its layout',async t=>{
+    const f=await mount(t,{tools:{configuratorPalette:true,viewStore:'views'},rpc:async(kind,method,{action})=>
+        action==='list' ? JSON.stringify([{name:'Old',default:true}]) :
+            JSON.stringify({sets:[],cells:[{field:'name',name:'Old heading',position:1,visible:true},
+                {field:'retired',name:'Retired',position:2,visible:true}]})});
+    assert.deepEqual(f.errors,['Missing source column: retired']);
+    const model=f.gridNode._internal.gridColumnPalette.structure;
+    assert.deepEqual(model.fields,['name','quantity','price','total']);
+    assert.equal(model.columns[0].name,'Name');
+    assert.equal(f.window.localStorage.length,0);
+});
+
+test('viewStore waits for the bound structure before requesting the initial layout',async t=>{
+    const actions=[];
+    const f=await mount(t,{tools:{structpath:'.structure',configuratorPalette:true,viewStore:'views'},bindStructure:true,
+        rpc:async(kind,method,{action})=>{actions.push(action);return '[]';}});
+    assert.deepEqual(actions,[]);
+    const [binder]=f.app.rpc.connection('invoice').binders.values();
+    const snapshot=f.app.data.getItem(binder.clientPath).deepcopy();
+    binder.apply({op:'snapshot',exists:true,value:snapshot});
+    await tick();
+    assert.deepEqual(actions,['list']);
+    binder.apply({op:'snapshot',exists:true,value:snapshot.deepcopy()});
+    await tick();
+    assert.deepEqual(actions,['list']);
+    assert.deepEqual(f.errors,[]);
 });

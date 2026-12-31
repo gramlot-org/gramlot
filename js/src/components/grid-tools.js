@@ -282,6 +282,15 @@ export class GridTools {
     loadDefault() {
         if (this.#initialized || this.source.getAttr('viewStore')==null ||
             this.source.getAttr('selfsubscribe_configuratorPalette')) return;
+        // A binder replaces its placeholder on the first snapshot. That projection
+        // calls loadDefault again with the actual fields and the binder ready.
+        const app=this.runtime.gramlot, path=this.#context.attrDatapath('structpath');
+        for (const connection of [app._pageStore,...app.rpc.connections.values()]) {
+            if (!connection) continue;
+            for (const binder of connection.binders.values()) {
+                if (!binder.ready && (path===binder.clientPath || path.startsWith(binder.clientPath+'.'))) return;
+            }
+        }
         this.#initialized=true;
         openConfigurator(this.runtime,this.#context,gridColumnPalette(this.source),'initial')
             .catch(error=>this.#context.reportError(error,'Grid tool'));

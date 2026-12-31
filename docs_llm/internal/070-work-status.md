@@ -1,5 +1,26 @@
 # 070 · Release and current development status
 
+<a id="gc-070-invoice-personal-views"></a>
+### Personal invoice views · #412
+
+The owner requested verification on regular and grouped invoices in
+session 01a2998d-0365-7d42-b21a-8cb9410235a2. The prepared Grid grammar
+now routes FrameGrid viewStore to the grid, matching the shipped 0.7.3
+collection. Default lookup waits for the bound structure's first snapshot
+so a placeholder cannot consume the initial load.
+
+Local Chromium and WebKit checks covered both invoice layouts with
+PostgreSQL and browser-only views. Two host-injected identities shared
+one browser context. Save, favorite, default, reopen, load, delete and
+denial during save passed without browser view access in server mode.
+A removed source field rejected restoration without partial changes.
+A separate local run used Kajenn 0.13.0 and gramlot-py-server 0.7.1
+with real HTTP login and logout for two test accounts in the same browser
+context. Both engines passed both layouts. After logout with Save open,
+the view endpoint received no identity and denied save and list. The
+PageStore used WebSocket, while view operations used HTTP RPC. This
+check covers that host and transport combination only.
+
 <a id="gc-070-grid-hidden-columns"></a>
 ### Grid column removal and reinsertion · #96
 
