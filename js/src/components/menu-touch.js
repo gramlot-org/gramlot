@@ -11,7 +11,7 @@ export function attachTouchDrag(owner, signal, menu=null, open=null) {
     }));
     function reset() {
         if (!contact) return;
-        clearTimeout(contact.timer);
+        win.clearTimeout(contact.timer);
         contact.events.abort();
         if (contact.transfer) drag('dragend', contact.target, contact);
         contact = null;
@@ -50,7 +50,7 @@ export function attachTouchDrag(owner, signal, menu=null, open=null) {
         const c=contact;
         if (!c.transfer) {
             if (Math.hypot(c.clientX-e.clientX,c.clientY-e.clientY)<10) return;
-            clearTimeout(c.timer);
+            win.clearTimeout(c.timer);
             if (!c.opened && win.performance.now()-c.start<250) {reset();return;}
             if (!c.target.isConnected || !c.path.some(n=>n.draggable===true)) {reset();return;}
             if (menu) menu.close(false);

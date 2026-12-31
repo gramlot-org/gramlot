@@ -233,6 +233,13 @@ row headers unless resizing requires them. Configure grid and Chart follow
 the frame tools. Search filters resident rows when there is no search box.
 Clear the search text to restore the previous set of rows.
 
+With the standard menu, drag a header outside the Grid onto free space
+to hide a column. This keeps the field in the structure and the query.
+Right-click the Grid and choose Add column to see hidden columns. Select
+one to restore its place or drag it onto a header to choose its position.
+The last visible column stays in the Grid. On touch, hold a header before
+dragging and hold a cell to open the menu.
+
 Copy cell uses the displayed text. Copy selected rows writes a typed TYTX
 Bag. Paste rows needs an enabled New row command and editable columns.
 It appends new rows with the frame defaults and copies only writable

@@ -1,5 +1,22 @@
 # 070 · Release and current development status
 
+<a id="gc-070-grid-hidden-columns"></a>
+### Grid column removal and reinsertion · #96
+
+The owner requested drag-out and menu reinsertion for both invoice views
+in session 01a2998d-0365-7d42-b21a-8cb9410235a2. Dropping a header on
+free space hides its existing cell through the column palette. The
+standard menu lists hidden fields under Add column. Selection restores
+the original slot and dragging onto a header uses Grid reordering.
+Custom default menus and declared drop targets retain their behavior.
+The open configurator reflects visibility changes. Cancelling a touch
+gesture clears the timer in its owning window.
+
+Local preview checks cover regular and grouped invoices, hide, restore
+and positioned drops on Chromium and WebKit, plus emulated touch on
+Chromium at 390 and 1280 px. Hosted qualification and acceptance remain
+pending.
+
 <a id="gc-070-grid-standard-menu"></a>
 ### Standard Grid context menu · 0.7.4 candidate
 

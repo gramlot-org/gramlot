@@ -950,3 +950,48 @@ test('explicit grid menu replaces the standard popup', async t => {
     assert.ok(f.find(f.gridNode,'own'));
     assert.equal(f.find(f.gridNode,'context_lineNumbers'),null);
 });
+
+test('header drops hide only outside the grid and the menu restores the same declared field', async t => {
+    const f = await mount(t, {tools:{},editable:false});
+    const {window, element, gridNode} = f;
+    const palette = gridNode._internal.gridColumnPalette;
+    const fields = () => palette.structure.columns.map(c => c.field);
+    const head = field => element.shadowRoot.querySelector('th[data-field="'+field+'"]');
+    const transfer = {setData() {}};
+    function drag(type, target) {
+        const event = new window.MouseEvent(type, {bubbles:true, composed:true, cancelable:true});
+        Object.defineProperty(event, 'dataTransfer', {value:transfer});
+        target.dispatchEvent(event);
+        return event.defaultPrevented;
+    }
+    const original = palette.structure.columnLayout();
+    drag('dragstart', head('quantity'));
+    drag('dragover', window.document.body);
+    drag('dragend', head('quantity'));
+    drag('drop', window.document.body);
+    drag('dragstart', head('quantity'));
+    drag('drop', element.shadowRoot.querySelector('td[data-field]'));
+    drag('dragend', head('quantity'));
+    await tick();
+    assert.deepEqual(palette.structure.columnLayout(), original);
+    drag('dragstart', head('quantity'));
+    assert.equal(drag('drop', window.document.body), true);
+    await tick(); await tick();
+    assert.deepEqual(fields(), ['name','price','total']);
+    assert.equal(palette.structure.columnLayout()[1].hidden,true);
+    drag('contextmenu', head('name'));
+    assert.equal(f.find(gridNode,'show_0').getAttr('caption'),'Qty');
+    await f.click('show_0');
+    assert.deepEqual(palette.structure.columnLayout(), original);
+    palette.setColumnHidden('price',true); await tick();
+    drag('contextmenu', head('name'));
+    const line = f.app.dom.getDomNode(f.find(gridNode,'show_0'));
+    drag('dragstart', line);
+    drag('drop', head('name'));
+    await tick();
+    assert.deepEqual(fields(), ['price','name','quantity','total']);
+    head('price').dispatchEvent(new window.KeyboardEvent('keydown', {bubbles:true,altKey:true,key:'ArrowRight'}));
+    await tick();
+    assert.deepEqual(fields(), ['name','price','quantity','total']);
+    assert.deepEqual(f.errors, []);
+});

@@ -526,7 +526,7 @@ export const Grid = defineComponent({
             this.#footer = new GridFooter(context.sourceNode, context.format, this.#bodyViewport.parentElement, () => this.#renderWindow(true));
             this.#selection = new GridSelection(context, {view:() => ({getRows:() => this.#selectableRows()}), store:() => this.#collectionStore(),
                 mode:() => this.#selectionMode(), rowData:node => this.#rowData(node)});
-            this.#tools = new GridTools(context, {columns:() => this.#structure.columns, rows:(scope, closedBranches) => this.#scopeRows(scope, closedBranches),
+            this.#tools = new GridTools(context, {interaction:this.#interaction, columns:() => this.#structure.columns, rows:(scope, closedBranches) => this.#scopeRows(scope, closedBranches),
                 hierarchical:() => this.#hierarchy !== null,
                 selected:() => this.#selection.nodes, selectionMode:() => this.#selectionMode(),
                 reader:() => this.#formulas, store:() => ({mode:this.parameters.rowMode}),
