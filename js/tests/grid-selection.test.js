@@ -12,7 +12,7 @@ const tick = () => new Promise(resolve => setTimeout(resolve, 0));
 const PUBLISHED = {selectedId:'^.sel.id', selectedIndex:'^.sel.index', selectedLabel:'^.sel.label', selectedPkeys:'^.sel.pkeys',
     selectedRowidx:'^.sel.rowidx', selectedNodes:'^.sel.nodes', selectedRowData:'^.sel.row', selected_kind:'^.sel.kinds'};
 
-async function mount(t, {mode = 'values', grid: gridAttrs = {}, frame = null, editable = false, datapath = 'model', locale = 'en-US'}) {
+async function mount(t, {mode = 'values', grid: gridAttrs = {}, frame = null, live = false, editable = false, datapath = 'model', locale = 'en-US'}) {
     const {window} = new JSDOM('<main id="gramlot-root"></main>');
     const layoutFrames = layoutWindow(window);
     for (const name of ['showPopover', 'hidePopover', 'scrollIntoView']) window.HTMLElement.prototype[name] = function() {};
@@ -33,6 +33,7 @@ async function mount(t, {mode = 'values', grid: gridAttrs = {}, frame = null, ed
     } else gridNode = builder.root.div({node_label:'pane', ...(datapath ? {datapath} : {})}).grid({node_label:'grid', storepath:datapath ? '.rows' : 'model.rows', rowMode:mode, ...gridAttrs});
     const struct = gridNode.struct();
     struct.column({field:'name', ...(editable ? {edit:true} : {})});
+    if (live) struct.column({field:'active', dtype:'B', ...live});
     struct.column({field:'kind'});
     struct.column({field:'amount', dtype:'L', totalize:datapath ? true : 'model.total'});
     app.src.startSource(builder.toTytx());
@@ -249,4 +250,48 @@ test('per-row delete removes only its own key and records the change without sel
     assert.deepEqual(f.rows.getNodes().map(row => row.label), ['r1','r3']);
     assert.equal(frame.formState.registers.getItem('changes').length, 1);
     assert.deepEqual(f.errors, []);
+});
+
+for (const selectionMode of ['single','multi']) test(`live boolean leaves ${selectionMode} selection and detail unchanged`, async t => {
+    const f = await mount(t, {live:{edit:{live:false},edit_live:true}, grid:{...PUBLISHED, selectionMode}});
+    await f.click('r1');
+    const before = f.published.length;
+    const toggle = async (options = {}) => {
+        f.tr('r2').querySelector('[data-field="active"]').dispatchEvent(
+            new f.window.MouseEvent('click', {bubbles:true, composed:true, cancelable:true, ...options}));
+        await f.settle();
+    };
+    for (const value of [true,false]) {
+        await toggle();
+        assert.deepEqual(f.selected(), ['r1']);
+        assert.equal(f.published.length, before);
+        assert.equal(f.data('rows.r2.active'), value);
+    }
+    if (selectionMode === 'multi') {
+        await toggle({shiftKey:true});
+        assert.deepEqual(f.selected(), ['r1','r2']);
+        assert.equal(f.data('rows.r2.active'), false);
+    }
+    assert.deepEqual(f.errors, []);
+});
+
+test('Space reads the live flag at activation and ignores repeats and locked rows', async t => {
+    const f = await mount(t, {mode:'attributes', live:{edit_live:'^.quick', editDisabled:'^#ROW.locked'}, grid:PUBLISHED});
+    await f.click('r1');
+    const press = async (repeat=false) => {
+        f.tr('r2').querySelector('[data-field="active"]').dispatchEvent(
+            new f.window.KeyboardEvent('keydown', {key:' ',repeat,bubbles:true,cancelable:true}));
+        await f.settle();
+    };
+    const row=f.rows.getNode('r2');
+    row.setAttr({locked:false,active:false});
+    f.app.data.setItem('model.quick',false);
+    await press(); assert.equal(row.getAttr('active'),false);
+    f.app.data.setItem('model.quick',true);
+    await press(); assert.equal(row.getAttr('active'),true);
+    await press(true); assert.equal(row.getAttr('active'),true);
+    row.setAttr({locked:true});
+    await press(); assert.equal(row.getAttr('active'),true);
+    assert.deepEqual(f.selected(),['r1']);
+    assert.deepEqual(f.errors,[]);
 });

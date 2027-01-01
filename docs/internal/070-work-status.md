@@ -1,5 +1,20 @@
 # 070 · Release and current development status
 
+<a id="gc-070-grid-live-boolean"></a>
+### Direct Boolean editing · #409
+
+The owner requested completion and invoice checks in session
+01a2998d-0365-7d42-b21a-8cb9410235a2. The local candidate on 75caf911
+ports direct Boolean editing from the invoice trial. Grid routes click,
+tap and Space through its editing session before row selection. The
+configurator uses this path for Visible and Total. Modified clicks
+retain selection semantics. The earlier theme work remains in place.
+
+147 targeted tests passed. Regular and grouped PostgreSQL invoice previews
+passed 16 browser cases across Chromium and WebKit, light and dark,
+desktop and simulated touch at 390 px. Physical devices and hosted CI
+remain unverified. No merge or release.
+
 <a id="gc-070-invoice-personal-views"></a>
 ### Personal invoice views · #412
 

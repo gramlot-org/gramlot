@@ -1,3 +1,4 @@
+import {extractOptions} from '../object-extract.js';
 import {Bag} from '@genrojs/bag';
 import {compileRanges,cellStyles,setStyles} from './grid-presentation.js';
 import {formulaDefinitions} from './grid-formulas.js';
@@ -59,6 +60,7 @@ export class GridStructure {
         const declared = [];
         for (const node of cells.getNodes()) {
             const attrs = {...node.getAttr()};
+            extractOptions(attrs, 'edit');
             requireKeys(attrs, COLUMN_KEYS, COLUMN_PARAMETER);
             if (attrs.tag !== 'cell' || node.staticValue != null || node.resolver) throw new TypeError('grid cell must be a scalar declaration');
             requireIdentity(attrs.field, 'field');

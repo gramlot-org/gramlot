@@ -36,7 +36,7 @@ function structureData(source, editors, templates) {
         const attrs = {tag:'cell'};
         const keys = [...textStyles,'field', 'field_getter', 'name', 'title', 'dtype', 'width', 'align', 'format', 'white_space', 'max_height', 'edit', 'editDisabled', 'check', 'checked', 'checkedField', 'checkStateField', 'hierarchical',
             'formula', 'calculated', 'hidden', 'subtotal', 'totalize', 'footer_value', 'footer_format',
-            ...Object.keys(node.getAttr()).filter(key => key.startsWith('formula_') || key.startsWith('range_'))];
+            ...Object.keys(node.getAttr()).filter(key => key.startsWith('formula_') || key.startsWith('range_') || key.startsWith('edit_'))];
         for (const key of keys) {
             if (node.getAttr(key) != null) attrs[key] = node.getAttr(key);
         }

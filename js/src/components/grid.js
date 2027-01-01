@@ -88,7 +88,8 @@ export const Grid = defineComponent({
         #releaseDerived = null;
         #selection;
         /** Click selects (single); Ctrl/Cmd+click toggles and Shift+click extends (multi). Double-click still edits. */
-        #selectRow = event => {
+        #bodyClick = event => {
+            if (this.#editCell(event)) return;
             const check = pathElement(event, 'input.grid-set-check');
             if (check && (check.type === 'checkbox' || this.#pickerRows())) return;
             const label = this.#labelOf(pathElement(event, 'tr[data-row]'));
@@ -116,16 +117,29 @@ export const Grid = defineComponent({
             } catch (error) { this.#context.reportError(error, 'Grid selection'); }
         };
         #editCell = event => {
-            if (event.type === 'keydown' && !['Enter','F2'].includes(event.key)) return;
+            if (event.type === 'keydown' && !['Enter','F2',' '].includes(event.key)) return;
             const cell = pathElement(event, 'td[data-field]');
             if (!cell || !this.#structure || pathElement(event, 'button.tree-cell') || fromTemplateControl(event)) return;
-            const row = this.#labelOf(cell.parentElement);
-            const column = this.#structure.columns.find(column => column.field === cell.dataset.field);
-            if (row !== null && this.#cellEditor.canEdit(row, column)) {
-                event.preventDefault();
-                try { this.#cellEditor.open(row, column, cell); }
-                catch (error) { this.#context.reportError(error,'Grid editor'); }
+            const direct = event.type === 'click' || event.key === ' ';
+            const column = cell.gridColumn;
+            if (direct && column.dtype !== 'B') return;
+            if (direct && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) {
+                if (pathElement(event, 'input.column-check')) event.preventDefault();
+                return;
             }
+            const row = this.#labelOf(cell.parentElement);
+            if (row === null || !this.#cellEditor.canEdit(row, column)) return;
+            const live = this.#cellEditor.liveBoolean(row, column);
+            if (direct && !live || live && event.type === 'dblclick') return;
+            // Space must not also synthesize a click. Cancelling a native checkbox
+            // click, however, would revert its checked state after projection.
+            if (event.type !== 'click') event.preventDefault();
+            if (event.repeat) return true;
+            try {
+                if (direct) this.#cellEditor.toggle(row, column);
+                else this.#cellEditor.open(row, column, cell);
+            } catch (error) { this.#context.reportError(error,'Grid editor'); }
+            return true;
         };
         #windowRevision;
         #windowRequest;
@@ -294,7 +308,7 @@ export const Grid = defineComponent({
         connectedCallback() {
             this.#body.addEventListener('dblclick', this.#editCell);
             this.#body.addEventListener('keydown', this.#editCell);
-            this.#body.addEventListener('click', this.#selectRow);
+            this.#body.addEventListener('click', this.#bodyClick);
             this.#bodyViewport.addEventListener('keydown', this.#selectionKey);
             this.#cellEditor?.connect();
             this.#checkSets?.connect();
@@ -316,7 +330,7 @@ export const Grid = defineComponent({
         disconnectedCallback() {
             this.#body.removeEventListener('dblclick', this.#editCell);
             this.#body.removeEventListener('keydown', this.#editCell);
-            this.#body.removeEventListener('click', this.#selectRow);
+            this.#body.removeEventListener('click', this.#bodyClick);
             this.#bodyViewport.removeEventListener('keydown', this.#selectionKey);
             this.#subBagCell.disconnect();
             this.#cellTemplates?.disconnect();

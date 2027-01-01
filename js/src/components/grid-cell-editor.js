@@ -1,3 +1,4 @@
+import {resolvePointerAttribute} from '../binding/pointer.js';
 import {toTytx} from '@genrojs/tytx';
 import {sourceTarget} from '@genrojs/builders';
 import {Bag} from '@genrojs/bag';
@@ -182,6 +183,23 @@ export class GridCellEditor {
         if (typeof rule !== 'string') return !rule;
         const path = this.context.sourceNode.absDatapath(rule, {row});
         return this.context.getStaticData(path) === false;
+    }
+    liveBoolean(row, column) {
+        if (column.dtype !== 'B' || column.edit.tag) return false;
+        const {live} = this.rowOptions(column.edit, row);
+        const owner = this.context.sourceNode;
+        return (owner.pointerType(live) ? owner.getRelativeData(live) : live) === true;
+    }
+    toggle(row, column) {
+        this.close();
+        const declaration = this.declare(row, column, false);
+        const node = this.control(declaration);
+        try {
+            if (['disabled','readonly'].some(key => node.getAttr(key) != null && resolvePointerAttribute(node, key))) return;
+            this.session.validateCandidate(node, !node.getRelativeData(node.getAttr('value')), null);
+        } finally {
+            this.releaseCleanField(this.path(row, column.field));
+        }
     }
     open(row, column, cell) {
         if (!this.canEdit(row, column)) return;
