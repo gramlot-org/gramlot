@@ -1,3 +1,4 @@
+import {chartMessages} from './chart-messages.js';
 import {navigationText} from './navigation-messages.js';
 import {buttonStyle} from './button-styles.js';
 import {ChartSyntaxError} from './chart-syntax.js';
@@ -27,39 +28,42 @@ ${buttonStyle('.chart-notice button,.chart-notice-dialog button')}
 .chart-notice-dialog code{font-family:var(--gramlot-sys-typescale-code-font,monospace)}
 .chart-notice-dialog form{margin-block-start:16px;text-align:end}`;
 
-function roleParameter(role, roles) {
+function roleParameter(role, roles, tr) {
     if (role.parameter !== 'valueFields' || role.count === 'many') return role.parameter;
     const fixed = roles.filter(item => item.parameter === 'valueFields');
-    return fixed.length === 1 ? 'valueFields' : `valueFields, position ${fixed.indexOf(role) + 1}`;
+    return fixed.length === 1 ? 'valueFields' : tr('valueFields, position {position}', {position:fixed.indexOf(role) + 1});
 }
 
 /** The sections that explain a chart type: what it shows and the columns it reads. */
-export function chartTypeSections(type) {
+export function chartTypeSections(type, doc) {
+    const tr = chartMessages(doc);
     return [
-        {title:`What ${type.label.toLowerCase()} shows`, paragraphs:[type.doc]},
-        {title:'Columns it reads', table:[['Column','Parameter','Required','Description'],
-            ...type.syntax.map(role => [role.caption, roleParameter(role, type.syntax), role.required ? 'yes' : 'no',
-                role.count === 'many' ? `One or more. ${role.doc}` : role.doc])]}
+        {title:tr('What {chart} shows', {chart:tr(type.label).toLowerCase()}), paragraphs:[tr(type.doc)]},
+        {title:tr('Columns it reads'), table:[['Column','Parameter','Required','Description'].map(key => tr(key)),
+            ...type.syntax.map(role => [tr(role.caption),
+                roleParameter(role, type.syntax, tr), tr(role.required ? 'Yes' : 'No'),
+                role.count === 'many' ? tr('One or more. {description}', {description:tr(role.doc)}) : tr(role.doc)])]}
     ];
 }
 
 /** The sections that explain a chart error; `type` is null when the chart type itself is unknown. */
-export function chartErrorSections(error, type) {
+export function chartErrorSections(error, type, doc) {
+    const tr = chartMessages(doc);
     if (error instanceof ChartSyntaxError) {
         const {expected, received, fix} = error.diagnosis;
         return [
-            {title:'What is wrong', paragraphs:[error.message]},
-            {title:'Expected', paragraphs:[expected]},
-            {title:'Received', paragraphs:[received]},
-            {title:'How to fix it', paragraphs:[fix]},
-            ...chartTypeSections(type)
+            {title:tr('What is wrong'), paragraphs:[error.message]},
+            {title:tr('Expected'), paragraphs:[expected]},
+            {title:tr('Received'), paragraphs:[received]},
+            {title:tr('How to fix it'), paragraphs:[fix]},
+            ...chartTypeSections(type, doc)
         ];
     }
     if (!type) return [
-        {title:'What is wrong', paragraphs:[error.message]},
+        {title:tr('What is wrong'), paragraphs:[error.message]},
         {title:'Supported chart types', paragraphs:[chartTypes.map(item => `${item.id} (${item.label})`).join(', ')]}
     ];
-    return [{title:'What is wrong', paragraphs:[error.message]}, ...chartTypeSections(type)];
+    return [{title:tr('What is wrong'), paragraphs:[error.message]}, ...chartTypeSections(type, doc)];
 }
 
 /**

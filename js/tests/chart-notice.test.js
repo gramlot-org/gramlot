@@ -59,3 +59,35 @@ test('info notices use role status; a list of measures is described as one or mo
     assert.match(box.dialog.textContent, /One or more\. Each measure is one series/);
     window.close();
 });
+
+test('#413 chart summaries and details use the document language, never translating field codes', () => {
+    const {window,box} = notice();
+    const doc = window.document;
+    try {
+        for (const lang of ['en','it','es','fr','de','ar','zh','pl','pt']) {
+            doc.documentElement.lang = lang;
+            for (const [id,fields] of [['candlestick','High,{chart}'],['bar',null]]) {
+                let error;
+                try { checkChartSyntax(type(id),new Bag({captionField:'day',valueFields:fields}),doc); }
+                catch (e) { error = e; }
+                assert.equal(error?.name,'ChartSyntaxError');
+                const sections = chartErrorSections(error,type(id),doc);
+                box.error(error.message, type(id).label, sections);
+                box.open();
+                const text = box.dialog.textContent;
+                assert.equal(box.text.textContent, sections[0].paragraphs[0]);
+                assert.equal(error.diagnosis.received,sections[2].paragraphs[0]);
+                if (fields) assert.equal(error.diagnosis.received,'High, {chart}');
+                if (lang !== 'en') assert.doesNotMatch(text,/ needs |How to fix it|What is wrong|Choose a column|at least one|One candle|One bar group/);
+                if (lang === 'ar') {
+                    assert.match(error.message, /[ء-ي]/);
+                    assert.doesNotMatch(error.message, /مخطط مخطط/);
+                }
+                if (lang === 'pl') assert.doesNotMatch(error.message, /Wykres „Wykres/);
+                if (lang === 'it') assert.match(error.message, /^Il grafico «(Barre|Candele giapponesi)» richiede/);
+                if (lang === 'zh') assert.match(error.message, /[\p{Script=Han}]/u);
+                box.hide();
+            }
+        }
+    } finally { window.close(); }
+});

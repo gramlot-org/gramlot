@@ -1,0 +1,1032 @@
+{
+  "Funnel": {
+    "it": "Imbuto",
+    "es": "Embudo",
+    "fr": "Entonnoir",
+    "de": "Trichter",
+    "ar": "مخطط القمع",
+    "zh": "漏斗图",
+    "pl": "Lejek",
+    "pt": "Funil"
+  },
+  "Radar": {
+    "it": "Radar",
+    "es": "Radar",
+    "fr": "Radar",
+    "de": "Radardiagramm",
+    "ar": "مخطط الرادار",
+    "zh": "雷达图",
+    "pl": "Wykres radarowy",
+    "pt": "Radar"
+  },
+  "Parallel coordinates": {
+    "it": "Coordinate parallele",
+    "es": "Coordenadas paralelas",
+    "fr": "Coordonnées parallèles",
+    "de": "Parallele Koordinaten",
+    "ar": "الإحداثيات المتوازية",
+    "zh": "平行坐标图",
+    "pl": "Współrzędne równoległe",
+    "pt": "Coordenadas paralelas"
+  },
+  "Heatmap": {
+    "it": "Mappa di calore",
+    "es": "Mapa de calor",
+    "fr": "Carte thermique",
+    "de": "Heatmap",
+    "ar": "الخريطة الحرارية",
+    "zh": "热力图",
+    "pl": "Mapa cieplna",
+    "pt": "Mapa de calor"
+  },
+  "Sankey": {
+    "it": "Sankey",
+    "es": "Sankey",
+    "fr": "Sankey",
+    "de": "Sankey-Diagramm",
+    "ar": "مخطط سانكي",
+    "zh": "桑基图",
+    "pl": "Sankey",
+    "pt": "Sankey"
+  },
+  "Candlestick": {
+    "it": "Candele giapponesi",
+    "es": "Velas japonesas",
+    "fr": "Chandeliers",
+    "de": "Candlestick-Diagramm",
+    "ar": "مخطط الشموع",
+    "zh": "K 线图",
+    "pl": "Wykres świecowy",
+    "pt": "Velas"
+  },
+  "Boxplot": {
+    "it": "Diagramma a scatola e baffi",
+    "es": "Diagrama de caja",
+    "fr": "Boîte à moustaches",
+    "de": "Boxplot",
+    "ar": "مخطط الصندوق",
+    "zh": "箱线图",
+    "pl": "Wykres pudełkowy",
+    "pt": "Diagrama de caixa"
+  },
+  "Treemap": {
+    "it": "Treemap",
+    "es": "Mapa de árbol",
+    "fr": "Treemap",
+    "de": "Treemap",
+    "ar": "مخطط المستطيلات المتداخلة",
+    "zh": "矩形树图",
+    "pl": "Mapa drzewa",
+    "pt": "Mapa de árvore"
+  },
+  "Sunburst": {
+    "it": "Sunburst",
+    "es": "Gráfico de rayos de sol",
+    "fr": "Diagramme en soleil",
+    "de": "Sunburst-Diagramm",
+    "ar": "مخطط شروق الشمس",
+    "zh": "旭日图",
+    "pl": "Wykres promieniowy",
+    "pt": "Sunburst"
+  },
+  "3D bars": {
+    "it": "Grafici a barre 3D",
+    "es": "Barras 3D",
+    "fr": "Barres 3D",
+    "de": "3D-Balkendiagramm",
+    "ar": "أعمدة ثلاثية الأبعاد",
+    "zh": "3D 柱状图",
+    "pl": "Słupki 3D",
+    "pt": "Barras 3D"
+  },
+  "Scatter": {
+    "it": "Dispersione",
+    "es": "Dispersión",
+    "fr": "Nuage de points",
+    "de": "Streudiagramm",
+    "ar": "مخطط التبعثر",
+    "zh": "散点图",
+    "pl": "Wykres punktowy",
+    "pt": "Dispersão"
+  },
+  "Area": {
+    "it": "Area",
+    "es": "Área",
+    "fr": "Aire",
+    "de": "Fläche",
+    "ar": "المساحة",
+    "zh": "面积",
+    "pl": "Pole",
+    "pt": "Área"
+  },
+  "Stage": {
+    "it": "Fase",
+    "es": "Fase",
+    "fr": "Étape",
+    "de": "Status",
+    "ar": "المرحلة",
+    "zh": "阶段",
+    "pl": "Etap",
+    "pt": "Etapa"
+  },
+  "Category": {
+    "it": "Categoria",
+    "es": "Categoría",
+    "fr": "Catégorie",
+    "de": "Kategorie",
+    "ar": "الفئة",
+    "zh": "类别",
+    "pl": "Kategoria",
+    "pt": "Categoria"
+  },
+  "Surface": {
+    "it": "Superficie",
+    "es": "Superficie",
+    "fr": "Surface",
+    "de": "Oberfläche",
+    "ar": "السطح",
+    "zh": "表面",
+    "pl": "Powierzchnia",
+    "pt": "Superfície"
+  },
+  "Label": {
+    "it": "Etichetta",
+    "es": "Etiqueta",
+    "fr": "Libellé",
+    "de": "Beschriftung",
+    "ar": "التسمية",
+    "zh": "标签",
+    "pl": "Etykieta",
+    "pt": "Etiqueta"
+  },
+  "Source": {
+    "it": "Source",
+    "es": "Source",
+    "fr": "Source",
+    "de": "Source",
+    "ar": "Source",
+    "zh": "Source",
+    "pl": "Source",
+    "pt": "Source"
+  },
+  "Group": {
+    "it": "Gruppo",
+    "es": "Grupo",
+    "fr": "Groupe",
+    "de": "Gruppe",
+    "ar": "المجموعة",
+    "zh": "分组",
+    "pl": "Grupa",
+    "pt": "Grupo"
+  },
+  "Measure": {
+    "it": "Misura",
+    "es": "Medida",
+    "fr": "Mesure",
+    "de": "Messgröße",
+    "ar": "مقياس",
+    "zh": "度量",
+    "pl": "Miara",
+    "pt": "Medida"
+  },
+  "Measures": {
+    "it": "Misure",
+    "es": "Medidas",
+    "fr": "Mesures",
+    "de": "Messgrößen",
+    "ar": "المقاييس",
+    "zh": "指标",
+    "pl": "Miary",
+    "pt": "Medidas"
+  },
+  "What is wrong": {
+    "it": "Qual è il problema",
+    "es": "Qué ocurre",
+    "fr": "Quel est le problème ?",
+    "de": "Was nicht stimmt",
+    "ar": "ما المشكلة؟",
+    "zh": "问题所在",
+    "pl": "Co jest nie tak",
+    "pt": "O que está errado"
+  },
+  "Columns it reads": {
+    "it": "Colonne utilizzate",
+    "es": "Columnas que lee",
+    "fr": "Colonnes utilisées",
+    "de": "Verwendete Spalten",
+    "ar": "الأعمدة التي يقرأها",
+    "zh": "读取的列",
+    "pl": "Odczytywane kolumny",
+    "pt": "Colunas utilizadas"
+  },
+  "Expected": {
+    "it": "Previsto",
+    "es": "Esperado",
+    "fr": "Attendu",
+    "de": "Erwartet",
+    "ar": "المتوقع",
+    "zh": "预期",
+    "pl": "Oczekiwano",
+    "pt": "Esperado"
+  },
+  "Received": {
+    "it": "Ricevuto",
+    "es": "Recibido",
+    "fr": "Reçu",
+    "de": "Erhalten",
+    "ar": "المستلم",
+    "zh": "收到",
+    "pl": "Otrzymano",
+    "pt": "Recebido"
+  },
+  "How to fix it": {
+    "it": "Come risolvere",
+    "es": "Cómo solucionarlo",
+    "fr": "Comment corriger le problème",
+    "de": "So beheben Sie das Problem",
+    "ar": "كيفية إصلاح المشكلة",
+    "zh": "修复方法",
+    "pl": "Jak to naprawić",
+    "pt": "Como corrigir"
+  },
+  "Item": {
+    "it": "Elemento",
+    "es": "Elemento",
+    "fr": "Élément",
+    "de": "Element",
+    "ar": "عنصر",
+    "zh": "项目",
+    "pl": "Element",
+    "pt": "Item"
+  },
+  "Bars": {
+    "it": "Barre",
+    "es": "Barras",
+    "fr": "Barres",
+    "de": "Balken",
+    "ar": "أعمدة",
+    "zh": "条形图",
+    "pl": "Słupki",
+    "pt": "Barras"
+  },
+  "First dimension": {
+    "it": "Prima dimensione",
+    "es": "Primera dimensión",
+    "fr": "Première dimension",
+    "de": "Erste Dimension",
+    "ar": "البُعد الأول",
+    "zh": "第一维度",
+    "pl": "Pierwszy wymiar",
+    "pt": "Primeira dimensão"
+  },
+  "Second dimension": {
+    "it": "Seconda dimensione",
+    "es": "Segunda dimensión",
+    "fr": "Deuxième dimension",
+    "de": "Zweite Dimension",
+    "ar": "البُعد الثاني",
+    "zh": "第二维度",
+    "pl": "Drugi wymiar",
+    "pt": "Segunda dimensão"
+  },
+  "Minimum": {
+    "it": "Minimo",
+    "es": "Mínimo",
+    "fr": "Minimum",
+    "de": "Minimum",
+    "ar": "الحد الأدنى",
+    "zh": "最小值",
+    "pl": "Minimum",
+    "pt": "Mínimo"
+  },
+  "First quartile": {
+    "it": "Primo quartile",
+    "es": "Primer cuartil",
+    "fr": "Premier quartile",
+    "de": "Erstes Quartil",
+    "ar": "الربيع الأول",
+    "zh": "第一四分位数",
+    "pl": "Pierwszy kwartyl",
+    "pt": "Primeiro quartil"
+  },
+  "Median": {
+    "it": "Mediana",
+    "es": "Mediana",
+    "fr": "Médiane",
+    "de": "Median",
+    "ar": "الوسيط",
+    "zh": "中位数",
+    "pl": "Mediana",
+    "pt": "Mediana"
+  },
+  "Third quartile": {
+    "it": "Terzo quartile",
+    "es": "Tercer cuartil",
+    "fr": "Troisième quartile",
+    "de": "Drittes Quartil",
+    "ar": "الربيع الثالث",
+    "zh": "第三四分位数",
+    "pl": "Trzeci kwartyl",
+    "pt": "Terceiro quartil"
+  },
+  "Maximum": {
+    "it": "Massimo",
+    "es": "Máximo",
+    "fr": "Maximum",
+    "de": "Maximum",
+    "ar": "الحد الأقصى",
+    "zh": "最大值",
+    "pl": "Maksimum",
+    "pt": "Máximo"
+  },
+  "Period": {
+    "it": "Periodo",
+    "es": "Periodo",
+    "fr": "Période",
+    "de": "Zeitraum",
+    "ar": "الفترة",
+    "zh": "周期",
+    "pl": "Okres",
+    "pt": "Período"
+  },
+  "Open": {
+    "it": "Apertura",
+    "es": "Apertura",
+    "fr": "Ouverture",
+    "de": "Eröffnung",
+    "ar": "الافتتاح",
+    "zh": "开盘价",
+    "pl": "Otwarcie",
+    "pt": "Abertura"
+  },
+  "High": {
+    "it": "Massimo",
+    "es": "Máximo",
+    "fr": "Plus haut",
+    "de": "Höchstwert",
+    "ar": "الأعلى",
+    "zh": "最高价",
+    "pl": "Maksimum",
+    "pt": "Máximo"
+  },
+  "Low": {
+    "it": "Minimo",
+    "es": "Mínimo",
+    "fr": "Plus bas",
+    "de": "Tiefstwert",
+    "ar": "الأدنى",
+    "zh": "最低价",
+    "pl": "Minimum",
+    "pt": "Mínimo"
+  },
+  "Donut": {
+    "it": "Ciambella",
+    "es": "Gráfico de anillos",
+    "fr": "Anneau",
+    "de": "Ringdiagramm",
+    "ar": "مخطط حلقي",
+    "zh": "环形图",
+    "pl": "Pierścieniowy",
+    "pt": "Anel"
+  },
+  "Slice": {
+    "it": "Fetta",
+    "es": "Segmento",
+    "fr": "Tranche",
+    "de": "Segment",
+    "ar": "شريحة",
+    "zh": "扇区",
+    "pl": "Wycinek",
+    "pt": "Fatia"
+  },
+  "X category": {
+    "it": "Categoria X",
+    "es": "Categoría X",
+    "fr": "Catégorie X",
+    "de": "X-Kategorie",
+    "ar": "فئة X",
+    "zh": "X 类别",
+    "pl": "Kategoria X",
+    "pt": "Categoria X"
+  },
+  "Y category": {
+    "it": "Categoria Y",
+    "es": "Categoría Y",
+    "fr": "Catégorie Y",
+    "de": "Y-Kategorie",
+    "ar": "فئة Y",
+    "zh": "Y 类别",
+    "pl": "Kategoria Y",
+    "pt": "Categoria Y"
+  },
+  "Horizontal bars": {
+    "it": "Barre orizzontali",
+    "es": "Barras horizontales",
+    "fr": "Barres horizontales",
+    "de": "Horizontale Balken",
+    "ar": "أشرطة أفقية",
+    "zh": "水平条形图",
+    "pl": "Słupki poziome",
+    "pt": "Barras horizontais"
+  },
+  "Lines": {
+    "it": "Linee",
+    "es": "Líneas",
+    "fr": "Courbes",
+    "de": "Linien",
+    "ar": "خطوط",
+    "zh": "折线图",
+    "pl": "Linie",
+    "pt": "Linhas"
+  },
+  "3D lines": {
+    "it": "Linee 3D",
+    "es": "Líneas 3D",
+    "fr": "Courbes 3D",
+    "de": "3D-Linien",
+    "ar": "خطوط ثلاثية الأبعاد",
+    "zh": "三维折线图",
+    "pl": "Linie 3D",
+    "pt": "Linhas 3D"
+  },
+  "3D paths": {
+    "it": "Percorsi 3D",
+    "es": "Trayectorias 3D",
+    "fr": "Trajectoires 3D",
+    "de": "3D-Pfade",
+    "ar": "مسارات ثلاثية الأبعاد",
+    "zh": "三维路径",
+    "pl": "Ścieżki 3D",
+    "pt": "Percursos 3D"
+  },
+  "Path": {
+    "it": "Percorso",
+    "es": "Trayectoria",
+    "fr": "Trajectoire",
+    "de": "Pfad",
+    "ar": "مسار",
+    "zh": "路径",
+    "pl": "Ścieżka",
+    "pt": "Percurso"
+  },
+  "Coordinates": {
+    "it": "Coordinate",
+    "es": "Coordenadas",
+    "fr": "Coordonnées",
+    "de": "Koordinaten",
+    "ar": "إحداثيات",
+    "zh": "坐标",
+    "pl": "Współrzędne",
+    "pt": "Coordenadas"
+  },
+  "2D map": {
+    "it": "Mappa 2D",
+    "es": "Mapa 2D",
+    "fr": "Carte 2D",
+    "de": "2D-Karte",
+    "ar": "خريطة ثنائية الأبعاد",
+    "zh": "二维地图",
+    "pl": "Mapa 2D",
+    "pt": "Mapa 2D"
+  },
+  "Territory": {
+    "it": "Territorio",
+    "es": "Territorio",
+    "fr": "Territoire",
+    "de": "Gebiet",
+    "ar": "منطقة",
+    "zh": "辖区",
+    "pl": "Obszar",
+    "pt": "Território"
+  },
+  "Map measure": {
+    "it": "Misura sulla mappa",
+    "es": "Medida del mapa",
+    "fr": "Mesure cartographique",
+    "de": "Kartenmesswert",
+    "ar": "مقياس الخريطة",
+    "zh": "地图度量",
+    "pl": "Miara mapy",
+    "pt": "Medida do mapa"
+  },
+  "Map label": {
+    "it": "Etichetta sulla mappa",
+    "es": "Etiqueta del mapa",
+    "fr": "Libellé de la carte",
+    "de": "Kartenbeschriftung",
+    "ar": "تسمية الخريطة",
+    "zh": "地图标签",
+    "pl": "Etykieta mapy",
+    "pt": "Rótulo do mapa"
+  },
+  "3D map": {
+    "it": "Mappa 3D",
+    "es": "Mapa 3D",
+    "fr": "Carte 3D",
+    "de": "3D-Karte",
+    "ar": "خريطة ثلاثية الأبعاد",
+    "zh": "三维地图",
+    "pl": "Mapa 3D",
+    "pt": "Mapa 3D"
+  },
+  "3D bars on map": {
+    "it": "Barre 3D sulla mappa",
+    "es": "Barras 3D sobre el mapa",
+    "fr": "Barres 3D sur la carte",
+    "de": "3D-Balken auf Karte",
+    "ar": "أعمدة ثلاثية الأبعاد على الخريطة",
+    "zh": "地图上的三维条形图",
+    "pl": "Słupki 3D na mapie",
+    "pt": "Barras 3D no mapa"
+  },
+  "Pie": {
+    "it": "Torta",
+    "es": "Gráfico circular",
+    "fr": "Camembert",
+    "de": "Kreisdiagramm",
+    "ar": "مخطط دائري",
+    "zh": "饼图",
+    "pl": "Kołowy",
+    "pt": "Circular"
+  },
+  "3D polygons": {
+    "it": "Poligoni 3D",
+    "es": "Polígonos 3D",
+    "fr": "Polygones 3D",
+    "de": "3D-Polygone",
+    "ar": "مضلعات ثلاثية الأبعاد",
+    "zh": "三维多边形",
+    "pl": "Wielokąty 3D",
+    "pt": "Polígonos 3D"
+  },
+  "Polygon": {
+    "it": "Poligono",
+    "es": "Polígono",
+    "fr": "Polygone",
+    "de": "Polygon",
+    "ar": "مضلع",
+    "zh": "多边形",
+    "pl": "Wielokąt",
+    "pt": "Polígono"
+  },
+  "Target": {
+    "it": "Destinazione",
+    "es": "Destino",
+    "fr": "Cible",
+    "de": "Ziel",
+    "ar": "الهدف",
+    "zh": "目标",
+    "pl": "Cel",
+    "pt": "Destino"
+  },
+  "3D scatter": {
+    "it": "Dispersione 3D",
+    "es": "Gráfico de dispersión 3D",
+    "fr": "Nuage de points 3D",
+    "de": "3D-Streudiagramm",
+    "ar": "مخطط مبعثر ثلاثي الأبعاد",
+    "zh": "三维散点图",
+    "pl": "Wykres punktowy 3D",
+    "pt": "Dispersão 3D"
+  },
+  "Stacked area": {
+    "it": "Area in pila",
+    "es": "Área apilada",
+    "fr": "Aire empilée",
+    "de": "Gestapelte Fläche",
+    "ar": "مساحة مكدّسة",
+    "zh": "堆叠面积图",
+    "pl": "Obszarowy skumulowany",
+    "pt": "Área empilhada"
+  },
+  "Stacked bars": {
+    "it": "Barre in pila",
+    "es": "Barras apiladas",
+    "fr": "Barres empilées",
+    "de": "Gestapelte Balken",
+    "ar": "أعمدة مكدّسة",
+    "zh": "堆叠条形图",
+    "pl": "Słupki skumulowane",
+    "pt": "Barras empilhadas"
+  },
+  "Description": {
+    "it": "Descrizione",
+    "es": "Descripción",
+    "fr": "Description",
+    "de": "Beschreibung",
+    "ar": "الوصف",
+    "zh": "说明",
+    "pl": "Opis",
+    "pt": "Descrição"
+  },
+  "Column": {
+    "it": "Colonna",
+    "es": "Columna",
+    "fr": "Colonne",
+    "de": "Spalte",
+    "ar": "عمود",
+    "zh": "列",
+    "pl": "Kolumna",
+    "pt": "Coluna"
+  },
+  "No": {
+    "it": "No",
+    "es": "No",
+    "fr": "Non",
+    "de": "Nein",
+    "ar": "لا",
+    "zh": "否",
+    "pl": "Nie",
+    "pt": "Não"
+  },
+  "Yes": {
+    "it": "Sì",
+    "es": "Sí",
+    "fr": "Oui",
+    "de": "Ja",
+    "ar": "نعم",
+    "zh": "是",
+    "pl": "Tak",
+    "pt": "Sim"
+  },
+  "The chart type {chart} needs at least one measure.": {
+    "it": "Il grafico «{chart}» richiede almeno una misura.",
+    "es": "El gráfico «{chart}» requiere al menos una medida.",
+    "fr": "Le graphique « {chart} » nécessite au moins une mesure.",
+    "de": "Der Diagrammtyp „{chart}“ benötigt mindestens eine Kennzahl.",
+    "ar": "يتطلب «{chart}» مقياسًا واحدًا على الأقل.",
+    "zh": "{chart}至少需要一个度量值。",
+    "pl": "„{chart}” — wybierz co najmniej jedną miarę.",
+    "pt": "O gráfico «{chart}» requer pelo menos uma medida."
+  },
+  "one or more measures": {
+    "it": "una o più misure",
+    "es": "una o más medidas",
+    "fr": "une ou plusieurs mesures",
+    "de": "eine oder mehrere Kennzahlen",
+    "ar": "مقياس واحد أو أكثر",
+    "zh": "一个或多个度量值",
+    "pl": "co najmniej jedna miara",
+    "pt": "uma ou mais medidas"
+  },
+  "none": {
+    "it": "nessuno",
+    "es": "ninguno",
+    "fr": "aucun",
+    "de": "keine",
+    "ar": "لا شيء",
+    "zh": "无",
+    "pl": "brak",
+    "pt": "nenhum"
+  },
+  "Choose at least one numeric column as measure.": {
+    "it": "Scegli almeno una colonna numerica come misura.",
+    "es": "Elige al menos una columna numérica como medida.",
+    "fr": "Choisissez au moins une colonne numérique comme mesure.",
+    "de": "Wählen Sie mindestens eine numerische Spalte als Kennzahl.",
+    "ar": "اختر عمودًا رقميًا واحدًا على الأقل كمقياس.",
+    "zh": "请至少选择一个数值列作为度量值。",
+    "pl": "Wybierz co najmniej jedną kolumnę liczbową jako miarę.",
+    "pt": "Escolha pelo menos uma coluna numérica como medida."
+  },
+  "one measure": {
+    "it": "una misura",
+    "es": "una medida",
+    "fr": "une mesure",
+    "de": "eine Kennzahl",
+    "ar": "مقياس واحد",
+    "zh": "一个度量值",
+    "pl": "jedna miara",
+    "pt": "uma medida"
+  },
+  "{count} measures in the order {roles}": {
+    "it": "{count} misure nell’ordine {roles}",
+    "es": "{count} medidas en el orden {roles}",
+    "fr": "{count} mesures dans l’ordre {roles}",
+    "de": "{count} Kennzahlen in der Reihenfolge {roles}",
+    "ar": "{count} مقاييس بالترتيب {roles}",
+    "zh": "按 {roles} 排列的 {count} 个度量值",
+    "pl": "liczba miar {count}, kolejność {roles}",
+    "pt": "{count} medidas na ordem {roles}"
+  },
+  "The chart type {chart} needs {expected}; received {count}.": {
+    "it": "Il grafico «{chart}» richiede {expected}. Misure selezionate: {count}.",
+    "es": "El gráfico «{chart}» requiere {expected}. Has seleccionado {count}.",
+    "fr": "Le graphique « {chart} » nécessite {expected}. Nombre de mesures sélectionnées : {count}.",
+    "de": "Für „{chart}“ erforderlich: {expected}. Ausgewählt: {count}.",
+    "ar": "يتطلب «{chart}» {expected}. عدد المقاييس المحددة {count}.",
+    "zh": "{chart}需要{expected}，已选择 {count} 个。",
+    "pl": "„{chart}”. Wymagane: {expected}. Wybrano: {count}.",
+    "pt": "O gráfico «{chart}» requer {expected}. Selecionou {count}."
+  },
+  "The chart type {chart} takes {expected}; received {count}: {fields}.": {
+    "it": "Il grafico «{chart}» accetta {expected}. Hai selezionato {count} colonne ({fields}).",
+    "es": "El gráfico «{chart}» admite {expected}. Has seleccionado {count} columnas ({fields}).",
+    "fr": "Le graphique « {chart} » accepte {expected}. Vous avez choisi {count} colonnes ({fields}).",
+    "de": "Der Diagrammtyp „{chart}“ erwartet {expected}. Gewählt wurden {count} Spalten ({fields}).",
+    "ar": "يقبل «{chart}» {expected}. عدد الأعمدة المحددة {count} ({fields}).",
+    "zh": "{chart}接受{expected}，已选择 {count} 列（{fields}）。",
+    "pl": "„{chart}”. Wymagane: {expected}. Wybrano: {count} ({fields}).",
+    "pt": "O gráfico «{chart}» aceita {expected}. Selecionou {count} colunas ({fields})."
+  },
+  "Choose one numeric column as measure.": {
+    "it": "Scegli una colonna numerica come misura.",
+    "es": "Elige una columna numérica como medida.",
+    "fr": "Choisissez une colonne numérique comme mesure.",
+    "de": "Wählen Sie eine numerische Spalte als Kennzahl.",
+    "ar": "اختر عمودًا رقميًا كمقياس.",
+    "zh": "请选择一个数值列作为度量值。",
+    "pl": "Wybierz kolumnę liczbową jako miarę.",
+    "pt": "Escolha uma coluna numérica como medida."
+  },
+  "Choose a column for {roles}.": {
+    "it": "Scegli una colonna per {roles}.",
+    "es": "Elige una columna para {roles}.",
+    "fr": "Choisissez une colonne pour {roles}.",
+    "de": "Wählen Sie eine Spalte für {roles}.",
+    "ar": "اختر عمودًا لكل من {roles}.",
+    "zh": "请为 {roles} 选择列。",
+    "pl": "Wybierz kolumnę dla {roles}.",
+    "pt": "Escolha uma coluna para {roles}."
+  },
+  "Remove {fields} from the measures.": {
+    "it": "Rimuovi {fields} dalle misure.",
+    "es": "Quita {fields} de las medidas.",
+    "fr": "Retirez {fields} des mesures.",
+    "de": "Entfernen Sie {fields} aus den Kennzahlen.",
+    "ar": "أزل {fields} من المقاييس.",
+    "zh": "请从度量值中移除 {fields}。",
+    "pl": "Usuń {fields} z miar.",
+    "pt": "Remova {fields} das medidas."
+  },
+  "{chart}: the configuration does not match the chart type": {
+    "it": "{chart} — configurazione incompatibile con il tipo di grafico",
+    "es": "{chart} — la configuración no coincide con el tipo de gráfico",
+    "fr": "{chart} — la configuration ne correspond pas au type de graphique",
+    "de": "{chart} – die Konfiguration passt nicht zum Diagrammtyp",
+    "ar": "{chart} — الإعدادات لا تتوافق مع نوع المخطط",
+    "zh": "{chart}的配置与图表类型不匹配",
+    "pl": "{chart} — konfiguracja nie pasuje do typu wykresu",
+    "pt": "{chart} — a configuração não corresponde ao tipo de gráfico"
+  },
+  "The chart type {chart} needs {role} ({parameter}).": {
+    "it": "Il grafico «{chart}» richiede {role} ({parameter}).",
+    "es": "El gráfico «{chart}» requiere {role} ({parameter}).",
+    "fr": "Le graphique « {chart} » nécessite {role} ({parameter}).",
+    "de": "Der Diagrammtyp „{chart}“ benötigt {role} ({parameter}).",
+    "ar": "يتطلب «{chart}» {role} ({parameter}).",
+    "zh": "{chart}需要{role}（{parameter}）。",
+    "pl": "„{chart}” — wymagane pole {role} ({parameter}).",
+    "pt": "O gráfico «{chart}» requer {role} ({parameter})."
+  },
+  "a column for {role}": {
+    "it": "una colonna per {role}",
+    "es": "una columna para {role}",
+    "fr": "une colonne pour {role}",
+    "de": "eine Spalte für {role}",
+    "ar": "عمود للحقل {role}",
+    "zh": "用于{role}的列",
+    "pl": "kolumna dla {role}",
+    "pt": "uma coluna para {role}"
+  },
+  "The chart type {chart} needs {second} different from {first}.": {
+    "it": "In {chart} usa colonne diverse per {second} e {first}.",
+    "es": "En {chart} usa columnas distintas para {second} y {first}.",
+    "fr": "Dans {chart}, utilisez des colonnes différentes pour {second} et {first}.",
+    "de": "Verwenden Sie in {chart} unterschiedliche Spalten für {second} und {first}.",
+    "ar": "استخدم في «{chart}» عمودين مختلفين للحقلين {second} و{first}.",
+    "zh": "{chart}的{second}和{first}必须使用不同的列。",
+    "pl": "W {chart} użyj różnych kolumn dla {second} i {first}.",
+    "pt": "Em {chart}, use colunas diferentes para {second} e {first}."
+  },
+  "two different columns": {
+    "it": "due colonne diverse",
+    "es": "dos columnas distintas",
+    "fr": "deux colonnes différentes",
+    "de": "zwei verschiedene Spalten",
+    "ar": "عمودان مختلفان",
+    "zh": "两个不同的列",
+    "pl": "dwie różne kolumny",
+    "pt": "duas colunas diferentes"
+  },
+  "Choose another column for {role}.": {
+    "it": "Scegli un’altra colonna per {role}.",
+    "es": "Elige otra columna para {role}.",
+    "fr": "Choisissez une autre colonne pour {role}.",
+    "de": "Wählen Sie eine andere Spalte für {role}.",
+    "ar": "اختر عمودًا آخر للحقل {role}.",
+    "zh": "请为{role}选择其他列。",
+    "pl": "Wybierz inną kolumnę dla {role}.",
+    "pt": "Escolha outra coluna para {role}."
+  },
+  "valueFields requires comma-separated codes or null": {
+    "it": "valueFields richiede codici separati da virgole oppure null",
+    "es": "valueFields requiere códigos separados por comas o null",
+    "fr": "valueFields attend des codes séparés par des virgules ou null",
+    "de": "valueFields erwartet durch Kommas getrennte Codes oder null",
+    "ar": "يتطلب valueFields رموزًا مفصولة بفواصل أو null",
+    "zh": "valueFields 需要用逗号分隔的代码或 null",
+    "pl": "valueFields wymaga kodów oddzielonych przecinkami lub null",
+    "pt": "valueFields requer códigos separados por vírgulas ou null"
+  },
+  "comma-separated column codes": {
+    "it": "codici colonna separati da virgole",
+    "es": "códigos de columna separados por comas",
+    "fr": "codes de colonnes séparés par des virgules",
+    "de": "durch Kommas getrennte Spaltencodes",
+    "ar": "رموز أعمدة مفصولة بفواصل",
+    "zh": "以逗号分隔的列代码",
+    "pl": "kody kolumn oddzielone przecinkami",
+    "pt": "códigos de coluna separados por vírgulas"
+  },
+  "Pass the measures as one string, for example \"open,high,low,close\".": {
+    "it": "Indica le misure in una sola stringa, ad esempio \"open,high,low,close\".",
+    "es": "Indica las medidas en una cadena, por ejemplo \"open,high,low,close\".",
+    "fr": "Indiquez les mesures dans une seule chaîne, par exemple \"open,high,low,close\".",
+    "de": "Geben Sie die Kennzahlen als Zeichenkette an, etwa \"open,high,low,close\".",
+    "ar": "أدخل المقاييس في سلسلة واحدة مثل \"open,high,low,close\".",
+    "zh": "请用一个字符串传入度量值，例如 \"open,high,low,close\"。",
+    "pl": "Podaj miary w jednym ciągu, np. \"open,high,low,close\".",
+    "pt": "Indique as medidas numa só cadeia, por exemplo \"open,high,low,close\"."
+  },
+  "valueFields requires distinct nonempty fields": {
+    "it": "valueFields richiede campi distinti e non vuoti",
+    "es": "valueFields requiere campos distintos y no vacíos",
+    "fr": "valueFields attend des champs distincts et non vides",
+    "de": "valueFields erwartet eindeutige, nicht leere Felder",
+    "ar": "يتطلب valueFields حقولًا مختلفة وغير فارغة",
+    "zh": "valueFields 需要不同的非空字段",
+    "pl": "valueFields wymaga różnych, niepustych pól",
+    "pt": "valueFields requer campos distintos e não vazios"
+  },
+  "distinct column codes": {
+    "it": "codici colonna distinti",
+    "es": "códigos de columna distintos",
+    "fr": "codes de colonnes distincts",
+    "de": "eindeutige Spaltencodes",
+    "ar": "رموز أعمدة مختلفة",
+    "zh": "不同的列代码",
+    "pl": "różne kody kolumn",
+    "pt": "códigos de coluna distintos"
+  },
+  "Remove the empty or repeated codes from valueFields.": {
+    "it": "Rimuovi i codici vuoti o ripetuti da valueFields.",
+    "es": "Quita los códigos vacíos o repetidos de valueFields.",
+    "fr": "Retirez les codes vides ou répétés de valueFields.",
+    "de": "Entfernen Sie leere oder doppelte Codes aus valueFields.",
+    "ar": "احذف الرموز الفارغة أو المكررة من valueFields.",
+    "zh": "请从 valueFields 中移除空白或重复的代码。",
+    "pl": "Usuń puste lub powtarzające się kody z valueFields.",
+    "pt": "Remova os códigos vazios ou repetidos de valueFields."
+  },
+  "What {chart} shows": {
+    "it": "Cosa mostra il grafico {chart}",
+    "es": "Qué muestra el gráfico {chart}",
+    "fr": "Ce que montre le graphique {chart}",
+    "de": "Was das Diagramm {chart} zeigt",
+    "ar": "ما يعرضه مخطط {chart}",
+    "zh": "{chart}的用途",
+    "pl": "Co pokazuje wykres {chart}",
+    "pt": "O que mostra o gráfico {chart}"
+  },
+  "valueFields, position {position}": {
+    "it": "valueFields, posizione {position}",
+    "es": "valueFields, posición {position}",
+    "fr": "valueFields, position {position}",
+    "de": "valueFields, Position {position}",
+    "ar": "valueFields، الموضع {position}",
+    "zh": "valueFields，第 {position} 位",
+    "pl": "valueFields, pozycja {position}",
+    "pt": "valueFields, posição {position}"
+  },
+  "Parameter": {
+    "it": "Parametro",
+    "es": "Parámetro",
+    "fr": "Paramètre",
+    "de": "Parameter",
+    "ar": "المعامل",
+    "zh": "参数",
+    "pl": "Parametr",
+    "pt": "Parâmetro"
+  },
+  "Required": {
+    "it": "Obbligatorio",
+    "es": "Obligatorio",
+    "fr": "Obligatoire",
+    "de": "Erforderlich",
+    "ar": "مطلوب",
+    "zh": "必填",
+    "pl": "Wymagane",
+    "pt": "Obrigatório"
+  },
+  "One or more. {description}": {
+    "it": "Una o più. {description}",
+    "es": "Una o varias. {description}",
+    "fr": "Une ou plusieurs. {description}",
+    "de": "Mindestens eine. {description}",
+    "ar": "واحد أو أكثر. {description}",
+    "zh": "一个或多个。{description}",
+    "pl": "Co najmniej jedna. {description}",
+    "pt": "Uma ou mais. {description}"
+  },
+  "Shows the open, high, low and close of each period, as used for prices.": {
+    "it": "Mostra apertura, massimo, minimo e chiusura dei prezzi in ogni periodo.",
+    "es": "Muestra la apertura, el máximo, el mínimo y el cierre de los precios de cada periodo.",
+    "fr": "Affiche les cours d’ouverture, le plus haut, le plus bas et la clôture de chaque période.",
+    "de": "Zeigt Eröffnungs-, Höchst-, Tiefst- und Schlusskurs je Zeitraum.",
+    "ar": "يعرض سعر الافتتاح وأعلى سعر وأدنى سعر وسعر الإغلاق لكل فترة.",
+    "zh": "显示各时段的开盘价、最高价、最低价和收盘价。",
+    "pl": "Pokazuje ceny otwarcia, najwyższą, najniższą i zamknięcia w każdym okresie.",
+    "pt": "Mostra os preços de abertura, máximo, mínimo e fecho de cada período."
+  },
+  "One candle per row, in row order.": {
+    "it": "Una candela per riga, nell’ordine delle righe.",
+    "es": "Una vela por fila, en el orden de las filas.",
+    "fr": "Une bougie par ligne, dans l’ordre des lignes.",
+    "de": "Eine Kerze je Zeile in der Reihenfolge der Zeilen.",
+    "ar": "شمعة واحدة لكل صف حسب ترتيب الصفوف.",
+    "zh": "每行一根蜡烛，按行排列。",
+    "pl": "Jedna świeca na wiersz, w kolejności wierszy.",
+    "pt": "Uma vela por linha, pela ordem das linhas."
+  },
+  "The value at the start of the period.": {
+    "it": "Il valore all’inizio del periodo.",
+    "es": "El valor al inicio del periodo.",
+    "fr": "La valeur en début de période.",
+    "de": "Der Wert zu Beginn des Zeitraums.",
+    "ar": "القيمة في بداية الفترة.",
+    "zh": "时段起始值。",
+    "pl": "Wartość na początku okresu.",
+    "pt": "O valor no início do período."
+  },
+  "The highest value of the period.": {
+    "it": "Il valore massimo del periodo.",
+    "es": "El valor máximo del periodo.",
+    "fr": "La valeur maximale de la période.",
+    "de": "Der höchste Wert des Zeitraums.",
+    "ar": "أعلى قيمة خلال الفترة.",
+    "zh": "时段最高值。",
+    "pl": "Najwyższa wartość w okresie.",
+    "pt": "O valor máximo do período."
+  },
+  "The lowest value of the period.": {
+    "it": "Il valore minimo del periodo.",
+    "es": "El valor mínimo del periodo.",
+    "fr": "La valeur minimale de la période.",
+    "de": "Der niedrigste Wert des Zeitraums.",
+    "ar": "أدنى قيمة خلال الفترة.",
+    "zh": "时段最低值。",
+    "pl": "Najniższa wartość w okresie.",
+    "pt": "O valor mínimo do período."
+  },
+  "The value at the end of the period.": {
+    "it": "Il valore alla fine del periodo.",
+    "es": "El valor al final del periodo.",
+    "fr": "La valeur en fin de période.",
+    "de": "Der Wert am Ende des Zeitraums.",
+    "ar": "القيمة في نهاية الفترة.",
+    "zh": "时段结束值。",
+    "pl": "Wartość na końcu okresu.",
+    "pt": "O valor no fim do período."
+  },
+  "Compares values across categories with vertical bars.": {
+    "it": "Confronta i valori delle categorie con barre verticali.",
+    "es": "Compara valores entre categorías con barras verticales.",
+    "fr": "Compare les valeurs des catégories avec des barres verticales.",
+    "de": "Vergleicht Werte verschiedener Kategorien mit vertikalen Balken.",
+    "ar": "يقارن القيم بين الفئات باستخدام أعمدة رأسية.",
+    "zh": "用竖条比较各类别的值。",
+    "pl": "Porównuje wartości kategorii za pomocą pionowych słupków.",
+    "pt": "Compara valores entre categorias com barras verticais."
+  },
+  "One bar group per value of this column.": {
+    "it": "Un gruppo di barre per ogni valore della colonna.",
+    "es": "Un grupo de barras por cada valor de esta columna.",
+    "fr": "Un groupe de barres par valeur de cette colonne.",
+    "de": "Eine Balkengruppe je Wert dieser Spalte.",
+    "ar": "مجموعة أعمدة لكل قيمة في هذا العمود.",
+    "zh": "此列的每个值对应一组条形。",
+    "pl": "Jedna grupa słupków na wartość w tej kolumnie.",
+    "pt": "Um grupo de barras por valor desta coluna."
+  },
+  "Each measure is one series, drawn with its own colour.": {
+    "it": "Ogni misura è una serie con un colore distinto.",
+    "es": "Cada medida es una serie con un color distinto.",
+    "fr": "Chaque mesure forme une série de couleur différente.",
+    "de": "Jede Kennzahl ergibt eine Reihe mit eigener Farbe.",
+    "ar": "كل مقياس سلسلة بلون مختلف.",
+    "zh": "每个度量值是一个单独的系列，颜色各不相同。",
+    "pl": "Każda miara tworzy serię w innym kolorze.",
+    "pt": "Cada medida é uma série com uma cor diferente."
+  },
+  "Closing price": {
+    "it": "Prezzo di chiusura",
+    "es": "Precio de cierre",
+    "fr": "Cours de clôture",
+    "de": "Schlusskurs",
+    "ar": "سعر الإغلاق",
+    "zh": "收盘价",
+    "pl": "Cena zamknięcia",
+    "pt": "Preço de fecho"
+  }
+}

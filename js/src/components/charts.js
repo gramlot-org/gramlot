@@ -1,3 +1,4 @@
+import {chartMessages} from './chart-messages.js';
 import {ChartTimeView,timeLabel} from './chart-time.js';
 import {ChartTimeline} from './chart-timeline.js';
 import {ChartPane} from './chart-pane.js';
@@ -171,8 +172,9 @@ const ChartView = defineComponent({
         #showError(error) {
             this.control.hidden = true;
             const type=chartTypes.find(item=>item.id===this.parameters.chartType) ?? null;
-            const title=error instanceof ChartSyntaxError ? `${type.label}: the configuration does not match the chart type` : `${type?.label ?? 'Chart'}: the chart cannot be drawn`;
-            this.#notice.error(error.message,title,chartErrorSections(error,type));
+            const tr = chartMessages(this.ownerDocument);
+            const title=error instanceof ChartSyntaxError ? tr('{chart}: the configuration does not match the chart type', {chart:tr(type.label)}) : `${type?.label ?? 'Chart'}: the chart cannot be drawn`;
+            this.#notice.error(error.message,title,chartErrorSections(error,type,this.ownerDocument));
         }
         /** Why a chart has no rows to draw, from its own parameters. */
         #emptySections(typeId) {
@@ -183,7 +185,7 @@ const ChartView = defineComponent({
             if(timeField)reasons.push(`Temporal animation is on: no row has a value in ${timeField}, its date field.`);
             reasons.push('Add rows to the store, or clear the filter, to draw the chart.');
             const type=chartTypes.find(item=>item.id===typeId);
-            return [{title:'Why the chart is empty',paragraphs:reasons},...(type?chartTypeSections(type):[])];
+            return [{title:'Why the chart is empty',paragraphs:reasons},...(type?chartTypeSections(type,this.ownerDocument):[])];
         }
         disconnectedCallback() {
             this.#active = false;
