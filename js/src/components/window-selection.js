@@ -29,6 +29,7 @@ export const WindowSelection = defineComponent({
     implementation: Base => class extends Base {
         #context;
         #key;
+        #addresses;
         #viewport;
         #request;
         #timer;
@@ -43,7 +44,8 @@ export const WindowSelection = defineComponent({
             return rest;
         }
         connectedCallback() { this.#refresh(); }
-        disconnectedCallback() {
+        disconnectedCallback() { this.#reset(); }
+        #reset() {
             clearTimeout(this.#timer);
             this.#request = null;
             this.#key = null;
@@ -51,8 +53,13 @@ export const WindowSelection = defineComponent({
             this.#changingSelection = false;
         }
         #refresh() {
-            if (!this.parameters.ready) return;
+            if (!this.parameters.ready) return this.#reset();
             const p = this.parameters;
+            const addresses = JSON.stringify(['inbox','result','viewport'].map(name => this.#context.attrDatapath(name)));
+            if (addresses !== this.#addresses) {
+                this.#reset();
+                this.#addresses = addresses;
+            }
             const key = JSON.stringify([p.limit, p.seed, p.sortedBy, p.reload]);
             if (key !== this.#key) {
                 const previous = this.#key ? JSON.parse(this.#key) : null;

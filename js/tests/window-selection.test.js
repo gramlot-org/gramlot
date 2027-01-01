@@ -105,3 +105,32 @@ test('a branch change requests the start of the same selection and discards the 
     assert.equal(f.app.data.getItem('result.count'),53);
     assert.equal(f.app.data.getItem('result.window.revision'),2);
 });
+
+test('#414 switching window paths isolates prior outstanding replies', t => {
+    const f=fixture(t);
+    const first=f.requests[0];
+    f.app.src.source.getNode('main.trial').setAttr({inbox:'^nextInbox',result:'^nextResult'});
+    f.tick(0);
+    const late=f.reply(first);
+    f.app.data.setItem('nextInbox',late.deepcopy());
+    assert.equal(f.app.data.getItem('nextResult'),null);
+    assert.equal(f.requests.length,2);
+    assert.notEqual(f.requests[1].request_id,first.request_id);
+    const current=f.reply(f.requests[1],{total:7});
+    f.app.data.setItem('nextInbox',current.deepcopy());
+    assert.equal(f.app.data.getItem('nextResult.count'),7);
+    assert.equal(f.app.data.getItem('result'),null);
+});
+
+test('#414 a suspended selection ignores late replies and reopens when ready',t=>{
+    const f=fixture(t);
+    const first=f.requests[0];
+    f.app.data.setItem('ready',false);
+    f.reply(first);
+    f.app.data.setItem('ready',true);
+    f.tick(0);
+    assert.equal(f.app.data.getItem('result'),null);
+    assert.equal(f.requests.length,2);
+    f.reply(f.requests[1],{total:7});
+    assert.equal(f.app.data.getItem('result.count'),7);
+});

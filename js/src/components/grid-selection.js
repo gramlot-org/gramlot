@@ -67,10 +67,14 @@ export class GridSelection {
     }
 
     /** Keep only visible rows (after a filter, deletion or store replacement); publishes when it changes. */
-    prune() {
+    prune(refresh = false) {
         // selectionMode 'none' keeps no selection.
         const visible = new Set(this.mode === 'none' ? [] : this.#host.view().getRows().map(row => row.label));
-        if ([...this.#selected].every(label => visible.has(label)) && (this.#current === null || visible.has(this.#current))) return;
+        if ([...this.#selected].every(label => visible.has(label)) && (this.#current === null || visible.has(this.#current))) {
+            // The same keys may now have different positions and row data.
+            if (refresh && this.#selected.size) this.publish(false);
+            return;
+        }
         const selected = new Set([...this.#selected].filter(label => visible.has(label)));
         this.#apply(selected, visible.has(this.#current) ? this.#current : null, visible.has(this.#anchor) ? this.#anchor : null);
     }
@@ -94,7 +98,7 @@ export class GridSelection {
     }
 
     /** Publish the selection to the declared Data paths, `.selectionLength` (with a datapath context) and `onSelectedRow`. */
-    publish() {
+    publish(notify = true) {
         const store = this.#host.store(), rows = this.#host.view().getRows();
         const nodes = rows.filter(node => this.#selected.has(node.label));
         const idx = this.#current === null ? -1 : rows.findIndex(node => node.label === this.#current);
@@ -125,6 +129,6 @@ export class GridSelection {
             this.#context.writeParameter(name, [...new Set(nodes.map(node => store.value(node, field)))].join(','));
         }
         if (this.#writesLength && this.source.getRelativeData('.selectionLength') !== nodes.length) this.source.setRelativeData('.selectionLength', nodes.length);
-        this.#context.publish('onSelectedRow', {idx, selectedId, selectedPkeys});
+        if (notify) this.#context.publish('onSelectedRow', {idx, selectedId, selectedPkeys});
     }
 }

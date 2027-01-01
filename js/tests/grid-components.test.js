@@ -1921,3 +1921,47 @@ test('the generated Grid dictionary includes context actions in every supported 
         }
     }
 });
+
+test('#414 a new store with the same window revision requests its own missing rows',t=>{
+    const f=fixture(t,{empty:true});
+    f.app.data.setItem('model.window',new Bag({start:0,total:1000,revision:1,sortedBy:''}));
+    f.source.setAttr({windowInfo:'^.window',viewport:'^.viewport'});
+    f.flush(); f.layout.flush();
+    assert.deepEqual(f.app.data.getItem('model.viewport'),{start:0,count:200});
+    f.app.data.setItem('model.other',new Bag());
+    f.source.setAttr({storepath:'.other',viewport:'^.otherViewport'});
+    f.flush(); f.layout.flush();
+    assert.deepEqual(f.app.data.getItem('model.otherViewport'),{start:0,count:200});
+});
+
+test('#414 independent structure and store changes preserve view criteria without affecting siblings', t=>{
+    const f=fixture(t,{two:true});
+    const rows = suffix => {
+        const bag=new Bag();
+        for (const [label,amount] of [['a',5],['b',10],['c',20]])
+            bag.setItem(label,null,{code:label+suffix,amount});
+        return bag;
+    };
+    f.app.data.setItem('model.rows',rows('1'));
+    f.flush();
+    const second=f.app.src.source.getNode('main.pane.second')._internal.gridCollectionView;
+    const view=f.source._internal.gridCollectionView;
+    view.sort('amount:d');
+    view.applyColumnFilter('amount',[5,10]);
+    f.flush();
+    const onlyCode=emptyStruct();
+    onlyCode.getItem('view_0.rows_0').setItem('code',null,{tag:'cell',field:'code'});
+    f.app.data.setItem('model.compact',onlyCode);
+    f.source.setAttr({structpath:'.compact'});
+    f.flush();
+    assert.equal(f.source._internal.gridCollectionView,view);
+    assert.deepEqual(f.cells(),['b1','a1']);
+    f.app.data.setItem('model.other',rows('2'));
+    f.source.setAttr({storepath:'.other'});
+    f.flush();
+    assert.deepEqual(f.cells(),['b2','a2']);
+    f.app.data.setItem('model.rows',rows('3'));
+    f.flush();
+    assert.deepEqual(f.cells(),['b2','a2']);
+    assert.deepEqual(second.getRows().map(n=>n.getAttr('code')),['a3','b3','c3']);
+});

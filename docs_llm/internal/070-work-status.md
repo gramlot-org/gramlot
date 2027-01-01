@@ -1,5 +1,26 @@
 # 070 · Release and current development status
 
+<a id="gc-070-grid-store-retargeting"></a>
+### Grid data and structure changes · #414
+
+Owner request in session 01a2998d-0365-7d42-b21a-8cb9410235a2.
+PR #419 for #409 merged into develop at 6437dce2 after core run
+53114612726 passed. The post-merge documentation and catalog jobs passed.
+
+#414 qualification on that baseline. Refresh retained selection outputs on
+store replacement or retargeting without firing a selection gesture. Preserve
+selection order on view-only sorting. Reset window request tracking on store
+changes and invalidate pending replies on suspension or address changes.
+Changing the structure independently keeps the view and its criteria.
+
+219 targeted JS checks passed. The six window checks passed again with a
+positive assertion on the new destination. Chromium (light) and WebKit (dark)
+passed on five synthetic PostgreSQL invoices and three grouped rows, including
+replacement, address changes, compact columns, selection details, filtering
+and linked charts. The preview supplies numeric chart inputs from decimal
+amounts. Windowed replies were exercised with fixtures.
+The owner requested review and integration after hosted checks pass.
+
 <a id="gc-070-grid-live-boolean"></a>
 ### Direct Boolean editing · #409
 
