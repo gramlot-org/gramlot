@@ -1,3 +1,4 @@
+import {gridText} from '../src/components/grid-messages.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
@@ -646,20 +647,27 @@ test('configurator keeps set choices, cell colors and removal in sync',async t=>
     assert.deepEqual(f.errors,[]);
 });
 
-test('Italian grid configuration preserves authored headings and field names', async t => {
-    const f = await mount(t, {language:'it', tools:{toolbar:'configuratorPalette,configurable'}});
+for (const language of ['en','it','es','fr','de','ar','zh','pl','pt']) test(`#413 ${language} grid configuration preserves authored headings and field names`, async t => {
+    const f = await mount(t, {language, tools:{toolbar:'configuratorPalette,configurable'}});
     await f.click('configuratorPalette');
     await f.click('edit');
     assert.deepEqual(f.errors, []);
     const dialog = f.window.document.querySelector('gramlot-floating-pane.gramlot-grid-configurator');
-    assert.equal(dialog.parameters.title, 'Configuratore griglia');
-    assert.match(dialog.textContent, /Intestazione/);
+    const tr = key => gridText(f.window.document,key);
+    assert.equal(dialog.parameters.title,tr('Grid configurator'));
+    if (language === 'it') {
+        assert.equal(dialog.parameters.title,'Configuratore griglia');
+        assert.match(dialog.textContent,/Intestazione/);
+        assert.equal(tr('Advanced'),'Avanzate');
+    }
+    assert.ok(dialog.textContent.includes(tr('Heading')));
+    assert.ok([...dialog.querySelectorAll('gramlot-tab-container')].some(tabs => tabs.shadowRoot.textContent.includes(tr('Advanced'))));
     const id = f.app.data.keys().find(key => key.startsWith('columns_'));
     const row = f.app.data.getItem(id + '.rows').getNodes()[0].staticValue;
     assert.equal(row.getItem('field'), 'name');
     row.setItem('name', '');
     await tick();
-    assert.equal(f.app.data.getItem(id + '.error'), 'Indica posizione e intestazione per ogni colonna.');
+    assert.equal(f.app.data.getItem(id + '.error'), tr('Enter a position and heading for each column.'));
     row.setItem('name', 'Total {#} ::[en]');
     await tick();
     assert.equal(f.app.data.getItem(f.gridNode.getAttr('structpath') + '.view_0.rows_0').getNodes()[0].getAttr('name'), 'Total {#} ::[en]');
@@ -733,7 +741,7 @@ test('picker stays open across consecutive drops and closes on confirmation', as
 
 test('viewStore restores defaults across documents without reading or writing local views',async t=>{
     const stores=new Map(), actions=[];
-    const mountUser=async user=>mount(t,{tools:{configuratorPalette:true,viewStore:'views'},rpc:async(kind,method,params)=>{
+    const mountUser=async (user,language)=>mount(t,{language,tools:{configuratorPalette:true,viewStore:'views'},rpc:async(kind,method,params)=>{
         assert.equal(kind,'data');
         assert.equal(method,'views');
         const {grid,action,name,layout,enabled}=params;
@@ -765,6 +773,11 @@ test('viewStore restores defaults across documents without reading or writing lo
     const other=await mountUser('bob');
     assert.equal(heading(other),'Name');
     assert.deepEqual(actions,['list','list','save','list','favorite','list','default','list','load','list']);
+    for (const lang of ['it','es','fr','de','ar','zh','pl','pt']) {
+        const translated=await mountUser('alice',lang);
+        assert.equal(heading(translated),'Private');
+        assert.deepEqual(translated.errors,[]);
+    }
     assert.equal(f.window.localStorage.length,0);
     await second.click('configuratorPalette');await second.click('delete');await second.answer();
     assert.equal(heading(await mountUser('alice')),'Name');

@@ -1965,3 +1965,22 @@ test('#414 independent structure and store changes preserve view criteria withou
     assert.deepEqual(f.cells(),['b2','a2']);
     assert.deepEqual(second.getRows().map(n=>n.getAttr('code')),['a3','b3','c3']);
 });
+
+for (const language of ['en','it','es','fr','de','ar','zh','pl','pt']) {
+    test(`#413 ${language} grid accessible headers, totals and empty rows`, t => {
+        const f = fixture(t, {language,inline:true,amountAttrs:{totalize:true},attrs:{footer:true,columnFilters:true}});
+        const root = f.host.shadowRoot, doc = f.window.document;
+        assert.equal(doc.documentElement.lang, language);
+        const header = root.querySelector('th[data-field="amount"]');
+        assert.equal(header.querySelector('.column-filter').getAttribute('aria-label'),
+            gridText(doc,'Filter {column}',{column:'Total amount'}));
+        header.dispatchEvent(new f.window.MouseEvent('click',{bubbles:true}));
+        f.flush();
+        assert.equal(header.getAttribute('aria-label'),gridText(doc,'{label}, sort {priority}, {direction}',
+            {label:'Total amount',priority:1,direction:gridText(doc,'ascending')}));
+        assert.equal(root.querySelector('.footer-frame td[data-field="code"]').textContent,gridText(doc,'Total'));
+        f.app.data.setItem('model.rows',new Bag());
+        f.flush();
+        assert.deepEqual(f.cells(), [gridText(doc,'No rows')]);
+    });
+}

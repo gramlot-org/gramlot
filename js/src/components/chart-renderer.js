@@ -5,11 +5,11 @@ import {checkChartSyntax} from './chart-syntax.js';
 import {CHART_THEME} from './chart-theme.js';
 
 /** Engine-independent context of one draw, built from values read at the draw. Reading it never rewrites Data. */
-export function chartContext(view,structure,seriesOptions) {
+export function chartContext(view,structure,seriesOptions,doc) {
         if (!(seriesOptions instanceof Bag)) throw new TypeError('seriesOptions requires a Bag');
         const type = chartType(structure.getItem('chartType'));
         const category = structure.getItem('captionField');
-        const fields = checkChartSyntax(type, structure);
+        const fields = checkChartSyntax(type, structure, doc);
         const settings = fields.map(field => {
             const options = seriesOptions.getItem(field);
             if (!(options instanceof Bag)) throw new TypeError(`Missing seriesOptions for ${field}`);
@@ -40,7 +40,7 @@ export class ChartRenderer {
     update(structure,{data,path,enginePath}) {
         if (typeof path !== 'string' || !path) throw new TypeError(`seriesOptions requires a Data path: ${path}`);
         const engine=structure.getItem('engine') ?? 'echarts';
-        const context=chartContext(this.#view,structure,data.getItem(path,null,true));
+        const context=chartContext(this.#view,structure,data.getItem(path,null,true),this.#element?.ownerDocument);
         if(engine==='uplot'&&enginePath!=null)context.engineOptions=data.getItem(enginePath,null,true);
         context.domains=this.#options.domains ? this.#options.domains(context) : null;
         if(this.#options.theme)context.theme=this.#options.theme();

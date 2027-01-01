@@ -1,5 +1,28 @@
 # 070 · Release and current development status
 
+<a id="gc-070-grid-chart-localization"></a>
+### Grid and chart localization · #413
+
+Owner request in session 01a2998d-0365-7d42-b21a-8cb9410235a2.
+Issues #409 and #414 closed after integration. PR #420 landed on develop
+at 3c9cf1a5 with the tested tree. Runs 53118359743, 53120589274 and
+53120589262 passed.
+
+Local core candidate on 3c9cf1a5. Grid checks cover accessible headers,
+filters, totals, empty rows, configurator tabs, validation and personal
+views restored across language changes. Chart syntax errors use the
+document language and preserve field codes. The Bars and Candlestick
+notices include translated explanations. Other chart type documentation
+is not fully translated.
+
+216 focused tests passed. Chromium light and WebKit dark passed in all
+nine languages on a Python fixture with both chart notices, details and
+the grid footer. Arabic also checked document direction. The collector
+reports 545 active messages and zero missing cells. Eight pending Markdown
+variants concern a generated theme README outside the Gallery lessons.
+Gallery separately checked content and hashes for 4,986 lesson-language
+pairs. The joint runtime checks and navigation context remain pending.
+
 <a id="gc-070-grid-store-retargeting"></a>
 ### Grid data and structure changes · #414
 
