@@ -41,6 +41,10 @@ server with them.
 
 ## 170 · Choosing the right component
 
+For a Grid column, `edit_live=True` enables direct Boolean editing. The
+`edit_` keywords take precedence over matching keys in the `edit` dictionary.
+See [Grid](445-grid.md).
+
 **Local package builds in development (P8).** Write the original once.
 For example, use `pane.button("Save")` for a qualified Source argument and
 `"Save::[en]"` for a display literal in Data. Keep ids, user values, paths

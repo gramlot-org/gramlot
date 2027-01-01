@@ -331,8 +331,7 @@ function registry(runtime) {
 function columnControl(store, data) {
     return (grid, content, field, label) => {
         if (!['edit','visible','totalize'].includes(field)) return false;
-        const row = () => data.getItem('rows').getNode(label).staticValue;
-        const item = row();
+        const item = data.getItem('rows').getNode(label).staticValue;
         let control = content.firstElementChild;
         if (field === 'edit') {
             if (!control) {
@@ -352,7 +351,7 @@ function columnControl(store, data) {
                 control = grid.ownerDocument.createElement('input');
                 control.type = 'checkbox';
                 control.className = 'column-check';
-                control.addEventListener('change', () => row().setItem(field,control.checked));
+                control.tabIndex = -1;
                 content.append(control);
             }
             control.checked = item.getItem(field);
@@ -381,7 +380,8 @@ function content(dialog, group, id, store, data, tr, footer) {
     cells.column({field:'name',name:tr('Heading'),width:'165px',edit:true});
     cells.column({field:'formula',name:tr('Formula'),width:'185px',edit:true,editDisabled:'^#ROW.fixed'});
     for (const [field,name,width] of [['visible',tr('Visible'),68],['totalize',tr('Total'),58]])
-        cells.column({field,name,width:width+'px',dtype:'B',align:'center'});
+        cells.column({field,name,width:width+'px',dtype:'B',align:'center',edit_live:true,
+            ...(field==='totalize' ? {editDisabled:'^#ROW.totalLocked'} : {})});
     cells.column({field:'width',name:tr('Width'),width:'80px',edit:true});
     cells.column({field:'format',name:tr('Format'),width:'95px',edit:true});
     const choices='^'+id+'.headers.choices';

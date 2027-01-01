@@ -86,6 +86,13 @@ Owner confirmed “Sì, conferma le righe riuscite”. The result has
 `insertedRecords` keyed by row label and `wrongUpdates` keyed by original
 primary key. Only successful rows advance their baseline.
 
+<a id="gc-225-grid-flat-edit"></a>
+
+**Grid editor options.** The owner confirmed “Unisci e dai precedenza alla forma flat”
+in the invoice configurator trial (session 01a2c852-95f6-72a2-a99e-8aaccd5c090d).
+Grid column keywords prefixed with `edit_` override matching options in
+`edit`. Keep pointers intact until the editor resolves them for the row.
+
 <a id="gc-225-grid-edit-disabled"></a>
 
 **Grid editing (2026-12-23).** Owner: “Sì, usa editDisabled come nel legacy”.

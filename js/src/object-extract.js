@@ -29,3 +29,16 @@ export function objectExtract(obj, keys, {pop = true, slice = true} = {}) {
     }
     return result;
 }
+
+/** Combine an options dictionary with its flat keywords without resolving bindings. */
+export function extractOptions(attrs, name) {
+    const flat = objectExtract(attrs, name + '_*');
+    if (!Object.keys(flat).length || attrs[name] === false) return;
+    if (Object.hasOwn(flat, '')) throw new TypeError(name + ' requires an option name');
+    const options = attrs[name];
+    if (options != null && typeof options !== 'boolean' &&
+        (typeof options !== 'object' || Array.isArray(options))) {
+        throw new TypeError(name + ' requires an options dictionary or boolean');
+    }
+    attrs[name] = {...options, ...flat};
+}
