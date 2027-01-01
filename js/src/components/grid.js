@@ -141,6 +141,7 @@ export const Grid = defineComponent({
             } catch (error) { this.#context.reportError(error,'Grid editor'); }
             return true;
         };
+        #refreshSelection = false;
         #windowRevision;
         #windowRequest;
         #context;
@@ -595,6 +596,10 @@ export const Grid = defineComponent({
                 this.#cancelRefresh();
                 this.#unsubscribeStore?.(); this.#unsubscribeStore = null;
                 this.#collectionView = store;
+                this.#refreshSelection = true;
+                // Revision numbers are local to the current store.
+                this.#windowRevision = undefined;
+                this.#windowRequest = null;
                 this.#observeStore();
             }
             const filter = this.parameters.filter;
@@ -609,7 +614,10 @@ export const Grid = defineComponent({
         #observeStore() {
             if (this.isConnected && this.#collectionView && !this.#unsubscribeStore) {
                 this.#collectionView.connect();
-                this.#unsubscribeStore = this.#collectionView.subscribe(change => this.#invalidate(change));
+                this.#unsubscribeStore = this.#collectionView.subscribe(change => {
+                    this.#refreshSelection ||= change.full && change.event != null;
+                    this.#invalidate(change);
+                });
             }
         }
         #cancelRefresh() {
@@ -708,7 +716,8 @@ export const Grid = defineComponent({
             this.#rowLayout.setWindow(info);
             this.#rowLayout.setRows(labels);
             this.#visibleLabels = labels;
-            this.#selection.prune();
+            this.#selection.prune(this.#refreshSelection);
+            this.#refreshSelection = false;
             if (info && this.#windowRevision !== info.revision) {
                 this.#endPinned = false;
                 this.#scrollTo(0);

@@ -295,3 +295,29 @@ test('Space reads the live flag at activation and ignores repeats and locked row
     assert.deepEqual(f.selected(),['r1']);
     assert.deepEqual(f.errors,[]);
 });
+
+for (const mode of ['attributes','values']) test(`#414 ${mode}: retained keys refresh selection data across replacements and path changes`, async t => {
+    const f=await mount(t,{mode,grid:PUBLISHED});
+    await f.click('r1');
+    const before=f.published.length;
+    const batch = name => {
+        const rows = new Bag();
+        for (const [label,record] of [['r4',{name:'Delta',kind:'d',amount:3}],['r1',{name,kind:'b',amount:2}]])
+            rows.setItem(label,mode==='values' ? new Bag(record) : null,mode==='values' ? {} : record);
+        return rows;
+    };
+    f.app.data.setItem('model.rows',batch('New'));
+    await f.settle();
+    assert.deepEqual(f.selected(),['r1']);
+    assert.equal(f.data('sel.row.name'),'New');
+    assert.equal(f.data('sel.index'),0,'view keeps the surviving key before new keys');
+    assert.equal(f.data('sel.rowidx'),'1','resident index follows the replacement Bag');
+    assert.equal(f.data('sel.kinds'),'b');
+    assert.equal(f.data('sel.nodes').getNode('r1').getAttr('name'),'New');
+    f.app.data.setItem('model.other',batch('Other'));
+    f.source.setAttr({storepath:'.other'});
+    await f.settle();
+    assert.equal(f.data('sel.row.name'),'Other');
+    assert.equal(f.published.length,before,'no new selection gesture');
+    assert.deepEqual(f.errors,[]);
+});

@@ -98,3 +98,28 @@ for (const mode of ['values', 'attributes']) test(`cross-bundle filter contribut
         assert.deepEqual(labels(), ['a','b','c']);
     } finally { chart.dispose(); grid.disconnect(); }
 });
+
+test('#414 a linked chart follows its own grid while a second view uses different criteria',()=>{
+    const data=new Bag();
+    data.setBackref();
+    const batch = prefix => {
+        const rows=new Bag();
+        for (const [label,amount] of [['one',10],['two',20]]) rows.setItem(label,null,{name:prefix+label,amount});
+        return rows;
+    };
+    data.setItem('invoices',batch('a'));
+    const store=new BagCollectionStore(data,'invoices','attributes');
+    const left=new BagCollectionView(store),right=new BagCollectionView(store);
+    left.connect();right.connect();
+    const chart=new ChartDataView(store,left);
+    const captions=()=>chart.view.getRows().map(n=>n.getAttr('name'));
+    try {
+        left.applyColumnFilter('amount',[10]);right.applyColumnFilter('amount',[20]);
+        assert.deepEqual(captions(),['aone']);
+        data.setItem('invoices',batch('b'));store.receiveData({});
+        assert.deepEqual(captions(),['bone']);
+        chart.follow(right);
+        left.applyColumnFilter('amount',null);
+        assert.deepEqual(captions(),['btwo']);
+    } finally { chart.dispose();left.disconnect();right.disconnect(); }
+});

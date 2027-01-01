@@ -174,7 +174,7 @@ export class BagCollectionView {
         this.#sortedBy = sortedBy; this.#filters = filters; this.#filtered = filtered;
         const visible = filtered === null ? null : new Set(filtered);
         const rows = full ? [] : change.rows.filter(node => this.#indices.has(node.label) && (visible === null || visible.has(this.#indices.get(node.label))));
-        if (full || rows.length || change.rows.length) publishCollection(this.#listeners,{full,rows});
+        if (full || rows.length || change.rows.length) publishCollection(this.#listeners,{full,rows,event:change.event});
     }
     #sorted(nodes, criteria, compareKeys = compare) {
         if (!criteria.length) return nodes;
