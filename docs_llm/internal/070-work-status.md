@@ -6,7 +6,12 @@ The owner requested selective collection loading for the combined 0.8.0
 cycle (GC-325 §165). Probe 53284096395 exposed a duplicate Builder in
 the Grid import graph. The corrected graph passed all 28 page openings
 in probe 53284641080. The hosted entry measured 1,935,901 bytes before
-compression. The full qualification is separate from this measurement.
+compression. Hosted run 53287888584 on 41931f8b (product 70a286d8) passed core,
+Inspector and contrast. Both Python and Node served minimal and remote
+pages in Chromium and WebKit with all 13 module identities verified.
+The 28 measurements matched the candidate hash. The complete core suite
+passed 2,789 JS tests and 784 Python tests with 523 subtests and five
+expected failures. Release-only qualification and deployment are separate.
 
 <a id="gc-070-runtime-080"></a>
 ### Combined 0.8.0 candidate · #350
