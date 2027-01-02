@@ -16,10 +16,14 @@ try{
     try{
       const {value:url}=await createInterface({input:child.stdout})[Symbol.asyncIterator]().next();
       if(!url)throw Error('server');
+      for(const locale of (cache==='no'?['en','it']:['en']))
       for(const name of cache==='no'?[...Object.keys(selectors),'typst','barcodes','selection_trial']:['minimal','form','grid','charts']){
         const context=await browser.newContext();
         for(const pass of [1,2]){
           const page=await context.newPage();
+          if(locale==='it') await page.addInitScript(()=>document.addEventListener('readystatechange',()=>{
+              if(document.readyState==='interactive') document.documentElement.lang='it';
+          }));
           const cdp=await context.newCDPSession(page);
           await cdp.send('Network.enable');
           const cached=new Set();
@@ -28,7 +32,7 @@ try{
           cdp.on('Network.responseReceived',e=>{
             if(cached.has(e.requestId)||e.response.fromDiskCache)fromCache.add(new URL(e.response.url).pathname);
           });
-          const log={name,pass,cache,requests:[],errors:[]}, pending=[];
+          const log={locale,name,pass,cache,requests:[],errors:[]}, pending=[];
           result.push(log);
           page.on('pageerror',e=>log.errors.push(e.message));
           page.on('requestfailed',r=>log.errors.push(r.url()+' '+r.failure().errorText));
@@ -63,6 +67,17 @@ try{
             if(name==='form'){
                await page.locator('#customer input').fill('Ada',{timeout:3500});
                await page.getByText('Ada',{exact:true}).first().waitFor({timeout:3500});
+            }
+            if(locale==='it'){
+                const translations=await page.evaluate(async()=>{
+                    const {sharedModules:s}=await import('@gramlot/gramlot');
+                    return [s['./components/navigation-messages.js'].navigationText(document,'Tree'),
+                        s['./components/grid-messages.js'].gridText(document,'Advanced'),
+                        s['./components/chart-messages.js'].chartMessages(document)('Funnel')];
+                });
+                log.translations=translations;
+                if(translations[0]!=='Albero'||(name==='grid'&&translations[1]!=='Avanzate')||
+                   (name==='charts'&&translations[2]!=='Imbuto'))throw Error('control translations '+translations);
             }
             log.ready=Math.round(await page.evaluate(()=>performance.now()));
             await page.waitForLoadState('networkidle',{timeout:6000});
