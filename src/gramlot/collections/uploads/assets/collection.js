@@ -1,5 +1,6 @@
 import {sharedModules} from '@gramlot/gramlot';
-const read = name => sharedModules["./components/uploads.js"][name];
+const api = sharedModules["./components/uploads.js"] ?? await import("./implementation.js");
+const read = name => api[name];
 export const AttachmentManager = /* @__PURE__ */ read("AttachmentManager");
 export const ImageUploader = /* @__PURE__ */ read("ImageUploader");
 export const Uploader = /* @__PURE__ */ read("Uploader");
