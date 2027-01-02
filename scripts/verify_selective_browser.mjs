@@ -6,7 +6,9 @@ import {standardCollections} from '../js/dist/standard-collections.js';
 
 const [entry,...engines] = process.argv.slice(2);
 const playwright = await import(pathToFileURL(entry));
-const servers = await startServers(fileURLToPath(new URL('../js/tests/fixtures/parity/',import.meta.url)));
+// A same-name JS module next to a Python page is an automatic companion.
+const pages = language => fileURLToPath(new URL('../js/tests/fixtures/selective/'+language+'/',import.meta.url));
+const servers = await startServers({py:pages('py'),js:pages('js')});
 try {
     for (const engine of engines) {
         const browser = await playwright[engine].launch();
@@ -16,8 +18,8 @@ try {
                 const requests = [], errors = [];
                 page.on('request', request => requests.push(new URL(request.url()).pathname));
                 page.on('pageerror', error => errors.push(error.message));
-                await page.goto(server.url+'/mixed-text');
-                await page.locator('#details').waitFor({state:'attached'});
+                await page.goto(server.url+'/minimal');
+                await page.locator('#ready').waitFor({state:'attached'});
                 assert.deepEqual(requests.filter(path=>path.includes('/gramlot/collections/')),[]);
                 requests.length = 0;
                 await page.goto(server.url+'/selective');
