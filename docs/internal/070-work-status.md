@@ -5,11 +5,13 @@
 After the failure in 53300979281, the owner requested a repair and a
 new Catalog check. Python and Node map the mounted authoring URL to the
 packaged directory with a separate containment check. Standalone pages
-keep relative module URLs. In 53306876759 the adapter and standalone
-checks passed. The Python page loaded the guide, but the test waited for
-the hidden Reference preview after switching tabs. The updated check
-targets the live example and its value. The Catalog image is now also
-checked on pull requests affecting the hosted Catalog path.
+keep relative module URLs. Run 53309749775 passed the
+mounted Catalog checks on Python and Node with Chromium and WebKit,
+15 Python tests with 61 subtests and 39 JS tests. The browser check
+selects a guide and verifies the visible slider after requesting the
+example. The image passed in PR run 53307261429. The four regression
+fixes landed separately at 5d9a5f01 after 53306271018 passed with an
+Inspector-only retry. No release was built.
 
 <a id="gc-070-080-regressions"></a>
 ### Review of four reported defects

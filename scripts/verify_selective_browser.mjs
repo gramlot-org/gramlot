@@ -91,7 +91,8 @@ try {
                     if (path.includes('/authoring/')) authoring.push(path);
                     if (!response.ok()) console.error(path, response.status());
                 });
-                await demo.goto(server.url+'/catalog');
+                const response = await demo.goto(server.url+'/catalog');
+                if (!response.ok()) throw new Error(await response.text());
                 const catalog = demo.locator('gramlot-catalog');
                 await catalog.getByRole('searchbox',{name:'Search components'}).fill('horizontalSlider');
                 const slider = '/themes/authoring/v1/inputs/horizontalSlider';
@@ -99,7 +100,8 @@ try {
                 await catalog.getByText('A bounded numeric range displayed horizontally.',{exact:false}).first().waitFor();
                 assert.deepEqual(authoring.sort(), ['/themes/authoring/catalog.css','/themes/authoring/catalog.js',slider+'.json']);
                 await catalog.getByRole('tab',{name:'Examples',exact:true}).click();
-                const volume = catalog.locator('gramlot-horizontal-slider:not([data-catalog-sample]) input[type=range]');
+                const volume = catalog.locator('gramlot-horizontal-slider input[type=range]:visible');
+                await catalog.getByText('Volume',{exact:true}).first().waitFor();
                 await volume.waitFor();
                 assert.equal(await volume.inputValue(),'40');
                 assert.deepEqual(authoring.slice(3), [slider+'.js']);
