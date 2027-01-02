@@ -1,3 +1,4 @@
+import {catalogModule} from '../catalogue-scope.js';
 import {defineComponent} from './registry.js';
 import {Container} from './container.js';
 
@@ -30,7 +31,7 @@ export const GramlotCatalog = defineComponent({
         async #open(revision) {
             const node = this.#context.sourceNode;
             if (!node.getAttr('datapath')) throw new TypeError('gramlotCatalog requires its own datapath');
-            const url = new URL('./authoring/catalog.js', import.meta.url);
+            const url = catalogModule();
             const catalog = await import(url.href);
             if (revision !== this.#revision || !this.isConnected) return;
             catalog.loadStyles(this.ownerDocument);

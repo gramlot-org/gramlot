@@ -83,27 +83,7 @@ export class PageBootstrap {
         };
         window.addEventListener('pagehide', pagehide);
         try {
-            const styles = resources.css.map(url => new Promise((resolve, reject) => {
-                const link = document.createElement('link');
-                link.rel = 'stylesheet'; link.href = url;
-                const cleanup = () => { link.removeEventListener('load', loaded); link.removeEventListener('error', failed); };
-                styleCleanup.push(cleanup);
-                const loaded = () => { cleanup(); resolve(); };
-                const failed = () => { cleanup(); reject(new Error(`${url}: stylesheet load failed`)); };
-                link.addEventListener('load', loaded); link.addEventListener('error', failed);
-                document.head.append(link);
-            }));
-            // The browser fetches the JS files now; they run later, in order, when `gramlot` exists.
-            // A preload link takes the nonce of the bootstrap scripts: a nonce CSP blocks a link without it.
-            const nonce = document.querySelector('script[nonce]')?.nonce;
-            for (const {url} of resources.js) {
-                const link = document.createElement('link');
-                link.rel = 'modulepreload'; link.href = url;
-                if (nonce) link.nonce = nonce;
-                document.head.append(link);
-            }
             const names = new Set();
-            const bundled = new Map(bundledCollections.map(collection => [collection.name, collection]));
             const records = resources.collections ?? [];
             for (const record of records) {
                 if (!record || typeof record !== 'object' || Object.keys(record).sort().join(',') !== 'buildId,name,url' ||
@@ -113,22 +93,61 @@ export class PageBootstrap {
                 }
                 names.add(record.name);
             }
+            // Auxiliary JS and custom collections can use the synchronous
+            // builder before main. A plain server page waits for its Source.
+            const selective = pageInventory && !resources.js.length && records.length &&
+                records.every(({name}) => Object.hasOwn(pageInventory, name));
+            const styleOwners = new Map();
+            if (selective) for (const {name, url} of records) {
+                for (const path of pageInventory[name].styles) {
+                    styleOwners.set(new URL(path, new URL(url, document.baseURI)).href, name);
+                }
+            }
+            const loadStyle = url => new Promise((resolve, reject) => {
+                const link = document.createElement('link');
+                link.rel = 'stylesheet'; link.href = url;
+                const cleanup = () => { link.removeEventListener('load', loaded); link.removeEventListener('error', failed); };
+                styleCleanup.push(cleanup);
+                const loaded = () => { cleanup(); resolve(); };
+                const failed = () => { cleanup(); reject(new Error(`${url}: stylesheet load failed`)); };
+                link.addEventListener('load', loaded); link.addEventListener('error', failed);
+                document.head.append(link);
+            });
+            const deferred = new Map();
+            const styles = [];
+            for (const url of resources.css) {
+                const owner = styleOwners.get(new URL(url, document.baseURI).href);
+                if (!owner) styles.push(loadStyle(url));
+                else {
+                    if (!deferred.has(owner)) deferred.set(owner, []);
+                    deferred.get(owner).push(url);
+                }
+            }
+            // The browser fetches the JS files now; they run later, in order, when `gramlot` exists.
+            // A preload link takes the nonce of the bootstrap scripts: a nonce CSP blocks a link without it.
+            const nonce = document.querySelector('script[nonce]')?.nonce;
+            for (const {url} of resources.js) {
+                const link = document.createElement('link');
+                link.rel = 'modulepreload'; link.href = url;
+                if (nonce) link.nonce = nonce;
+                document.head.append(link);
+            }
+            const bundled = new Map(bundledCollections.map(collection => [collection.name, collection]));
             const load = async record => {
                 const {name,url,buildId} = record;
                 // The runtime carries this collection: its artifact reads it from the runtime.
                 if (bundled.has(name)) return bundled.get(name);
                 let module;
-                try { module = await import(new URL(url, document.baseURI).href); }
+                try {
+                    [module] = await Promise.all([import(new URL(url, document.baseURI).href),
+                        ...(deferred.get(name) ?? []).map(loadStyle)]);
+                }
                 catch(error) { throw new Error(`${name}: collection import failed: ${error.message}`, {cause:error}); }
                 if (module.default?.name !== name || module.buildId !== buildId) {
                     throw new Error(`${name}: collection identity mismatch; expected ${buildId}, received ${module.buildId}`);
                 }
                 return module.default;
             };
-            // Auxiliary JS and declared collections can use the synchronous
-            // builder before main. A plain server page waits for its Source.
-            const selective = pageInventory && !resources.js.length && records.length &&
-                records.every(({name}) => Object.hasOwn(pageInventory, name));
             const collectionImports = selective ? [] : records.map(load);
             const result = await Promise.race([Promise.all([Promise.all(styles), Promise.all(collectionImports)]), closing]);
             if (closed) { this.#showPage(); return null; }

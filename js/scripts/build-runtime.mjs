@@ -129,6 +129,7 @@ await build({entryPoints: [path('../tools/gramlot-tools-inspector/src/gramlot-to
     outfile: path('tools/gramlot-tools-inspector.js'), bundle: true, format: 'esm',
     target: 'es2022', external: ['@gramlot/gramlot', '@gramlot/collections/layout', '@gramlot/collections/tree'], loader: {'.css': 'text'}});
 // Both distributions ship the same prepared collection artifacts and fingerprint.
+const inventory = Object.create(null);
 const staging = await mkdtemp(join(tmpdir(),'gramlot-core-collections-'));
 try {
     const standardNames = JSON.parse(await readFile(path('../src/gramlot/collections/standard.json'), 'utf8'));
@@ -150,10 +151,14 @@ try {
         await mkdir(python,{recursive:true});await mkdir(javascript,{recursive:true});
         await cp(prepared,python,{recursive:true});
         await cp(prepared,javascript,{recursive:true});
+        const grammar = grammarDocument(await readFile(join(prepared,record.grammar),'utf8'));
+        const commands = JSON.parse(await readFile(join(prepared,record.commands),'utf8'));
+        inventory[record.name] = {tags:Object.keys(grammar.elements), dependencies:record.dependencies,
+            commands:Object.keys(commands.groups), styles:record.css.map(file => file.slice('assets/'.length))};
         if (!standardNames.includes(record.name) && !declaredNames.includes(record.name)) continue;
         const url = `/gramlot/collections/${encodeURIComponent(record.name)}/${record.buildId.slice(7)}/`;
         const descriptor = {name:record.name,
-            grammar:grammarDocument(await readFile(join(prepared,record.grammar),'utf8')),
+            grammar,
             buildId:record.buildId, module:url+record.module, dependencies:record.dependencies,
             css:record.css.map(file=>url+file),
             // The local copy of each library the collection loads on first use (GC-325 §160).
@@ -185,10 +190,6 @@ await build({...runtimeOptions['gramlot-embed.js'], outfile:path('dist/gramlot-e
 await build({...runtimeOptions['gramlot.min.js'], outfile: path('dist/gramlot.min.js')});
 // The HTTP entry needs only the routing keys. Do not retain descriptors,
 // serialized grammar or the synchronous component imports in its graph.
-const inventory = Object.fromEntries(bundledCollections.map(collection => [collection.name, {
-    tags: Object.keys(collection.toDocument().elements),
-    dependencies: collection.dependencies.map(item => item.name)
-}]));
 const pageOptions = runtimeOptions['gramlot.min.js'];
 await build({...pageOptions, outfile:path('dist/gramlot-page.js'), plugins:[...pageOptions.plugins, {
     name:'page-inventory', setup(builder) {
