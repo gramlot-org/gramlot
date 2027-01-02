@@ -4,6 +4,7 @@ import {SourceBag} from '@genrojs/builders';
 // artifacts. Only server-supplied records can supply module URLs.
 export class PageCollections {
     #owners = new Map();
+    #commands = new Map();
     #imports = new Map();
     #pending = new Map();
 
@@ -13,6 +14,7 @@ export class PageCollections {
             const entry = inventory[record.name];
             if (!entry) continue;
             for (const tag of entry.tags) this.#owners.set(tag, record.name);
+            for (const command of entry.commands) this.#commands.set(command, record.name);
             this.#imports.set(record.name, () => load(record));
         }
     }
@@ -38,6 +40,8 @@ export class PageCollections {
             for (const node of bag.getNodes()) {
                 const owner = this.#owners.get(node.nodeTag);
                 include(owner);
+                const command = node.getAttr('command');
+                if (typeof command === 'string') include(this.#commands.get(command.split(':', 1)[0]));
                 // The configurator builds its own dialog synchronously.
                 if (owner === 'grid') include('layout');
                 if (owner === 'catalog') for (const name of this.#imports.keys()) include(name);

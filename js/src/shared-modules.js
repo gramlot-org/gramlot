@@ -49,6 +49,24 @@ import * as codeImage from './components/code-image.js';
 import * as parameters from './components/parameters.js';
 import * as popup from './components/popup.js';
 import * as validation from './components/validation.js';
+import * as partHooks from './binding/hooks.js';
+import * as partPointer from './binding/pointer.js';
+import * as partRemoteResolver from './binding/remote-resolver.js';
+import * as partToast from './binding/toast.js';
+import * as partBooleanFormat from './boolean-format.js';
+import * as partGridCellTemplate from './components/grid-cell-template.js';
+import * as partGridPresentation from './components/grid-presentation.js';
+import * as partHtmlEditorCommands from './components/html-editor-commands.js';
+import * as partMarkdownEditorCommands from './components/markdown-editor-commands.js';
+import * as partMenuTouch from './components/menu-touch.js';
+import * as partToolbarIconStyle from './components/toolbar-icon-style.js';
+import * as partUploadBlocks from './components/upload-blocks.js';
+import * as partFormStore from './form-store.js';
+import * as partFormattedContent from './formatted-content.js';
+import * as partIcons from './icons.js';
+import * as partDragDropPolicy from './renderer/drag-drop-policy.js';
+import * as partChoiceFocus from './view/choice-focus.js';
+import * as partMenuCommand from './view/menu-command.js';
 import {standardModules} from './standard-modules.js';
 import * as gridSearchModule from './components/grid-search.js';
 
@@ -121,6 +139,25 @@ export const sharedModules = Object.freeze({
     './components/parameters.js': parameters,
     './components/popup.js': popup,
     './components/validation.js': validation,
+    // Shared by the hosted runtime and one or more deferred implementations.
+    './binding/hooks.js': partHooks,
+    './binding/pointer.js': partPointer,
+    './binding/remote-resolver.js': partRemoteResolver,
+    './binding/toast.js': partToast,
+    './boolean-format.js': partBooleanFormat,
+    './components/grid-cell-template.js': partGridCellTemplate,
+    './components/grid-presentation.js': partGridPresentation,
+    './components/html-editor-commands.js': partHtmlEditorCommands,
+    './components/markdown-editor-commands.js': partMarkdownEditorCommands,
+    './components/menu-touch.js': partMenuTouch,
+    './components/toolbar-icon-style.js': partToolbarIconStyle,
+    './components/upload-blocks.js': partUploadBlocks,
+    './form-store.js': partFormStore,
+    './formatted-content.js': partFormattedContent,
+    './icons.js': partIcons,
+    './renderer/drag-drop-policy.js': partDragDropPolicy,
+    './view/choice-focus.js': partChoiceFocus,
+    './view/menu-command.js': partMenuCommand,
     ...standardModules,
     './components/grid-search.js': gridSearchModule,
 });
