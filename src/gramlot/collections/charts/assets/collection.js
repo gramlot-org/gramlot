@@ -1,3 +1,4 @@
 import {sharedModules} from '@gramlot/gramlot';
-const read = name => sharedModules["./components/charts.js"][name];
+const api = sharedModules["./components/charts.js"] ?? await import("./implementation.js");
+const read = name => api[name];
 export default /* @__PURE__ */ read('default');

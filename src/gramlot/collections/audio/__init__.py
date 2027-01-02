@@ -8,6 +8,6 @@ mygramlot = GramlotCollection(
     module="assets/index.js",
     css=(),
     dependencies=(),
-    build_id="sha256:4eee29d103105bf57798f788b20845691eec5708292cb44763f165a49901b5f0",
-    files=("assets/collection.js", "assets/index.js", "commands.json", "grammar.jsonl",),
+    build_id="sha256:1e26fcc4683251f21ed91bee8d591a0bb28e1058c44d9b4b9de79df08596bdd9",
+    files=("assets/collection.js", "assets/implementation.js", "assets/index.js", "commands.json", "grammar.jsonl",),
 )

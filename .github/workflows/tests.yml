@@ -133,8 +133,9 @@ jobs:
       - name: Measure browser assets without a serialized grammar
         run: |
           mkdir result
+          nohup setsid bash -c 'while true; do df -B1 --output=used . | tail -1 >> result/disk; sleep 2; done' >/dev/null 2>&1 &
           test ! -f js/dist/standard-grammar.js
-          cp js/dist/gramlot{,.min,-embed}.js result/
+          cp js/dist/gramlot{,.min,-embed,-page}.js result/
           wc -c result/*.js
           sha256sum result/*.js
           npm --prefix js ls --depth=0 > result/node.txt
@@ -186,9 +187,12 @@ jobs:
         with:
           name: pages-080
           path: |
+            gramlot/result/disk
             gramlot/result/pages.json
             gramlot/result/python.txt
           retention-days: 3
+      - name: Verify selective collection delivery on both servers
+        run: node scripts/verify_selective_browser.mjs "$PLAYWRIGHT_ENTRY" chromium webkit
       - name: Browser check of binding, strict CSP and iframe srcdoc in Chromium
         run: node scripts/verify_binding_browser.mjs "$PLAYWRIGHT_ENTRY" chromium
       - name: Browser check of binding, strict CSP and iframe srcdoc in WebKit
