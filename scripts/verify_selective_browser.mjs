@@ -91,7 +91,8 @@ try {
                     if (path.includes('/authoring/')) authoring.push(path);
                     if (!response.ok()) console.error(path, response.status());
                 });
-                await demo.goto(server.url+'/catalog');
+                const response = await demo.goto(server.url+'/catalog');
+                if (!response.ok()) throw new Error(await response.text());
                 const catalog = demo.locator('gramlot-catalog');
                 await catalog.getByRole('searchbox',{name:'Search components'}).fill('horizontalSlider');
                 const slider = '/themes/authoring/v1/inputs/horizontalSlider';
