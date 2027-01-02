@@ -252,3 +252,8 @@ for (const name of ['gramlot.js', 'gramlot.min.js', 'gramlot-embed.js', 'gramlot
 }
 // The Python server serves the optional inspector for `gramlot.dev.openInspector` (amendment 11.124).
 await copyFile(path('tools/gramlot-tools-inspector.js'), path('../src/gramlot/resources/gramlot-tools-inspector.js'));
+
+await import('./build-authoring.mjs');
+const authoring = path('../src/gramlot/resources/authoring');
+await rm(authoring,{recursive:true,force:true});
+await cp(path('dist/authoring'),authoring,{recursive:true});

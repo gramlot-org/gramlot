@@ -1,16 +1,17 @@
-/** The Catalog reads authoring records only for the selected component. */
-import {readGuide, readExample} from './provider.js';
+/** The generated index contains only the shipped identifiers. */
+import {components} from './index.json';
 
-const guides = new Map();
-export function guideFor(collection, name) {
-    const id = collection+'/'+name;
-    if (!guides.has(id)) guides.set(id,readGuide(collection,name).catch(error => {
-        guides.delete(id);
-        throw error;
-    }));
-    return guides.get(id);
+function resource(collection, name, extension) {
+    if (!Object.hasOwn(components,collection) || !components[collection].includes(name)) return;
+    return new URL(`./v1/${collection}/${name}.${extension}`, import.meta.url);
 }
 
-export function exampleFor(collection, name, index) {
-    return readExample(collection,name,index);
+export async function guideFor(collection, name) {
+    const url = resource(collection,name,'json');
+    if (url) return (await import(url.href, {with:{type:'json'}})).default;
+}
+
+export async function exampleFor(collection, name, index) {
+    const url = resource(collection,name,'js');
+    return (await import(url.href)).default[index];
 }
