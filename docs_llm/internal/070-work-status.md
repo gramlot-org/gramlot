@@ -1,4 +1,13 @@
 # 070 · Release and current development status
+<a id="gc-070-runtime-080"></a>
+### Combined 0.8.0 candidate · #350
+
+Owner direction in Gramlot Master, “io farei una 0.8 con tutto”.
+Milestone 5 retains the Grid and localization work previously scheduled for
+0.7.4. The candidate builds the standard document on first use in the
+browser (GC-325 §165). Targeted checks passed for equivalence, reuse,
+isolation and custom collections. Full qualification pending.
+
 <a id="gc-070-authoring-350"></a>
 ### Component authoring payload · #350
 
