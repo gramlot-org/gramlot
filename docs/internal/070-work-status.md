@@ -4,8 +4,13 @@
 
 The owner requested selective icons, themes and localization for 0.8.0.
 The HTTP candidate uses the hosted SVG registry and versioned style and
-language resources. Probe 53294337699 passed 28 page openings. Full
-qualification of the updated chart artifact and browser checks is pending.
+language resources. Probe 53294337699 passed 28 page openings. Run
+53294707152 on 1e5d3759 (product 1c65b6e2) passed all three jobs.
+The HTTP entry measured 1,082,892 bytes, with no embedded base SVG data.
+All 48 measured openings matched its SHA-256. Chromium and WebKit passed
+the Python and Node selective checks, including Italian messages, late
+fields and theme changes. The test wheel still uses the development
+baseline version. No release or deployment is implied.
 
 The owner requested selective collection loading for the combined 0.8.0
 cycle (GC-325 §165). Probe 53284096395 exposed a duplicate Builder in
