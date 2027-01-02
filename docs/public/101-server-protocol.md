@@ -408,7 +408,7 @@ Block ID: **GC-101-110**.
 - `GET` and `HEAD` of `/assets/gramlot.js` answer **200** with the media type
   `text/javascript`. Any other method answers **405**.
 - The file is the one `runtime_asset()`/`runtimeAsset()` returns: the readable
-  `gramlot.js` with `GRAMLOT_DEV=DEBUG`, the minified `gramlot.min.js` otherwise.
+  `gramlot.js` with `GRAMLOT_DEV=DEBUG`, the selective minified `gramlot-page.js` otherwise.
   The URL is the same for both.
 
 <a id="gc-101-115"></a>

@@ -327,11 +327,12 @@ Servers obtain browser code from packaged assets (`runtime_asset()` in `gramlot.
 in Python; `runtimeAsset()` from `@gramlot/gramlot/server`
 in JS, from npm or the repository's `js/`). See the
 installation contexts below; adapters serve the assets of their installed package.
-The build writes two runtime files, `gramlot.js` (readable) and `gramlot.min.js`
-(minified). The runtime URL, `/assets/gramlot.js` by default, serves `gramlot.js`
-when `GRAMLOT_DEV=DEBUG` and `gramlot.min.js` otherwise: `runtime_asset()`/`runtimeAsset()`
-returns the file to serve. `runtimeAsset()` returns a `file:` URL from npm, read
-with `fs.readFile`.
+The default runtime URL `/assets/gramlot.js` serves the selective
+`gramlot-page.js` from `runtime_asset()` or `runtimeAsset()`.
+Serve the prepared collection assets from the same package as well.
+Debug mode serves the full readable `gramlot.js`. For synchronous
+standalone construction request `gramlot.min.js` explicitly. The npm
+helper returns a file URL for `fs.readFile`. See GC-325 §165.
 
 `GRAMLOT_DEV` is read the same way in Python (`gramlot_dev()`) and JavaScript
 (`gramlotDev()`): unset means deploy; `YES` means development, with pages read
