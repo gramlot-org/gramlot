@@ -78,6 +78,8 @@ function Command(HTMLElement) {
                     background:color-mix(in srgb,var(--gramlot-color-text,GrayText) 12%,transparent)}
                 .icon.standard-icon{--gramlot-icon-original:hidden;color:var(--gramlot-icon-color,var(--_gramlot-active-icon-color,var(--gramlot-site-icon-color,var(--gramlot-toolbar-icon-color,inherit))))}
                 .icon.standard-icon>span{--gramlot-icon-color:currentColor}
+                #control:is(:disabled,[aria-disabled=true]) .icon:not(.standard-icon){
+                    --gramlot-icon-opacity:var(--gramlot-sys-state-disabled-state-layer-opacity,.38)}
                 :host(.button--quiet) .control-box:not([data-variant]) #control:is(:disabled,[aria-disabled=true]),
                 [data-variant=quiet] #control:is(:disabled,[aria-disabled=true]){background:transparent}
                 .icon:empty{display:none} .icon img{display:block;width:100%;height:100%;object-fit:contain} .icon:has(img){width:1em;height:1em}

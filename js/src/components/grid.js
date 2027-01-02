@@ -195,14 +195,32 @@ export const Grid = defineComponent({
             this.#scrollTo(this.#endPinned ? Math.max(0, this.#rowLayout.totalHeight - this.#bodyViewport.clientHeight) : 0);
             this.#scheduleLayout();
         };
+        /** The horizontal positions after the last alignment: they tell which viewport moved since then. */
+        #alignedBody = 0;
+        #alignedHeader = 0;
+        /**
+         * One horizontal position for header, body and footer. The body leads. The browser can scroll the
+         * header alone to reveal a focused control: the body then follows, unless it has moved as well.
+         * Scroll events caused by the alignment find both positions unchanged and write nothing.
+         */
+        #alignColumns = () => {
+            const body = this.#bodyViewport, header = this.#headerViewport, footer = this.#footer?.viewport;
+            if (body.scrollLeft === this.#alignedBody && header.scrollLeft !== this.#alignedHeader) body.scrollLeft = header.scrollLeft;
+            const left = body.scrollLeft;
+            // Writing an equal position would stop a smooth scroll in progress.
+            if (header.scrollLeft !== left) header.scrollLeft = left;
+            if (footer && footer.scrollLeft !== left) footer.scrollLeft = left;
+            // Read back: the browser can round or limit the written position.
+            this.#alignedBody = left;
+            this.#alignedHeader = header.scrollLeft;
+        };
         #syncScroll = () => {
             const viewport = this.#bodyViewport;
             if (viewport.scrollTop !== this.#adjustedScroll) {
                 this.#endPinned = viewport.scrollTop > 0 && viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop <= 1;
             }
             this.#adjustedScroll = null;
-            this.#headerViewport.scrollLeft = this.#bodyViewport.scrollLeft;
-            if (this.#footer) this.#footer.viewport.scrollLeft = this.#bodyViewport.scrollLeft;
+            this.#alignColumns();
             this.#scheduleLayout();
         };
         constructor() {
@@ -311,6 +329,7 @@ export const Grid = defineComponent({
             this.#interaction.connect();
             this.#rowInteraction.connect();
             this.#bodyViewport.addEventListener('scroll', this.#syncScroll, {passive: true});
+            this.#headerViewport.addEventListener('scroll', this.#alignColumns, {passive: true});
             this.#bodyViewport.addEventListener('keydown', this.#viewportKey);
             this.#resizeObserver.observe(this.#bodyViewport);
             this.#resizeObserver.observe(this.#bodyTable);
@@ -340,6 +359,7 @@ export const Grid = defineComponent({
             this.#interaction.disconnect();
             this.#rowInteraction.disconnect();
             this.#bodyViewport.removeEventListener('scroll', this.#syncScroll);
+            this.#headerViewport.removeEventListener('scroll', this.#alignColumns);
             this.#bodyViewport.removeEventListener('keydown', this.#viewportKey);
             this.#resizeObserver.disconnect();
             if (this.#layoutFrame !== null) this.ownerDocument.defaultView.cancelAnimationFrame(this.#layoutFrame);
@@ -367,8 +387,7 @@ export const Grid = defineComponent({
                     const handle = row.querySelector('.row-height-handle');
                     if (handle) handle.setAttribute('aria-valuenow', String(Math.round(row.getBoundingClientRect().height)));
                 }
-                this.#headerViewport.scrollLeft = this.#bodyViewport.scrollLeft;
-                this.#footer.viewport.scrollLeft = this.#bodyViewport.scrollLeft;
+                this.#alignColumns();
                 if (!this.#structure) return;
                 try { this.#layoutWindow(); this.#cellEditor.position(); }
                 catch (error) { this.#context.reportError(error, 'Grid viewport'); }
@@ -500,13 +519,15 @@ export const Grid = defineComponent({
             // An unseen row still has an estimated height. Measure the materialized window
             // before revealing its cell, so opening an error cannot leave it below the viewport.
             this.#layoutWindow();
+            // Settle a pending header scroll first: it must not move the revealed cell afterwards.
+            this.#alignColumns();
             const cell = this.#rows.get(next).querySelector(`td[data-field="${column.field}"]`);
             const rect = cell.getBoundingClientRect(), viewport = this.#bodyViewport.getBoundingClientRect();
             if (rect.top < viewport.top) this.#scrollTo(Math.floor(this.#bodyViewport.scrollTop + rect.top-viewport.top));
             else if (rect.bottom > viewport.bottom) this.#scrollTo(Math.ceil(this.#bodyViewport.scrollTop + Math.min(rect.top-viewport.top,rect.bottom-viewport.bottom)));
             if (rect.left < viewport.left) this.#bodyViewport.scrollLeft += rect.left-viewport.left;
             else if (rect.right > viewport.right) this.#bodyViewport.scrollLeft += Math.min(rect.left-viewport.left,rect.right-viewport.right);
-            this.#headerViewport.scrollLeft = this.#bodyViewport.scrollLeft;
+            this.#alignColumns();
             this.#cellEditor.open(next,column,cell);
         }
         #focusField(path) {

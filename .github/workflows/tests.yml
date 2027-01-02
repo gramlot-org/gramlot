@@ -198,6 +198,8 @@ jobs:
           node js/tests/navigation-grid.browser.mjs
           node js/tests/grid-configurator.browser.mjs
           node js/tests/grid-field-drop.browser.mjs
+          node js/tests/grid-empty-filter-scroll.browser.mjs
+          node js/tests/menu-disabled-icon.browser.mjs
           node js/tests/appearance.browser.mjs
           node js/tests/control-labels.browser.mjs
           node js/tests/hosted-toolbar.browser.mjs
