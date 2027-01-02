@@ -1,4 +1,16 @@
 # 070 · Release and current development status
+<a id="gc-070-hosted-catalog"></a>
+### Catalog resources on hosted pages
+
+After the failure in 53300979281, the owner requested a repair and a
+new Catalog check. Python and Node map the mounted authoring URL to the
+packaged directory with a separate containment check. Standalone pages
+keep relative module URLs. In 53306876759 the adapter and standalone
+checks passed. The Python page loaded the guide, but the test waited for
+the hidden Reference preview after switching tabs. The updated check
+targets the live example and its value. The Catalog image is now also
+checked on pull requests affecting the hosted Catalog path.
+
 <a id="gc-070-080-regressions"></a>
 ### Review of four reported defects
 

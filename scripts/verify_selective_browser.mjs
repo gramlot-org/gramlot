@@ -99,7 +99,9 @@ try {
                 await catalog.getByText('A bounded numeric range displayed horizontally.',{exact:false}).first().waitFor();
                 assert.deepEqual(authoring.sort(), ['/themes/authoring/catalog.css','/themes/authoring/catalog.js',slider+'.json']);
                 await catalog.getByRole('tab',{name:'Examples',exact:true}).click();
-                await catalog.locator('gramlot-horizontal-slider').first().waitFor();
+                const volume = catalog.locator('gramlot-horizontal-slider:not([data-catalog-sample]) input[type=range]');
+                await volume.waitFor();
+                assert.equal(await volume.inputValue(),'40');
                 assert.deepEqual(authoring.slice(3), [slider+'.js']);
                 assert.deepEqual(errors,[]);
                 console.log(engine,language,'Catalog, guide and example on demand');

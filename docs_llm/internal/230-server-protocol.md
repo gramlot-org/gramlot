@@ -635,8 +635,11 @@ Block ID: **GC-230-140**.
 
 Block ID: **GC-230-145**.
 
-- `GET`/`HEAD` of `/themes/<path>` answer the file of the core themes whose real
-  path is inside their folder, with the media type of its extension. The file is
+- `GET`/`HEAD` under `/themes/authoring/` serve the packaged Catalog
+  interface, styles, JSON guides and executable examples on demand.
+  Other paths under `/themes/` serve core themes. Each file must resolve
+  inside its own directory. Serve JSON modules as `application/json`,
+  styles as CSS and scripts as JavaScript. The file is
   `GramlotServer.theme_file(path)` (JS `themeFile`), `None`/`null` when the
   core has none; the adapter adds methods, media types and headers. It is on
   `GramlotServer`, not on `GramlotFileServer`: it does not read the pages folder and
