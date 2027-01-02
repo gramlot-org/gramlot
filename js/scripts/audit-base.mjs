@@ -32,19 +32,20 @@ const trial={name:'counterfactual',setup(b){
    }).join('\n');
    return {contents:code};
  });
+ if(flags.includes('shared'))b.onLoad({filter:/shared-modules\.js$/},()=>({contents:'export const sharedModules={};'}));
  if(flags.includes('api'))b.onLoad({filter:/\/src\/index\.js$/},({path})=>{
-   if(!path.endsWith('/js/src/index.js'))return;
+   if(path!==new URL('../src/index.js',import.meta.url).pathname)return;
    return {contents:readFileSync(path,'utf8').split('\n').filter(l=>!l.startsWith('export ')||/bootstrap\.js|shared-modules\.js|components\/index\.js/.test(l)).join('\n')};
  });
 }};
 const result=await build({...pageOptions,plugins:[...pageOptions.plugins,plugin,trial],metafile:true,write:false,outfile:'dist/gramlot-page.js'});
 const bytes=result.outputFiles[0].contents;
-stats[name]=sizes(bytes);
+stats[name]=sizes(bytes);writeFileSync('../result/stats.json',JSON.stringify(stats));
 if(!flags.length){
  if(!base.equals(bytes))throw Error('Different baseline');
  writeFileSync('../result/meta.json',JSON.stringify(result.metafile));
 }
 };
 const icons=['weights','regular'], themes=[...icons,'styles'], common=[...themes,'messages'];
-for(const [name,flags] of Object.entries({original:[],weights:['weights'],regular:['regular'],icons,showcase:['showcase'],styles:['styles'],messages:['messages'],italian:['messages','it'],iconsStyles:themes,english:common,italianCombined:[...common,'it'],api:['api'],withoutApi:[...common,'api']}))await run(name,flags);
+for(const [name,flags] of Object.entries({original:[],weights:['weights'],regular:['regular'],icons,showcase:['showcase'],styles:['styles'],messages:['messages'],italian:['messages','it'],iconsStyles:themes,english:common,italianCombined:[...common,'it'],api:['api'],withoutApi:[...common,'api'],shared:['shared'],bootstrapOnly:[...common,'api','shared']}))await run(name,flags);
 writeFileSync('../result/results.json',JSON.stringify({stats,styles:Object.fromEntries(Object.entries(styles).map(([k,v])=>[k,[raw(JSON.stringify(v)),typeof v==='string'?1:Object.keys(v).length]]))}));
