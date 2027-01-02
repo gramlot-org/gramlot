@@ -6,7 +6,13 @@ Owner direction in Gramlot Master, “io farei una 0.8 con tutto”.
 Milestone 5 retains the Grid and localization work previously scheduled for
 0.7.4. The candidate builds the standard document on first use in the
 browser (GC-325 §165). Targeted checks passed for equivalence, reuse,
-isolation and custom collections. Full qualification pending.
+isolation and custom collections. Full hosted core run 53277202700 passed on
+503cfc00 (product sources 3ec1204b): 784 Python tests, 523 subtests,
+5 expected failures, 2,787 JS tests, 40 Inspector tests, contrast and browser
+checks. The shipping-format minified runtime measured 2,765,551 bytes.
+The minimal page received 2,968,670 uncompressed bytes. The browser
+measurement matched the runner artifact hash. Release packaging and
+publication are separate and have not been performed.
 
 <a id="gc-070-authoring-350"></a>
 ### Component authoring payload · #350
