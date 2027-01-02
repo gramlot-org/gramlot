@@ -6,10 +6,12 @@ Owner request in session 01a2998d-0365-7d42-b21a-8cb9410235a2.
 Isolated work on develop 2bae2b29. The baseline in run 53263811249
 registers 104 components on a minimal page. The candidate separates the
 106 shipped example sets from the component declarations and defers the
-catalog interface. Local source checks passed for the recipes, navigation,
-WelcomePane and Catalog. Browser distribution checks, the authoring resource
-contract and Studio Component Editor qualification remain pending.
-No release or deployment.
+catalog interface. Owner approval recorded in GC-225. Trial 53270181006
+verified identical runtime output after adding 1 MiB of example content.
+Studio found that a closed Visual Editor pane still imported Catalog.
+The candidate now waits for first visibility, reads a component guide
+on selection and loads its executable module on example use. Distribution
+and Studio retests are pending. No release or deployment.
 
 <a id="gc-070-grid-chart-localization"></a>
 ### Grid and chart localization · #413

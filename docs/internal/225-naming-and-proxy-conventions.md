@@ -4359,3 +4359,16 @@ and logo_url (logoUrl in JavaScript). The ordered Bag uses stable application
 keys with title, url, icon and description. Reserve home for the initial page.
 Reuse frameManager, .active, .urls and .opened. Frame IDs use shell ID, app
 key and iframe separated by hyphens.
+
+<a id="gc-225-component-authoring"></a>
+### Component authoring · #350
+
+Owner approval in Gramlot Master, “Sì, separa guida e modulo eseguibile”.
+Studio and Catalog identify a component by collection and public name.
+An opted-in host mounts `authoring/` beside the runtime. Inspect reads
+`v1/<collection>/<name>.json` under that directory (schema 1, collection,
+name, doc, guide and ordered examples with title and source). Only an
+explicit example request imports the sibling trusted JS module. Its default
+export is the array of build functions in the same order, indexed from zero.
+Never evaluate source text. Publish the directory and runtime together.
+Ordinary pages and default offline exports require no authoring resources.

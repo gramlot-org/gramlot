@@ -19,10 +19,19 @@ async function until(check) {
     for (let i=0; i<200 && !check(); i++) await settle();
     assert.ok(check(), 'Catalog did not finish loading the selected material');
 }
-async function fixture(t) {
+async function fixture(t, visible=true) {
     const {window} = new JSDOM('<main id="gramlot-root"></main>',{pretendToBeVisual:true});
     Object.defineProperty(window.document, 'fonts', {value:new window.EventTarget()});
     window.matchMedia = () => new window.EventTarget();
+    const observers = new Map();
+    window.IntersectionObserver = class {
+        constructor(callback) { this.callback = callback; }
+        observe(target) {
+            observers.set(target,this.callback);
+            this.callback([{isIntersecting:visible}]);
+        }
+        disconnect() {}
+    };
     window.ResizeObserver = class {observe() {} disconnect() {}};
     window.HTMLElement.prototype.showPopover = function() {};
     const extra = defineCollection({name:'demo',components:[defineComponent({
@@ -39,6 +48,7 @@ async function fixture(t) {
     app.src.startSource(builder.toTytx());
     t.after(() => {app.dispose();window.close();});
     // Loading the catalog replaces its Source and therefore the original host.
+    if (!visible) return {window,app,observers};
     await until(() => window.document.querySelector('#b gramlot-tab-container'));
     return {window,app,host:window.document.querySelector('#a')};
 }
@@ -347,9 +357,11 @@ test('descriptor examples switch live fragments, share bound values and isolate 
     await openExamples('a');
     assert.equal(host.querySelector('gramlot-multi-value-editor'), null);
     assert.match([...host.querySelectorAll('details')].find(item => item.firstElementChild?.textContent === 'JavaScript').querySelector('pre').textContent, /pane\.checkbox/);
+    const previous = host.querySelector('gramlot-tab-container gramlot-tab-container');
     selectComponent('a', 'inputs.horizontalSlider');
-    await settle();
+    await until(() => !previous.isConnected);
     await openExamples('a');
+    await until(() => [...host.querySelectorAll('pre')].some(item => item.textContent.includes('pane.horizontalSlider')));
     assert.match([...host.querySelectorAll('details')].find(item => item.firstElementChild?.textContent === 'JavaScript').querySelector('pre').textContent, /pane\.horizontalSlider/);
 });
 
@@ -460,4 +472,16 @@ test('the icon draft preserves configured asset URLs and reports denied copy acc
         .find(control => control.getAttribute('aria-label') === 'Copy site_icons').click();
     await settle();
     assert.equal(app.data.getItem('a.icons.copyStatus'),'Copy failed');
+});
+
+test('a closed catalog waits for its own first visible frame', async t => {
+    const {window,observers} = await fixture(t,false);
+    const doc = window.document;
+    assert.equal(observers.size,2);
+    assert.equal(doc.querySelector('gramlot-tab-container'),null);
+    assert.equal(doc.querySelector('link[href$="catalog.css"]'),null);
+    observers.get(doc.querySelector('#a'))([{isIntersecting:true}]);
+    await until(() => doc.querySelector('#a gramlot-tab-container'));
+    assert.equal(doc.querySelector('#b gramlot-tab-container'),null);
+    assert.equal(doc.querySelectorAll('link[href$="catalog.css"]').length,1);
 });

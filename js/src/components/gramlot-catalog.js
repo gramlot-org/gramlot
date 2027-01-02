@@ -8,8 +8,9 @@ export const GramlotCatalog = defineComponent({
         #context;
         #revision = 0;
         #catalog;
+        #observer;
         #loadPreset = () => this.#catalog.loadIconPreset(this.#context.sourceNode,this.#context.sourceNode.rootBuilder.binding.gramlot._iconPresets);
-        disconnectedCallback() { ++this.#revision; this.ownerDocument.removeEventListener('gramlot:icon-theme',this.#loadPreset); }
+        disconnectedCallback() { ++this.#revision; this.#observer.disconnect(); this.ownerDocument.removeEventListener('gramlot:icon-theme',this.#loadPreset); }
         constructor() {
             super();
             const style = this.ownerDocument.createElement('style');
@@ -17,13 +18,22 @@ export const GramlotCatalog = defineComponent({
             this.shadowRoot.append(style);
         }
         setSourceContext(context) { this.#context = context; }
-        async connectedCallback() {
+        connectedCallback() {
+            const revision = ++this.#revision;
+            this.#observer = new this.ownerDocument.defaultView.IntersectionObserver(entries => {
+                if (revision !== this.#revision || !entries.some(entry => entry.isIntersecting)) return;
+                this.#observer.disconnect();
+                this.#open(revision);
+            });
+            this.#observer.observe(this);
+        }
+        async #open(revision) {
             const node = this.#context.sourceNode;
             if (!node.getAttr('datapath')) throw new TypeError('gramlotCatalog requires its own datapath');
-            const revision = ++this.#revision;
             const url = new URL('./authoring/catalog.js', import.meta.url);
             const catalog = await import(url.href);
             if (revision !== this.#revision || !this.isConnected) return;
+            catalog.loadStyles(this.ownerDocument);
             this.#catalog = catalog;
             this.ownerDocument.addEventListener('gramlot:icon-theme',this.#loadPreset);
             if (node.staticValue?.getNode('tabs')) { this.#loadPreset(); return; }

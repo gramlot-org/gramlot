@@ -32,6 +32,7 @@ test = ["genro-tytx[msgpack]", "pytest>=8"]
 artifacts = [
     "/src/gramlot/collections/*/",
     "/src/gramlot/resources/*.js",
+    "/src/gramlot/resources/authoring/**",
     "/src/gramlot/resources/components/*.js",
     "/src/gramlot/resources/runtime-notices.json",
     "/src/gramlot/resources/libraries.json",
@@ -53,6 +54,7 @@ include = [
     "/src/gramlot/resources/localization/localization.jsonl",
     "/src/gramlot/page/languages.json",
     "/src/gramlot/resources/*.js",
+    "/src/gramlot/resources/authoring/**",
     "/src/gramlot/resources/components/*.js",
     "/src/gramlot/resources/themes/*/*",
     "/src/gramlot/resources/assets/branding/*.svg",
