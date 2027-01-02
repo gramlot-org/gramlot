@@ -31,7 +31,11 @@ jobs:
           pip freeze > result/python.txt
           npm --prefix js ls --depth=0 > result/node.txt
           js/node_modules/.bin/playwright install chromium
-          PYTHONPATH=src node scripts/size350/measure.mjs
+      - name: Inventory mapped production bytes
+        run: node scripts/size350/inventory.mjs
+      - name: Test browser responses
+        if: always()
+        run: PYTHONPATH=src node scripts/size350/pages.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:
