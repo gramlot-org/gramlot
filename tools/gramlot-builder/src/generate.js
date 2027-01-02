@@ -1,5 +1,5 @@
 /** Prepare portable collection artifacts from JS definitions in an isolated directory. */
-import {readFile, writeFile, mkdir, readdir, realpath, rm} from 'node:fs/promises';
+import {readFile, writeFile, mkdir, readdir, realpath, rename} from 'node:fs/promises';
 import path from 'node:path';
 import {fileURLToPath, pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
@@ -77,12 +77,14 @@ async function sharedModuleLinks(coreEntry, sharedModules, manifest) {
             if (!libraries.has(specifier)) throw new Error(`The runtime does not share ${specifier}; import one of: ${[...libraries].join(', ')}`);
             return specifier;
         },
-        proxy(key) {
+        proxy(key, standard = false) {
             const names = Object.keys(sharedModules[key]);
             const named = names.filter(name => name !== 'default' && /^[A-Za-z_$][\w$]*$/.test(name));
             // A pure read per export lets esbuild drop the exports a collection does not use.
             return `import {sharedModules} from '@gramlot/gramlot';\n` +
-                `const read = name => sharedModules[${JSON.stringify(key)}][name];\n` +
+                `const api = sharedModules[${JSON.stringify(key)}]` +
+                (standard ? ' ?? await import("./implementation.js")' : '') +
+                ';\nconst read = name => api[name];\n' +
                 named.map(name => `export const ${name} = /* @__PURE__ */ read(${JSON.stringify(name)});\n`).join('') +
                 (names.includes('default') ? `export default /* @__PURE__ */ read('default');\n` : '');
         },
@@ -263,6 +265,10 @@ export async function generate(request) {
                 }
                 if(args.kind!=='entry-point' && args.namespace!=='collection-authoring') {
                     const key=shared.key(args.path,args.resolveDir);
+                    const dependency = byEntry.get(path.resolve(args.resolveDir,args.path));
+                    if (dependency && dependency !== row) {
+                        return {path:`@gramlot/collections/${encodeURIComponent(dependency.collection.name)}`,external:true};
+                    }
                     if(key) return {path:key,namespace:'shared-module'};
                 }
                 if(args.path==='markdown-it') return {path:'@gramlot/gramlot/markdown',external:true};
@@ -293,8 +299,8 @@ export async function generate(request) {
         if (!bundledKey) shared.verify(c.name,built.metafile,projectRoot);
         verifyStartup(c.name,built.metafile);
         if (bundledKey) {
-            await rm(path.join(assets,'modules'),{recursive:true,force:true});
-            await writeFile(path.join(assets,'collection.js'),shared.proxy(bundledKey));
+            await rename(path.join(assets,'collection.js'), path.join(assets,'implementation.js'));
+            await writeFile(path.join(assets,'collection.js'), shared.proxy(bundledKey, true));
         }
         const libraryNames = [...used].sort();
         if (libraryNames.length) {

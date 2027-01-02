@@ -183,6 +183,20 @@ await build({...runtimeOptions['gramlot-embed.js'], outfile:path('dist/gramlot-e
 
 // The minified runtime is served in deploy and in development without GRAMLOT_DEV=DEBUG.
 await build({...runtimeOptions['gramlot.min.js'], outfile: path('dist/gramlot.min.js')});
+// The HTTP entry needs only the routing keys. Do not retain descriptors,
+// serialized grammar or the synchronous component imports in its graph.
+const inventory = Object.fromEntries(bundledCollections.map(collection => [collection.name, {
+    tags: Object.keys(collection.toDocument().elements),
+    dependencies: collection.dependencies.map(item => item.name)
+}]));
+const pageOptions = runtimeOptions['gramlot.min.js'];
+await build({...pageOptions, outfile:path('dist/gramlot-page.js'), plugins:[...pageOptions.plugins, {
+    name:'page-inventory', setup(builder) {
+        builder.onLoad({filter:/[/\\]standard-modules\.js$/}, () => ({
+            contents:'export const standardModules = {}; export const pageInventory = ' + JSON.stringify(inventory)
+        }));
+    }
+}]});
 await writeFile(path('dist/gramlot.d.ts'), `${moduleDoc}\nexport * from '../src/index.d.ts';\n`);
 // Standalone startup and Worker integration now belong to gramlot-serverless.
 await rm(path('dist/standalone.js'), {force: true});
@@ -233,7 +247,7 @@ await copyFile(path('dist/gramlot.js'), path('../build/assets/gramlot.js'));
 await mkdir(path('../src/gramlot/resources/'), {recursive: true});
 // The Python server reads the manifest of third-party libraries from the same data (GC-325 §160).
 await writeFile(path('dist/libraries.json'), JSON.stringify(libraries, null, 2) + '\n');
-for (const name of ['gramlot.js', 'gramlot.min.js', 'gramlot-embed.js', 'gramlot-markdown.js', 'runtime-notices.json', 'libraries.json']) {
+for (const name of ['gramlot.js', 'gramlot.min.js', 'gramlot-page.js', 'gramlot-embed.js', 'gramlot-markdown.js', 'runtime-notices.json', 'libraries.json']) {
     await copyFile(path(`dist/${name}`), path(`../src/gramlot/resources/${name}`));
 }
 // The Python server serves the optional inspector for `gramlot.dev.openInspector` (amendment 11.124).

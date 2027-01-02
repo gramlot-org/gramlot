@@ -8,6 +8,8 @@ import {Gramlot} from './gramlot.js';
 import {LogicRegistry} from './binding/logic.js';
 import {ServerAdapter} from './server-adapter.js';
 import {bundledCollections} from './bundled-collections.js';
+import {pageInventory} from './standard-modules.js';
+import {PageCollections} from './page-collections.js';
 import {pageLoadingStyle} from './page-loading.js';
 
 export {pageLoadingStyle};
@@ -102,13 +104,16 @@ export class PageBootstrap {
             }
             const names = new Set();
             const bundled = new Map(bundledCollections.map(collection => [collection.name, collection]));
-            const collectionImports = (resources.collections ?? []).map(async record => {
+            const records = resources.collections ?? [];
+            for (const record of records) {
                 if (!record || typeof record !== 'object' || Object.keys(record).sort().join(',') !== 'buildId,name,url' ||
                         typeof record.name !== 'string' || typeof record.url !== 'string' ||
                         typeof record.buildId !== 'string' || !/^sha256:[0-9a-f]{64}$/.test(record.buildId) || names.has(record.name)) {
                     throw new TypeError('Invalid or duplicate collection bootstrap record');
                 }
                 names.add(record.name);
+            }
+            const load = async record => {
                 const {name,url,buildId} = record;
                 // The runtime carries this collection: its artifact reads it from the runtime.
                 if (bundled.has(name)) return bundled.get(name);
@@ -119,7 +124,12 @@ export class PageBootstrap {
                     throw new Error(`${name}: collection identity mismatch; expected ${buildId}, received ${module.buildId}`);
                 }
                 return module.default;
-            });
+            };
+            // Auxiliary JS and declared collections can use the synchronous
+            // builder before main. A plain server page waits for its Source.
+            const selective = pageInventory && !resources.js.length && records.length &&
+                records.every(({name}) => Object.hasOwn(pageInventory, name));
+            const collectionImports = selective ? [] : records.map(load);
             const result = await Promise.race([Promise.all([Promise.all(styles), Promise.all(collectionImports)]), closing]);
             if (closed) { this.#showPage(); return null; }
             const [,collections] = result;
@@ -129,6 +139,7 @@ export class PageBootstrap {
                 collections:[...(config.collections ?? []), ...collections]});
             window.removeEventListener('pagehide', pagehide);
             for (const collection of collections) collection.registerCommands(app);
+            if (selective) app.rpc.pageCollections = new PageCollections(pageInventory, records, load);
             window.gramlot = app;
             const disposed = new Promise(resolve => { app.abort.signal.addEventListener('abort', () => resolve(null)); });
             const entries = await Promise.race([this.importFiles(resources.js), disposed]);

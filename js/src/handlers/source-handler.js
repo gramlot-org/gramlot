@@ -21,9 +21,8 @@ let standardDocument;
 
 // Only the shipped component collections use this flat grammar. Keep the
 // Builder's base declarations, then replace whole elements in server order.
-function composeStandard() {
-    const document = GramlotBuilder._classCollection.toDocument();
-    for (const collection of standard) {
+function composeStandard(collections, document = GramlotBuilder._classCollection.toDocument()) {
+    for (const collection of collections) {
         const {grammar, elements, abstracts} = collection.toDocument();
         Object.assign(document.elements, elements);
         Object.assign(document.abstracts, abstracts);
@@ -47,6 +46,11 @@ export class SourceHandler extends Handler {
         this.logicRegistry = new LogicRegistry(gramlot, CORE_LOGIC_GROUPS);
         this.createPageBuilder = () => SourceHandler.pageBuilder(collections, nameSyntax);
         this.builder = this.createPageBuilder();
+        this.addCollections = additions => {
+            const [first, ...rest] = additions;
+            this.builder.loadGrammar(composeStandard(rest, first.toDocument()));
+            collections.push(...additions);
+        };
         this.builder.data.setItem('_gramlot.widgets.enum', new BagCbResolver({
             readOnly: true,
             callback: ({widget, property}) => enumChoices(
@@ -60,11 +64,11 @@ export class SourceHandler extends Handler {
     }
     /** Share the standard document, never a page's mutable Builder (GC-325 §165). */
     static pageBuilder(collections, nameSyntax) {
-        if (!standard.every((item, index) => collections[index] === item)) {
+        if (!standard.length || !standard.every((item, index) => collections[index] === item)) {
             return new GramlotBuilder(null, {collections, nameSyntax});
         }
         const builder = new GramlotBuilder(null, {nameSyntax});
-        standardDocument ??= composeStandard();
+        standardDocument ??= composeStandard(standard);
         builder.loadGrammar(standardDocument, {replace: true});
         for (const collection of collections.slice(standard.length)) builder.loadCollection(collection);
         return builder;
