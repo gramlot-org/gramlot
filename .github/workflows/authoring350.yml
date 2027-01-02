@@ -1,0 +1,65 @@
+name: Authoring boundary 350
+on:
+  push:
+    branches: [trial/350-authoring]
+permissions:
+  contents: read
+jobs:
+  ordinary:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Build candidate and record runtime identity
+        run: |
+          mkdir result
+          nohup setsid bash -c 'while true; do df -B1 --output=used . | tail -1 >> result/disk; sleep 2; done' >/dev/null 2>&1 &
+          npm --prefix js ci --ignore-scripts
+          npm --prefix tools/gramlot-builder install --ignore-scripts --package-lock=false
+          npm --prefix js run build
+          python -m pip install .
+          pip freeze > result/python.txt
+          npm --prefix js ls --depth=0 > result/node.txt
+          find js/dist -type f ! -path 'js/dist/authoring/*' -print0 | sort -z | xargs -0 sha256sum > result/baseline
+          cp js/dist/gramlot{,.min,-embed}.js result/
+          sha256sum result/*.js
+          gzip -6nc result/gramlot.min.js | wc -c
+      - name: Component descriptors, native controls and catalog
+        run: node --test js/tests/{authoring-boundary,catalog-manifest-examples,gramlot-catalog,navigation-list,welcome-pane}.test.js
+      - name: Introduce an extra MiB into executable examples and documentation
+        if: always()
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          import base64, random
+          payload=base64.b64encode(random.Random(350).randbytes(786432)).decode()
+          for collection in ['inputs','barcodes','buttons','charts']:
+              p=Path('js/authoring/'+collection+'.js')
+              text=p.read_text()
+              assert 'build(pane)' in text
+              p.write_text(text.replace('build(pane) {', 'build(pane) { pane.p("SENTINEL_350_CODE");',1)
+                   .replace('title: "', 'title: "SENTINEL_350_'+(payload if collection=='inputs' else '')+' ',1))
+          p=Path('js/src/components/catalog-notes.json')
+          p.write_text(p.read_text().replace('A bounded numeric range displayed horizontally.', 'SENTINEL_350_DOC'))
+          PY
+          node -e "import('./js/authoring/inputs.js').then(m=>require('node:assert')(JSON.stringify(m.default).length>1048576))"
+          npm --prefix js run build
+          sha256sum --quiet -c result/baseline
+          find js/dist -type f ! -path 'js/dist/authoring/*' -print0 | sort -z | xargs -0 sha256sum | diff result/baseline -
+      - name: Trace HTML, RPC, ordinary, declared and dynamic pages
+        if: always()
+        run: |
+          js/node_modules/.bin/playwright install chromium
+          PYTHONPATH=src node scripts/size350/pages.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: runtime-350
+          path: result
+          retention-days: 3
