@@ -382,3 +382,21 @@ def test_prepared_frame_grid_routes_view_store_to_grid():
     frame = builder.root.frameGrid(storepath='.rows', rowMode='attributes', viewStore='views')
     assert frame.grid.attr['viewStore'] == 'views'
     assert 'viewStore' not in frame.grid.parent_node.parent_node.attr
+
+
+def test_implicit_buttons_and_shipped_grammars_exclude_authoring_material():
+    from importlib.resources import files
+    from gramlot import GramlotBuilder
+
+    collections = files('gramlot') / 'collections'
+    standard = json.loads((collections / 'standard.json').read_text())
+    for name in ['buttons', *standard, 'barcodes', 'typst']:
+        grammar = json.loads((collections / (name + '.json')).read_text())
+        for component, spec in grammar['elements'].items():
+            assert spec['doc'] is None, component
+            assert 'examples' not in spec['_meta']['gramlot_component'], component
+    builder = GramlotBuilder()
+    builder.root.button('Start')
+    wire = builder.to_tytx()
+    assert 'Count button presses' not in wire
+    assert '"examples"' not in wire
