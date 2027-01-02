@@ -19,6 +19,34 @@ COLLECTION_IDS = {
 
 # Human explanations complement the executable parameter contract.
 DESCRIPTIONS = {
+ 'chartArea': "Shows how values change along an ordered category, filling the area under each line. chartView with chartType 'area'.",
+ 'chartBar': "Compares values across categories with vertical bars. chartView with chartType 'bar'.",
+ 'chartBar3D': "Shows a value for each pair of two dimensions as 3D columns. chartView with chartType 'bar3D'.",
+ 'chartBoxplot': "Shows the spread of each group with five statistics: minimum, quartiles, median and maximum. chartView with chartType 'boxplot'.",
+ 'chartCandlestick': "Shows the open, high, low and close of each period, as used for prices. chartView with chartType 'candlestick'.",
+ 'chartDonut': "Shows the share of each category in a total, as a ring. chartView with chartType 'donut'.",
+ 'chartFunnel': "Shows how a quantity shrinks through ordered stages. chartView with chartType 'funnel'.",
+ 'chartHeatmap': "Colours each cell of a grid of two categories by one measure. chartView with chartType 'heatmap'.",
+ 'chartHorizontalBar': "Compares values across categories with horizontal bars; suited to long category names. chartView with chartType 'horizontalBar'.",
+ 'chartLine': "Shows how values change along an ordered category, such as time. chartView with chartType 'line'.",
+ 'chartLine3D': "Shows values along two dimensions as lines in 3D space. chartView with chartType 'line3D'.",
+ 'chartLines3D': "Draws paths of coordinates on a 3D map. chartView with chartType 'lines3D'.",
+ 'chartMap': "Colours each territory of a GeoJSON map by one measure. chartView with chartType 'map'.",
+ 'chartMap3D': "Draws the territories of a GeoJSON map in 3D, one map per measure. chartView with chartType 'map3D'.",
+ 'chartMapBar3D': "Raises 3D columns on the territories of a GeoJSON map. chartView with chartType 'mapBar3D'.",
+ 'chartParallel': "Compares rows on several measures; each measure is a vertical axis, each row a line across them. chartView with chartType 'parallel'.",
+ 'chartPie': "Shows the share of each category in a total. chartView with chartType 'pie'.",
+ 'chartPolygons3D': "Draws polygons of coordinates as 3D shapes. chartView with chartType 'polygons3D'.",
+ 'chartRadar': "Compares items on several measures; each measure is an axis, each row a polygon. chartView with chartType 'radar'.",
+ 'chartSankey': "Shows flows between nodes; the width of each link is its value. chartView with chartType 'sankey'.",
+ 'chartScatter': "Shows each row as a point, to reveal relations and clusters. chartView with chartType 'scatter'.",
+ 'chartScatter3D': "Shows each row as a point in 3D space. chartView with chartType 'scatter3D'.",
+ 'chartStackedArea': "Shows the parts of a total along an ordered category, with the areas stacked. chartView with chartType 'stackedArea'.",
+ 'chartStackedBar': "Shows the parts of a total for each category, with the measures stacked in one bar. chartView with chartType 'stackedBar'.",
+ 'chartSunburst': "Shows a hierarchy as rings; the angle of each sector is the value. chartView with chartType 'sunburst'.",
+ 'chartSurface': "Shows a measured surface over a grid of two numeric dimensions. chartView with chartType 'surface'.",
+ 'chartTreemap': "Shows a hierarchy as nested rectangles whose area is the value. chartView with chartType 'treemap'.",
+
  'chartPane': 'Shared chart configuration, rendering surface and temporal playback over Data Bags.',
  'chartView': 'Engine adapter rendering the original rows and observing configuration and grid filters.',
  'chartFields': 'Store field discovery for the shared chart configuration controls.',
@@ -236,11 +264,10 @@ def render(collections=COLLECTIONS, document_id=345):
     docs = [(name, json.loads((ROOT / f'src/gramlot/collections/{name}.json').read_text())) for name in collections]
     entries = {key: (name, element) for name, doc in docs for key, element in doc['elements'].items()
                if element.get('_meta', {}).get('gramlot_component') is not None}
-    # One element per chart type (chartCandlestick, …): its description is the doc of its grammar element.
+    # One element per chart type (chartCandlestick, …).
     chart_types = tuple(key for key, (_, element) in entries.items()
                         if element.get('_meta', {}).get('render_tag', '').startswith('gramlot-chart-')
                         and key not in FAMILIES['Charts'])
-    descriptions = {**DESCRIPTIONS, **{key: entries[key][1]['doc'] for key in chart_types}}
     count = len(entries)
     out = [f"""# Widget and parameter reference
 
@@ -385,10 +412,10 @@ connects these controls to runnable lessons and screenshots.
             if key in ('dialog', 'floatingPane', 'framePane'):
                 guide, caption = '350-menus-toolbars-and-windows.md', 'Window and frame composition'
             heading = f'\n<a id="{stable[key]}"></a>\n<a id="gc-345-{key.lower()}"></a>\n### `{key}`\n'
-            out += [heading, descriptions[key],
+            out += [heading, DESCRIPTIONS[key],
                     f'\nCollection: **{name}**. Browser element: `{element["_meta"]["render_tag"]}`.\n',
                     f'[{caption}]({guide}).\n']
-            brief += [heading, f'Collection: {name}. {descriptions[key]}\n']
+            brief += [heading, f'Collection: {name}. {DESCRIPTIONS[key]}\n']
             if len(collections) == 1 and key == 'slider2d':
                 hint = """
 Bind `point` to a Bag with numeric `x` and `y`. Right and up are positive.
@@ -466,7 +493,7 @@ the return, which a new gesture can interrupt.
         name = collections[0]
         title, introduction, example, notes = COLLECTION_GUIDES[name]
         selection = '\n'.join(
-            f'- [`{key}`](#gc-{document_id}-{key.lower()}): {descriptions[key]}'
+            f'- [`{key}`](#gc-{document_id}-{key.lower()}): {DESCRIPTIONS[key]}'
             for key, (owner, _) in entries.items() if owner == name
         )
         manual_notes = re.sub(r'```[^\n]*\n.*?```',
@@ -567,7 +594,7 @@ def structural_reference(grammar, *, compact=False):
 
 def generated_documents():
     # Keep the runtime independent of the manual and of the examples repository.
-    # The browser adds descriptions supplied directly by active component grammars.
+    # Build inputs for optional, per-component guides.
     catalog = {'components': DESCRIPTIONS,
                'collections': {name: {'description': guide[1], 'example': guide[2]}
                                for name, guide in COLLECTION_GUIDES.items()}}
