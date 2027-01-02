@@ -42,12 +42,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Track changes to a title",
-              "source": "build(pane) {\n            const form = pane.div({form:true, datapath:'.record'});\n            form.textbox({value:'^.title', default:'Reading list', lbl:'Title', validate_notnull:true});\n            form.editingStatus();\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -2481,12 +2475,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Edit a title",
-              "source": "build(pane) {\n            pane.textbox({value:'^.title', default:'Reading list', lbl:'Title', live:true});\n            pane.p('^.title');\n        }"
-            }
-          ],
           "variants": [
             {
               "name": "search"
@@ -4951,12 +4939,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Toggle a button",
-              "source": "build(pane) {\n            pane.checkbox({value: '^.disabled', default: true, label: 'Disable button'});\n            pane.button('Continue', {disabled: '^.disabled'});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -7359,12 +7341,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Choose a delivery method",
-              "source": "build(pane) {\n            pane.radioButtonText({value:'^.delivery', default:'mail', values:'mail:Mail,pickup:Pickup', lbl:'Delivery'});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -9841,12 +9817,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Edit meeting notes",
-              "source": "build(pane) {\n            pane.textBoxArea({value:'^.notes', default:'Discuss the next edition.', lbl:'Notes', rows:3});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -12286,12 +12256,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Enter a masked value",
-              "source": "build(pane) {\n            pane.passwordbox({value:'^.entry', lbl:'Sample password', placeholder:'Try a sample value', reveal:true});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -14731,12 +14695,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Select a response",
-              "source": "build(pane) {\n            pane.radioButton({value:'^.accept', label:'Accept', group:'response'});\n            pane.radioButton({value:'^.decline', label:'Decline', group:'response'});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -17115,12 +17073,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Choose a swatch",
-              "source": "build(pane) {\n            pane.colorpicker({value:'^.ink', default:'#266853', lbl:'Ink'});\n            pane.div('Swatch', {background:'^.ink', height:'3rem', aria_label:'Selected color'});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -19696,12 +19648,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Adjust a number",
-              "source": "build(pane) {\n            pane.horizontalSlider({lbl: 'Volume', value: '^.volume', default: 40, min: 0, max: 100});\n            pane.numberTextBox({lbl: 'Volume', value: '^.volume', min: 0, max: 100});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -22278,12 +22224,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Adjust the volume",
-              "source": "build(pane) {\n            pane.verticalSlider({value:'^.setting', lbl:'Volume', min:0, max:100, default:35, showValue:true, height:'130px'});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -22776,16 +22716,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Move a point",
-              "source": "build(pane) {\n            pane.slider2d({lbl:'Position',point:'^.point'});\n            pane.p('^.point.x'); pane.p('^.point.y');\n        }"
-            },
-            {
-              "title": "Return to center",
-              "source": "build(pane) {\n            pane.slider2d({lbl:'Joystick',variant:'joystick',point:'^.stick',step:0.1,returnSpeed:8,returnEasing:'ease-out'});\n            pane.p('^.stick.x'); pane.p('^.stick.y');\n        }"
-            }
-          ],
           "variants": [
             {
               "name": "joystick"
@@ -25332,12 +25262,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Adjust the gain",
-              "source": "build(pane) {\n            pane.knob({value:'^.setting', lbl:'Gain', min:0, max:100, default:35, showValue:true});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -27772,12 +27696,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Adjust the rating",
-              "source": "build(pane) {\n            pane.starRating({value:'^.setting', lbl:'Rating', max:5, default:3});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -30402,12 +30320,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Edit a bounded quantity",
-              "source": "build(pane) {\n            pane.numberTextBox({value:'^.quantity', default:4, dtype:'L', min:1, max:12, lbl:'Quantity'});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -32960,12 +32872,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Choose a date",
-              "source": "build(pane) {\n            pane.dateTextBox({value:'^.day', lbl:'Appointment date'});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -35434,12 +35340,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Enter a start time",
-              "source": "build(pane) {\n            pane.timeTextBox({value:'^.opening', lbl:'Opening time'});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -37958,12 +37858,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Search the list of cities",
-              "source": "build(pane) {\n            pane.filteringSelect({value:'^.city', default:'to', values:'to:Turin,mi:Milan,ge:Genoa', lbl:'City'});\n        }"
-            }
-          ],
           "variants": [
             {
               "name": "search"
@@ -40440,12 +40334,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Filter local cities with a page callback",
-              "source": "build(pane) {\n            const {binding} = pane.rootBuilder;\n            if (!Object.hasOwn(binding.gramlot.logic, 'catalog_example_cities')) {\n                class Cities {\n                    search(node, query) {\n                        const cities = [{id:'to',name:'Turin'}, {id:'ge',name:'Genoa'}, {id:'mi',name:'Milan'}];\n                        const rows = cities.filter(city => '_id' in query ? city.id === query._id\n                            : city.name.toLowerCase().includes((query._querystring ?? '').toLowerCase()));\n                        return {rows, identifier:'id', caption:'name'};\n                    }\n                }\n                binding.logicRegistry.register(Cities,{group:'catalog_example_cities',resource:'gramlot:inputs'});\n            }\n            pane.callbackSelect({value:'^.city',callback:'catalog_example_cities.search',lbl:'City'});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -42975,12 +42863,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Choose or enter a city",
-              "source": "build(pane) {\n            pane.comboBox({value:'^.city', values:'Turin,Milan,Genoa', lbl:'City'});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -45780,12 +45662,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Search places through a page endpoint",
-              "source": "build(pane) {\n            pane.remoteSelect({value:'^.place', select_method:'searchPlaces', lbl:'Place'});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -48692,12 +48568,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Search a table provided by the page",
-              "source": "build(pane) {\n            pane.textbox({lbl:'Table', value:'^.table', placeholder:'package.table'});\n            pane.dbSelect({value:'^.record', table:'^.table', disabled:'^.table:=!{}', lbl:'Record'});\n            pane.p('Enter a table available to this page’s database selector.');\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -51548,12 +51418,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Search a table provided by the page",
-              "source": "build(pane) {\n            pane.textbox({lbl:'Table', value:'^.table', placeholder:'package.table'});\n            pane.dbComboBox({value:'^.record', table:'^.table', disabled:'^.table:=!{}', lbl:'Record'});\n            pane.p('Enter a table available to this page’s database selector.');\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -54228,12 +54092,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Select channels",
-              "source": "build(pane) {\n            pane.checkBoxText({value:'^.channels', default:'email', values:'email:Email,sms:SMS,post:Post', lbl:'Channels'});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -56651,12 +56509,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Pick a calendar day",
-              "source": "build(pane) {\n            pane.dateCalendar({value:'^.day', lbl:'Appointment'});\n            pane.dateTextBox({value:'^.day', lbl:'Selected date'});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,

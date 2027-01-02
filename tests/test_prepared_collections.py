@@ -394,7 +394,11 @@ def test_implicit_buttons_and_shipped_grammars_exclude_authoring_material():
         grammar = json.loads((collections / (name + '.json')).read_text())
         for component, spec in grammar['elements'].items():
             assert spec['doc'] is None, component
-            assert 'examples' not in spec['_meta']['gramlot_component'], component
+            meta = spec['_meta']
+            if 'data_element' in meta:
+                assert 'examples' not in meta, component
+            else:
+                assert 'examples' not in meta['gramlot_component'], component
     builder = GramlotBuilder()
     builder.root.button('Start')
     wire = builder.to_tytx()

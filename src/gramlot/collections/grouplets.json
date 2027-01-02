@@ -68,12 +68,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Compose a local detail block",
-              "source": "build(pane) {\n            const detail = pane.grouplet({datapath:'.detail'});\n            detail.textbox({lbl:'Title',value:'^.title',default:'First edition'});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false
@@ -358,12 +352,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Collapse a detail card",
-              "source": "build(pane) {\n            const card = pane.groupletCard({title:'Reading list',collapsible:true});\n            card.textbox({lbl:'Title',value:'^.title',default:'First edition'});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
