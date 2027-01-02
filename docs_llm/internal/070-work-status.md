@@ -9,7 +9,13 @@ and synchronizes a focused header with the Grid body. The initial scroll
 test alone passed before the fix. Focusing the off-screen third filter
 exposed the mismatch in Chromium and WebKit. Local checks covered both
 scroll directions, None and All, 48 PageStore and 241 JavaScript tests.
-These changes are separate from #430 (merged at 84f8cb69). Distribution
+Hosted trial 53301106871 (5e68adc9, 3m13s) passed 48 Python tests with
+23 subtests, 241 JS tests and the targeted Chromium and WebKit checks.
+Grid and chart snapshots came from that run. These changes are separate
+from #430 (merged at 84f8cb69). Its post-merge catalog run 53300979281
+timed out waiting for the search field. The checked Python catalog host
+does not serve the new authoring assets beside the HTTP entry. Verify the
+fixed image and authoring route before release. Distribution
 qualification and inclusion in a release remain separate decisions.
 
 <a id="gc-070-selective-350"></a>
