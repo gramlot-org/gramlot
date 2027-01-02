@@ -10,18 +10,6 @@ import {gridSearchStyles, gridSearchLabelStyle} from './grid-search-styles.js';
 
 /** FrameGrid's search slot. The collection view owns the accepted filter. */
 export const SearchBox = defineComponent({
-    examples:[{
-        title: "Filter inventory rows",
-        build(pane) {
-            for (const [key,title,count] of [['a','Postcards',12],['b','Letters',7]]) {
-                pane.dataSetter({destination_path:'.rows.'+key+'.title',value:title});
-                pane.dataSetter({destination_path:'.rows.'+key+'.count',value:count});
-            }
-            const frame = pane.frameGrid({storepath:'.rows',rowMode:'values',height:'180px'});
-            frame.toolbar.menuline({group:true}).searchBox({searchOn:'Item:title'});
-            frame.grid.struct().column({field:'title',name:'Item'});
-        }
-    }],
     name:'searchBox', tag:'gramlot-search-box', base:Container, sourceContext:true, mixins:[Labelbox],
     parameters:{lbl_position:{dtype:'T',default:'L',binding:'read'},searchLiteral:{dtype:'B',default:false,binding:'read'},searchHelp:{dtype:'B',default:false,binding:'read'},searchOn:{dtype:['B','T'], default:true, binding:'read'},
         searchTime:{dtype:'R', nullable:true, default:null, binding:'write'}},

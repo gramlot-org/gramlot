@@ -22,7 +22,7 @@ function annotation(parameter) {
 
 /** Compose effective metadata without invoking a DOM class factory. */
 export function defineComponent({
-    name, tag, base, extends: parent, _text = parent?._text, css, doc = null, mixins = [], parameters = {}, variants = [], examples = [],
+    name, tag, base, extends: parent, _text = parent?._text, css, mixins = [], parameters = {}, variants = [],
     subTags = parent?.subTags ?? '', presentationDefaults = parent?.presentationDefaults ?? [],
     dataScope = parent?.dataScope ?? false, command = parent?.command ?? false, childParameters = {},
     childParameterPattern = parent?.childParameterPattern ?? null, descendantParameters = {},
@@ -40,10 +40,6 @@ export function defineComponent({
     }
     if (css !== undefined && typeof css !== 'string') throw new TypeError('Component CSS must be text');
     if (childParameterPattern !== null && typeof childParameterPattern !== 'string') throw new TypeError('childParameterPattern must be regular expression text');
-    if (!Array.isArray(examples) || examples.some(example => !example ||
-        typeof example.title !== 'string' || !example.title.trim() || typeof example.build !== 'function')) {
-        throw new TypeError('Component examples must be a list of {title, build} entries');
-    }
     const effective = {...(parent ?? base).parameters};
     if (parent?.variants) delete effective.variant;
     for (const mixin of mixins) {
@@ -75,11 +71,10 @@ export function defineComponent({
         if (spec.required !== undefined && (spec.required !== true || Object.hasOwn(spec, 'default'))) throw new TypeError('A required component parameter is true and has no default');
     }
     const component = Object.freeze({name, tag, ...(parent ? {extends: parent} : {base}),
-        ...(css !== undefined ? {css} : {}), doc, subTags, presentationDefaults: Object.freeze([...presentationDefaults]),
+        ...(css !== undefined ? {css} : {}), subTags, presentationDefaults: Object.freeze([...presentationDefaults]),
         dataScope, command, mixins: Object.freeze([...mixins]),
         ...(variants.length ? {variants: freeze(structuredClone(variants))} : {}),
         labelbox: parent?.labelbox || mixins.some(mixin => mixin.labelbox === true),
-        examples: Object.freeze(examples.map(({title, build}) => Object.freeze({title, build}))),
         ...(_text ? {_text: freeze(structuredClone(_text))} : {}),
         parameters: freeze(structuredClone(effective)),
         childParameters: freeze(structuredClone({...parent?.childParameters, ...childParameters})),
@@ -153,7 +148,7 @@ export class ComponentCollection {
         return {document_format: {name: 'builder_grammar', version: '1.1'},
             grammar: {name: this.name, version: null, title: this.name, description: null},
             abstracts: {}, elements: Object.fromEntries(this.components.map(component => [component.name, {
-                doc: component.doc, sub_tags: component.subTags, parent_tags: null, inherits_from: null, ns: null,
+                doc: null, sub_tags: component.subTags, parent_tags: null, inherits_from: null, ns: null,
                 node_label: null, collection_key: null,
                 attributes: {parameters: [
                     // A parameter with `required: true` has no default: the Builders reject the element without it.
@@ -168,9 +163,6 @@ export class ComponentCollection {
                     'aria-label': {dtype: 'T', qualification: 'intl_str'},
                     // Positional content stays separate from keyword attributes, even after promotion.
                     ...(component._text ? {_text: structuredClone(component._text)} : {}),
-                    // Capture the authored method while preparing the grammar, before browser minification.
-                    ...(component.examples.length ? {examples:component.examples.map(({title, build}) =>
-                        ({title, source:build.toString()}))} : {}),
                     ...(component.variants ? {variants: structuredClone(component.variants.map(({css, ...metadata}) => metadata))} : {}),
                     presentationDefaults: [...component.presentationDefaults], dataScope: component.dataScope, command: component.command,
                     ...(Object.keys(component.childParameters).length ? {childParameters: structuredClone(component.childParameters)} : {}),

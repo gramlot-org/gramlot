@@ -5,13 +5,6 @@ import {loadLibrary} from '../libraries.js';
 /** Render text locally as a square QR image. Example: pane.qrCode(value="^.url", size=200) */
 export const QrCode = defineComponent({
     name: 'qrCode', tag: 'gramlot-qr-code', base: CodeImage,
-    examples: [{
-        title: 'Edit the link in a QR code',
-        build(pane) {
-            pane.textbox({value: '^.url', default: 'https://example.org/0123', lbl: 'URL', live: true});
-            pane.qrCode({value: '^.url'});
-        }
-    }],
     parameters: {
         value: {dtype: 'T', nullable: true, default: null, binding: 'read'},
         size: {dtype: 'L', default: 200, binding: 'read'}

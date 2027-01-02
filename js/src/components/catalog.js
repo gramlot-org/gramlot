@@ -8,4 +8,4 @@ import grid from './grid.js';
 import {GramlotCatalog} from './gramlot-catalog.js';
 export {GramlotCatalog};
 
-export default defineCollection({name:'catalog', dependencies:[layout,tree,grid,inputs,systools], css:[new URL('./catalog.css',import.meta.url)], components:[GramlotCatalog]});
+export default defineCollection({name:'catalog', dependencies:[layout,tree,grid,inputs,systools], components:[GramlotCatalog]});

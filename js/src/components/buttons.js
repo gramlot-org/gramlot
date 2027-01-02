@@ -196,21 +196,10 @@ Command.parameters = {
     disabled: {dtype: 'B', default: false, binding: 'read'},
     icon: {dtype: 'T', default: '', binding: 'read'}
 };
-export const Button = defineComponent({examples:[{
-        title: "Count button presses",
-        build(pane) {
-            pane.numberTextBox({lbl:'Count',value:'^.count',default:0,readonly:true});
-            pane.button('Add one',{action:"this.SET('.count', this.GET('.count') + 1)"});
-        }
-    }],
+export const Button = defineComponent({
     name: 'button', tag: 'gramlot-button', base: Command, _text: buttonCaption, variants: buttonVariants,
     command: true, subTags: '*', implementation: Base => class extends Base {}});
-export const ToggleButton = defineComponent({examples:[{
-        title: "Toggle a preference",
-        build(pane) {
-            pane.toggleButton('Pin item',{value:'^.pinned', default:false});
-        }
-    }],
+export const ToggleButton = defineComponent({
     name: 'toggleButton', tag: 'gramlot-toggle-button', base: Command, _text: buttonCaption, variants: buttonVariants,
     command: true, subTags: '*', parameters: {value: {dtype: 'B', default: false, binding: 'twoWay'},
         readonly: {dtype: 'B', default: false, binding: 'read'}},
@@ -238,15 +227,7 @@ export const ToggleButton = defineComponent({examples:[{
     }
 });
 
-export const Menu = defineComponent({examples:[{
-        title: "Choose a view",
-        build(pane) {
-            const bar = pane.menu({presentation:'bar'});
-            bar.menuline({caption:'List',action:"this.SET('.view','List')"});
-            bar.menuline({caption:'Cards',action:"this.SET('.view','Cards')"});
-            pane.p('^.view');
-        }
-    }],
+export const Menu = defineComponent({
     name:'menu',tag:'gramlot-menu',base:MenuContainer,
     subTags:'menuline,spacer,contentPane',parameters:{
         ...toolbarIconParameters,
@@ -261,15 +242,7 @@ export const Menu = defineComponent({examples:[{
         labelPosition:{dtype:'T',binding:'read',default:'beside',enum:['beside','below','tooltip']},icon_size:{dtype:'R',binding:'read',default:24},
         resolver:{dtype:'T',nullable:true},cacheTime:{dtype:'R',default:-1},sync:{dtype:'B',default:false}
     },implementation:Base=>class extends Base {}});
-export const MenuLine = defineComponent({examples:[{
-        title: "Run a named menu action",
-        build(pane) {
-            const bar = pane.menu({presentation:'bar'});
-            bar.menuline({caption:'List',action:"this.SET('.view','List')"});
-            bar.menuline({caption:'Cards',action:"this.SET('.view','Cards')"});
-            pane.p('^.view');
-        }
-    }],
+export const MenuLine = defineComponent({
     name:'menuline',tag:'gramlot-menu-line',base:Command,
     command:true,subTags:'*',parameters:{
         command:{dtype:'T',nullable:true},caption:{dtype:'T',qualification:'intl_str',nullable:true,binding:'read'},code:{dtype:'T',nullable:true},
@@ -280,16 +253,7 @@ export const MenuLine = defineComponent({examples:[{
         expandInBar:{dtype:'R',nullable:true},group:{dtype:'B',default:false},
         parameters:{annotation:{kind:'type',module:'builtins',name:'dict'},nullable:true},favorite:{dtype:'B',default:false}
     },implementation:menuLine});
-export const Spacer = defineComponent({examples:[{
-        title: "Separate toolbar commands",
-        build(pane) {
-            const bar = pane.menu({presentation:'bar'});
-            bar.menuline({caption:'List',action:"this.SET('.view','List')"});
-            bar.spacer({flex:1});
-            bar.menuline({caption:'Cards',action:"this.SET('.view','Cards')"});
-            pane.p('^.view');
-        }
-    }],
+export const Spacer = defineComponent({
     name:'spacer',tag:'gramlot-spacer',base:HTMLElement=>class extends HTMLElement {
     projectAttributes(attrs) {
         const rest=projectParameters(this,attrs),{size,flex}=this.parameters;
@@ -299,14 +263,7 @@ export const Spacer = defineComponent({examples:[{
         this.setAttribute('aria-hidden','true');return rest;
     }
 },parameters:{size:{dtype:'R',nullable:true},flex:{dtype:'R',nullable:true}},implementation:Base=>class extends Base {}});
-export const DropDownButton = defineComponent({examples:[{
-        title: "Choose an action",
-        build(pane) {
-            const menu = pane.dropDownButton('Actions').menu();
-            menu.menuline({caption:'Save draft',action:"this.SET('.status', 'Draft saved')"});
-            pane.p('^.status');
-        }
-    }],
+export const DropDownButton = defineComponent({
     name:'dropDownButton',tag:'gramlot-drop-down-button',base:Command, _text: buttonCaption, variants: buttonVariants,
     command:true,subTags:'*',parameters:{persist:{dtype:'B',default:false}},
     implementation:Base=>class extends Base {

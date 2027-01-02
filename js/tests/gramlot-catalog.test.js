@@ -15,14 +15,18 @@ import {defineCollection, defineComponent} from '../src/components/registry.js';
 import {Container} from '../src/components/container.js';
 
 const settle = () => new Promise(resolve => setTimeout(resolve,10));
-function fixture(t) {
+async function until(check) {
+    for (let i=0; i<200 && !check(); i++) await settle();
+    assert.ok(check(), 'Catalog did not finish loading the selected material');
+}
+async function fixture(t) {
     const {window} = new JSDOM('<main id="gramlot-root"></main>',{pretendToBeVisual:true});
     Object.defineProperty(window.document, 'fonts', {value:new window.EventTarget()});
     window.matchMedia = () => new window.EventTarget();
     window.ResizeObserver = class {observe() {} disconnect() {}};
     window.HTMLElement.prototype.showPopover = function() {};
     const extra = defineCollection({name:'demo',components:[defineComponent({
-        name:'sampleControl',tag:'gramlot-sample-control',doc:'Registered on the page.',base:Container,
+        name:'sampleControl',tag:'gramlot-sample-control',base:Container,
         css:':host{color:var(--demo-ink)}',variants:[{name:'customPreview',css:':host{background:var(--demo-background)}'}],
         implementation:Base => class extends Base { connectedCallback() { throw new Error('Untrusted preview'); } }
     })]});
@@ -34,11 +38,13 @@ function fixture(t) {
     builder.root.gramlotCatalog({node_label:'b',datapath:'b',id:'b'});
     app.src.startSource(builder.toTytx());
     t.after(() => {app.dispose();window.close();});
+    // Loading the catalog replaces its Source and therefore the original host.
+    await until(() => window.document.querySelector('#b gramlot-tab-container'));
     return {window,app,host:window.document.querySelector('#a')};
 }
 
 test('live page inventory, lazy dialects and a safe custom selection',async t => {
-    const {app,host} = fixture(t);
+    const {app,host} = await fixture(t);
     await settle();
     const store = app.data.getItem('a.components.store');
     assert.ok(store.getNode('demo').resolver);
@@ -48,6 +54,8 @@ test('live page inventory, lazy dialects and a safe custom selection',async t =>
     assert.ok(store.getNode('buttons.button',false));
     assert.ok(store.getNode('catalog.gramlotCatalog',false));
     assert.equal(store.getNode('html.dataController',false),null);
+    // A project supplies its own description outside the runtime descriptor.
+    store.getNode('demo.sampleControl',false).attr.description = 'Registered on the page.';
     app.data.setItem('a.components.selectedPath','demo.sampleControl');
     await settle();
     assert.match(host.textContent,/Registered on the page/);
@@ -58,14 +66,14 @@ test('live page inventory, lazy dialects and a safe custom selection',async t =>
     assert.match(host.querySelector('pre').textContent,/variant="customPreview"/);
     assert.ok(!host.querySelector('gramlot-sample-control'));
     app.data.setItem('a.components.selectedPath','buttons.button');
-    await settle();
+    await until(() => host.querySelector('gramlot-button[data-catalog-sample]'));
     assert.equal(host.querySelector('gramlot-button').parameters.variant,null);
     assert.doesNotMatch(host.querySelector('pre').textContent,/variant=/);
     assert.ok(!app.data.getItem('b.components.selectedPath'));
 });
 
 test('one catalog tab scopes the current search and leaves other instances alone', async t => {
-    const {app,host} = fixture(t);
+    const {app,host} = await fixture(t);
     await settle();
     const tabs = host.querySelector('gramlot-tab-container').shadowRoot;
     const buttons = [...tabs.querySelectorAll('[role=tab]')];
@@ -93,7 +101,7 @@ test('one catalog tab scopes the current search and leaves other instances alone
 });
 
 test('the tree and the preview use the same path for data writes, searches and clicks', async t => {
-    const {app,host} = fixture(t);
+    const {app,host} = await fixture(t);
     const widgetTree = host.querySelector('gramlot-tree');
     await settle();
     assert.equal(app.data.getItem('a.components.store').getNode('inputs').staticValue,null);
@@ -102,7 +110,7 @@ test('the tree and the preview use the same path for data writes, searches and c
     const item = widgetTree.shadowRoot.querySelector('[data-path="inputs.horizontalSlider"] .row');
     assert.ok(item);
     item.click();
-    await settle();
+    await until(() => host.textContent.includes('root.horizontalSlider'));
     assert.equal(app.data.getItem('a.components.selectedPath'),'inputs.horizontalSlider');
     assert.match(host.textContent,/root.horizontalSlider/);
     assert.ok(host.querySelector('gramlot-horizontal-slider[data-catalog-sample]'));
@@ -117,7 +125,7 @@ test('the tree and the preview use the same path for data writes, searches and c
 });
 
 test('clearing one component search preserves the other catalog', async t => {
-    const {app, host, window} = fixture(t);
+    const {app, host, window} = await fixture(t);
     await settle();
     const input = host.querySelector('input[placeholder="Search components"]');
     app.data.setItem('b.components.searchText', 'button');
@@ -132,7 +140,7 @@ test('clearing one component search preserves the other catalog', async t => {
 });
 
 test('icon grid uses registered names and both Phosphor styles with independent preview controls', async t => {
-    const {window,app,host} = fixture(t);
+    const {window,app,host} = await fixture(t);
     app.data.setItem('a.selectedPage','icons');
     await settle();
     const rows = app.data.getItem('a.icons.rows');
@@ -208,7 +216,7 @@ test('icon grid uses registered names and both Phosphor styles with independent 
 });
 
 test('widget drag is opt-in and uses the Visual Editor transfer contract',async t => {
-    const {app,host,window} = fixture(t);
+    const {app,host,window} = await fixture(t);
     const tree = host.querySelector('gramlot-tree');
     assert.equal(tree.parameters.draggable,true);
     assert.equal(window.document.querySelector('#b gramlot-tree').parameters.draggable,false);
@@ -224,13 +232,13 @@ test('widget drag is opt-in and uses the Visual Editor transfer contract',async 
 });
 
 test('a variant changes the same live widget and declaration and can return to Default',async t => {
-    const {app,window,host} = fixture(t);
+    const {app,window,host} = await fixture(t);
     const store = app.data.getItem('a.components.store');
     for (const tag of ['button','toggleButton','dropDownButton']) {
         const {variants,parameters} = app.src.builder.schema[tag]._meta.gramlot_component;
         const path = 'buttons.' + tag;
         app.data.setItem('a.components.selectedPath', path);
-        await settle();
+        await until(() => host.querySelector(app.src.builder.schema[tag]._meta.render_tag));
         const select = host.querySelector('select[aria-label="Variant"]');
         const live = host.querySelector(app.src.builder.schema[tag]._meta.render_tag);
         assert.ok(select);
@@ -269,10 +277,10 @@ test('a variant changes the same live widget and declaration and can return to D
 });
 
 test('CSS rows follow selection, variant and theme without constructing an untrusted widget', async t => {
-    const {app,window,host} = fixture(t);
+    const {app,window,host} = await fixture(t);
     const rows = () => app.data.getItem('a.components.preview.cssRows');
     app.data.setItem('a.components.selectedPath','grid.grid');
-    await settle();
+    await until(() => rows()?.getNode('--gramlot-grid-row-height'));
     assert.ok(rows().getNode('--gramlot-grid-row-height'));
     app.data.setItem('a.components.selectedPath','demo.sampleControl');
     await settle();
@@ -293,11 +301,11 @@ test('CSS rows follow selection, variant and theme without constructing an untru
 });
 
 test('descriptor examples switch live fragments, share bound values and isolate catalogs', async t => {
-    const {app,window,host} = fixture(t);
+    const {app,window,host} = await fixture(t);
     const selectComponent = (id, tag) => app.data.setItem(id + '.components.selectedPath', tag);
     selectComponent('a', 'systools.multiValueEditor');
     selectComponent('b', 'systools.multiValueEditor');
-    await settle();
+    await until(() => host.querySelector('gramlot-tab-container gramlot-tab-container'));
     const tabs = host.querySelector('gramlot-tab-container gramlot-tab-container');
     const pages = [...tabs.shadowRoot.querySelectorAll('[role=tab]')];
     assert.deepEqual(pages.map(page => page.textContent.trim()), ['Reference','Examples','Test']);
@@ -346,9 +354,9 @@ test('descriptor examples switch live fragments, share bound values and isolate 
 });
 
 test('the widget test edits property groups and keeps the reference sample separate', async t => {
-    const {app,window,host} = fixture(t);
+    const {app,window,host} = await fixture(t);
     app.data.setItem('a.components.selectedPath','systools.multiValueEditor');
-    await settle();
+    await until(() => host.textContent.includes('Properties'));
     const sections = [...host.querySelectorAll('summary')].map(node => node.textContent);
     for (const name of ['Description','Preview','Properties','CSS variables']) assert.ok(sections.includes(name));
     assert.ok(!sections.includes('Examples'));
@@ -390,7 +398,7 @@ test('the widget test edits property groups and keeps the reference sample separ
 });
 
 test('picking site icons updates custom rows, sector states and the copied configuration', async t => {
-    const {app,window,host} = fixture(t);
+    const {app,window,host} = await fixture(t);
     app.data.setItem('a.selectedPage','icons');
     await settle();
     const grid = host.querySelector('gramlot-grid').shadowRoot;
@@ -444,7 +452,7 @@ test('the icon draft preserves configured asset URLs and reports denied copy acc
     assert.deepEqual(JSON.parse(iconDraftText(value,registry,doc).slice('site_icons = '.length)),
         {sets:['sport'],names:['bus'],assets:{crest:'assets/crest.svg'}});
     doc.defaultView.close();
-    const {app,host} = fixture(t);
+    const {app,host} = await fixture(t);
     app.data.setItem('a.selectedPage','icons');
     await settle();
     app.utl.inout.copyText = async () => { throw new Error('Permission denied'); };

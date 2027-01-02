@@ -1,3 +1,4 @@
+import recipes from '../authoring/buttons.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
@@ -156,7 +157,7 @@ test('an action text from Data is refused', () => {
 });
 
 test('the catalogue examples build', async t => {
-    for (const example of NavigationList.examples) {
+    for (const example of recipes.navigationList.examples) {
         const {window, errors} = await mount(t, root => example.build(root.div({datapath:'example'})));
         const list = window.document.querySelector('gramlot-navigation-list');
         assert.equal(list.shadowRoot.querySelectorAll('button').length, 2, example.title);

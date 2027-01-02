@@ -1,3 +1,4 @@
+import recipes from '../authoring/layout.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
@@ -50,7 +51,7 @@ test('the catalog example displays the project key in its own Data scope', async
     const app = new Gramlot({element:root, transport:false, collections:[layout]});
     t.after(() => {app.dispose(); window.close();});
     const builder = new GramlotBuilder(null, {collections:[layout]});
-    WelcomePane.examples[0].build(builder.root);
+    recipes.welcomePane.examples[0].build(builder.root);
     app.src.startSource(builder.toTytx());
     await settle();
     const list = root.querySelector('gramlot-navigation-list');

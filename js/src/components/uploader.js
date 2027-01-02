@@ -50,14 +50,6 @@ function sizeText(bytes, locale) {
 }
 
 export const Uploader = defineComponent({
-    examples:[{
-        title: "Queue a file locally",
-        build(pane) {
-            pane.dataSetter({destination_path:'.queue',value:new Bag()});
-            pane.uploader({storepath:'.queue',operation:'receive',autoUpload:false,manualUpload:false,
-                caption:'Choose a sample file'});
-        }
-    }],
     name:'uploader', tag:'gramlot-uploader', base:Container, sourceContext:true,
     parameters:{operation:{dtype:'T'}, storepath:{dtype:'T'}, contextPath:{dtype:'T',nullable:true,default:null}, accept:{dtype:'T', default:'', binding:'read'},
         multiple:{dtype:'B', default:false, binding:'read'}, autoUpload:{dtype:'B', default:true, binding:'read'},

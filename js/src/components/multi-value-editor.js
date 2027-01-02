@@ -133,31 +133,11 @@ function row(pane, spec, attributes, group) {
 
 export const MultiValueEditor = defineComponent({
     name:'multiValueEditor', tag:'gramlot-multi-value-editor', base:Container, sourceContext:true, subTags:'*',
-    doc:'Edit scalar values of a flat Bag or attributes of a Data node.',
     parameters:{
         storepath:{dtype:'T',required:true},
         rowMode:{dtype:'T',default:'values',enum:['values','attributes']},
         fields:{dtype:'X',nullable:true,default:null,binding:'read'}
     },
-    examples: [
-        {
-            title: 'Edit button attributes',
-            build(pane) {
-                pane.button('Add a book', {
-                    title: '^.button?title', default_title: 'Add to the reading list',
-                    disabled: '^.button?disabled', default_disabled: false
-                });
-                pane.multiValueEditor({storepath: '.button', rowMode: 'attributes'});
-            }
-        },
-        {
-            title: 'Edit counter values',
-            build(pane) {
-                pane.numberTextBox({lbl: 'Count', value: '^.counter.count', default: 12});
-                pane.multiValueEditor({storepath: '.counter'});
-            }
-        }
-    ],
     implementation:Base => class extends Base {
         #context;
         #types = new Map();

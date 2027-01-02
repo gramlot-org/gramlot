@@ -10,27 +10,6 @@ import {cssVariable} from '../renderer/attributes.js';
 const TEXT_FIELDS = ['title', 'description', 'icon', 'icon_color'];
 
 export const NavigationList = defineComponent({
-    examples:[{
-        title: "Launch a tool",
-        build(pane) {
-            pane.dataSetter({destination_path:'.tools.editor',value:null,title:'Page editor',
-                description:'Change the layout and the text of a page',icon:'edit',icon_color:'#2f6fde'});
-            pane.dataSetter({destination_path:'.tools.data',value:null,title:'Data browser',
-                description:'Read the tables of the application',icon:'database',icon_color:'#1f8a5b'});
-            pane.navigationList({storepath:'.tools',aria_label:'Tools',
-                action:"this.SET('.opened', item.getAttr('title'))"});
-            pane.p('^.opened');
-        }
-    },{
-        title: "Choose a settings section",
-        build(pane) {
-            pane.dataSetter({destination_path:'.sections.account',value:null,title:'Account',icon:'user'});
-            pane.dataSetter({destination_path:'.sections.language',value:null,title:'Language',
-                description:'Text and formats',icon:'settings'});
-            pane.navigationList({storepath:'.sections',selectedPath:'^.section',aria_label:'Settings'});
-            pane.p('^.section');
-        }
-    }],
     name: 'navigationList', tag: 'gramlot-navigation-list', base: Container, sourceContext: true,
     parameters: {
         storepath: {dtype: 'T', required: true},
