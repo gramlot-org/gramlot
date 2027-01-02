@@ -76,7 +76,7 @@ export default {
             pane.chartView({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',chartType:'line',captionField:'week',valueFields:'visits'});
         }
     }]},
-    chartArea: {doc: "Shows how values change along an ordered category, filling the area under each line. chartView with chartType 'area'.", examples: [{
+    chartArea: {examples: [{
         title: "Compare weekly activity",
         build(pane) {
             const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];
@@ -92,7 +92,7 @@ export default {
             pane.chartArea({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'week',measures:'visits,orders'});
         }
     }]},
-    chartBar: {doc: "Compares values across categories with vertical bars. chartView with chartType 'bar'.", examples: [{
+    chartBar: {examples: [{
         title: "Compare weekly activity",
         build(pane) {
             const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];
@@ -108,7 +108,7 @@ export default {
             pane.chartBar({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'week',measures:'visits,orders'});
         }
     }]},
-    chartBar3D: {doc: "Shows a value for each pair of two dimensions as 3D columns. chartView with chartType 'bar3D'.", examples: [{
+    chartBar3D: {examples: [{
         title: "Compare readings at four coordinates",
         build(pane) {
             const records = [{x:0,y:0,depth:2},{x:1,y:0,depth:5},{x:0,y:1,depth:6},{x:1,y:1,depth:3}];
@@ -122,7 +122,7 @@ export default {
             pane.chartBar3D({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'x',secondCaptionField:'y',measures:'depth'});
         }
     }]},
-    chartBoxplot: {doc: "Shows the spread of each group with five statistics: minimum, quartiles, median and maximum. chartView with chartType 'boxplot'.", examples: [{
+    chartBoxplot: {examples: [{
         title: "Compare distributions by group",
         build(pane) {
             const records = [{group:'A',min:2,q1:4,median:6,q3:7,max:11},{group:'B',min:1,q1:3,median:5,q3:8,max:10}];
@@ -138,7 +138,7 @@ export default {
             pane.chartBoxplot({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'group',min:'min',q1:'q1',median:'median',q3:'q3',max:'max'});
         }
     }]},
-    chartCandlestick: {doc: "Shows the open, high, low and close of each period, as used for prices. chartView with chartType 'candlestick'.", examples: [{
+    chartCandlestick: {examples: [{
         title: "Inspect daily opening and closing values",
         build(pane) {
             const records = [{day:'Mon',open:8,high:12,low:7,close:10},{day:'Tue',open:10,high:13,low:9,close:11}];
@@ -154,7 +154,7 @@ export default {
             pane.chartCandlestick({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'day',open:'open',high:'high',low:'low',close:'close'});
         }
     }]},
-    chartDonut: {doc: "Shows the share of each category in a total, as a ring. chartView with chartType 'donut'.", examples: [{
+    chartDonut: {examples: [{
         title: "Compare attendance by session",
         build(pane) {
             const records = [{session:'Morning',attendees:38},{session:'Afternoon',attendees:26},{session:'Evening',attendees:17}];
@@ -168,7 +168,7 @@ export default {
             pane.chartDonut({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'session',measure:'attendees'});
         }
     }]},
-    chartFunnel: {doc: "Shows how a quantity shrinks through ordered stages. chartView with chartType 'funnel'.", examples: [{
+    chartFunnel: {examples: [{
         title: "Compare attendance by session",
         build(pane) {
             const records = [{session:'Morning',attendees:38},{session:'Afternoon',attendees:26},{session:'Evening',attendees:17}];
@@ -182,7 +182,7 @@ export default {
             pane.chartFunnel({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'session',measure:'attendees'});
         }
     }]},
-    chartHeatmap: {doc: "Colours each cell of a grid of two categories by one measure. chartView with chartType 'heatmap'.", examples: [{
+    chartHeatmap: {examples: [{
         title: "Compare readings at four coordinates",
         build(pane) {
             const records = [{x:0,y:0,depth:2},{x:1,y:0,depth:5},{x:0,y:1,depth:6},{x:1,y:1,depth:3}];
@@ -196,7 +196,7 @@ export default {
             pane.chartHeatmap({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'x',secondCaptionField:'y',measure:'depth'});
         }
     }]},
-    chartHorizontalBar: {doc: "Compares values across categories with horizontal bars; suited to long category names. chartView with chartType 'horizontalBar'.", examples: [{
+    chartHorizontalBar: {examples: [{
         title: "Compare weekly activity",
         build(pane) {
             const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];
@@ -212,7 +212,7 @@ export default {
             pane.chartHorizontalBar({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'week',measures:'visits,orders'});
         }
     }]},
-    chartLine: {doc: "Shows how values change along an ordered category, such as time. chartView with chartType 'line'.", examples: [{
+    chartLine: {examples: [{
         title: "Compare weekly activity",
         build(pane) {
             const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];
@@ -228,7 +228,7 @@ export default {
             pane.chartLine({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'week',measures:'visits,orders'});
         }
     }]},
-    chartLine3D: {doc: "Shows values along two dimensions as lines in 3D space. chartView with chartType 'line3D'.", examples: [{
+    chartLine3D: {examples: [{
         title: "Compare readings at four coordinates",
         build(pane) {
             const records = [{x:0,y:0,depth:2},{x:1,y:0,depth:5},{x:0,y:1,depth:6},{x:1,y:1,depth:3}];
@@ -242,7 +242,7 @@ export default {
             pane.chartLine3D({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'x',secondCaptionField:'y',measures:'depth'});
         }
     }]},
-    chartLines3D: {doc: "Draws paths of coordinates on a 3D map. chartView with chartType 'lines3D'.", examples: [{
+    chartLines3D: {examples: [{
         title: "Draw survey geometry",
         build(pane) {
             const territories = {type:'FeatureCollection',features:['West','East'].map((name,x)=>({
@@ -262,7 +262,7 @@ export default {
             pane.chartLines3D({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'name',geometryField:'coordinates',geoJSON:'^.geography.territories',measures:'count'});
         }
     }]},
-    chartMap: {doc: "Colours each territory of a GeoJSON map by one measure. chartView with chartType 'map'.", examples: [{
+    chartMap: {examples: [{
         title: "Compare two local territories",
         build(pane) {
             const territories = {type:'FeatureCollection',features:['West','East'].map((name,x)=>({
@@ -282,7 +282,7 @@ export default {
             pane.chartMap({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'region',geoJSON:'^.geography.territories',mapValueField:'visits',mapLabelField:'region'});
         }
     }]},
-    chartMap3D: {doc: "Draws the territories of a GeoJSON map in 3D, one map per measure. chartView with chartType 'map3D'.", examples: [{
+    chartMap3D: {examples: [{
         title: "Compare two local territories",
         build(pane) {
             const territories = {type:'FeatureCollection',features:['West','East'].map((name,x)=>({
@@ -302,7 +302,7 @@ export default {
             pane.chartMap3D({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'region',geoJSON:'^.geography.territories',measures:'visits'});
         }
     }]},
-    chartMapBar3D: {doc: "Raises 3D columns on the territories of a GeoJSON map. chartView with chartType 'mapBar3D'.", examples: [{
+    chartMapBar3D: {examples: [{
         title: "Compare two local territories",
         build(pane) {
             const territories = {type:'FeatureCollection',features:['West','East'].map((name,x)=>({
@@ -322,7 +322,7 @@ export default {
             pane.chartMapBar3D({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'region',geoJSON:'^.geography.territories',measures:'visits'});
         }
     }]},
-    chartParallel: {doc: "Compares rows on several measures; each measure is a vertical axis, each row a line across them. chartView with chartType 'parallel'.", examples: [{
+    chartParallel: {examples: [{
         title: "Compare weekly activity",
         build(pane) {
             const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];
@@ -338,7 +338,7 @@ export default {
             pane.chartParallel({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'week',measures:'visits,orders'});
         }
     }]},
-    chartPie: {doc: "Shows the share of each category in a total. chartView with chartType 'pie'.", examples: [{
+    chartPie: {examples: [{
         title: "Compare attendance by session",
         build(pane) {
             const records = [{session:'Morning',attendees:38},{session:'Afternoon',attendees:26},{session:'Evening',attendees:17}];
@@ -352,7 +352,7 @@ export default {
             pane.chartPie({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'session',measure:'attendees'});
         }
     }]},
-    chartPolygons3D: {doc: "Draws polygons of coordinates as 3D shapes. chartView with chartType 'polygons3D'.", examples: [{
+    chartPolygons3D: {examples: [{
         title: "Draw survey geometry",
         build(pane) {
             const records = [{name:'Survey A',coordinates:[[[0,0],[1,0],[1,1],[0,1],[0,0]]],count:8}];
@@ -366,7 +366,7 @@ export default {
             pane.chartPolygons3D({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'name',geometryField:'coordinates',measures:'count'});
         }
     }]},
-    chartRadar: {doc: "Compares items on several measures; each measure is an axis, each row a polygon. chartView with chartType 'radar'.", examples: [{
+    chartRadar: {examples: [{
         title: "Compare weekly activity",
         build(pane) {
             const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];
@@ -382,7 +382,7 @@ export default {
             pane.chartRadar({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'week',measures:'visits,orders'});
         }
     }]},
-    chartSankey: {doc: "Shows flows between nodes; the width of each link is its value. chartView with chartType 'sankey'.", examples: [{
+    chartSankey: {examples: [{
         title: "Trace incoming material",
         build(pane) {
             const records = [{source:'Mill',target:'Depot',tons:20},{source:'Depot',target:'North',tons:8},{source:'Depot',target:'South',tons:12}];
@@ -396,7 +396,7 @@ export default {
             pane.chartSankey({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'source',secondCaptionField:'target',measure:'tons'});
         }
     }]},
-    chartScatter: {doc: "Shows each row as a point, to reveal relations and clusters. chartView with chartType 'scatter'.", examples: [{
+    chartScatter: {examples: [{
         title: "Plot measurements by distance",
         build(pane) {
             const records = [{distance:1,depth:4},{distance:3,depth:9},{distance:5,depth:6}];
@@ -410,7 +410,7 @@ export default {
             pane.chartScatter({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'distance',measures:'depth'});
         }
     }]},
-    chartScatter3D: {doc: "Shows each row as a point in 3D space. chartView with chartType 'scatter3D'.", examples: [{
+    chartScatter3D: {examples: [{
         title: "Compare readings at four coordinates",
         build(pane) {
             const records = [{x:0,y:0,depth:2},{x:1,y:0,depth:5},{x:0,y:1,depth:6},{x:1,y:1,depth:3}];
@@ -424,7 +424,7 @@ export default {
             pane.chartScatter3D({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'x',secondCaptionField:'y',measures:'depth'});
         }
     }]},
-    chartStackedArea: {doc: "Shows the parts of a total along an ordered category, with the areas stacked. chartView with chartType 'stackedArea'.", examples: [{
+    chartStackedArea: {examples: [{
         title: "Compare weekly activity",
         build(pane) {
             const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];
@@ -440,7 +440,7 @@ export default {
             pane.chartStackedArea({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'week',measures:'visits,orders'});
         }
     }]},
-    chartStackedBar: {doc: "Shows the parts of a total for each category, with the measures stacked in one bar. chartView with chartType 'stackedBar'.", examples: [{
+    chartStackedBar: {examples: [{
         title: "Compare weekly activity",
         build(pane) {
             const records = [{week:'Week 1',visits:32,orders:7}, {week:'Week 2',visits:48,orders:11}, {week:'Week 3',visits:41,orders:9}];
@@ -456,7 +456,7 @@ export default {
             pane.chartStackedBar({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'week',measures:'visits,orders'});
         }
     }]},
-    chartSunburst: {doc: "Shows a hierarchy as rings; the angle of each sector is the value. chartView with chartType 'sunburst'.", examples: [{
+    chartSunburst: {examples: [{
         title: "Explore a collection by shelf",
         build(pane) {
             pane.dataSetter({destination_path:'.shelves.fiction',value:null,caption:'Fiction'});
@@ -468,7 +468,7 @@ export default {
             pane.chartSunburst({seriesOptions:'^.series',storepath:'.shelves',rowMode:'attributes',captionField:'caption',measure:'books',height:'230px'});
         }
     }]},
-    chartSurface: {doc: "Shows a measured surface over a grid of two numeric dimensions. chartView with chartType 'surface'.", examples: [{
+    chartSurface: {examples: [{
         title: "Compare readings at four coordinates",
         build(pane) {
             const records = [{x:0,y:0,depth:2},{x:1,y:0,depth:5},{x:0,y:1,depth:6},{x:1,y:1,depth:3}];
@@ -482,7 +482,7 @@ export default {
             pane.chartSurface({seriesOptions:'^.series',storepath:'.rows',rowMode:'values',height:'230px',captionField:'x',secondCaptionField:'y',measures:'depth'});
         }
     }]},
-    chartTreemap: {doc: "Shows a hierarchy as nested rectangles whose area is the value. chartView with chartType 'treemap'.", examples: [{
+    chartTreemap: {examples: [{
         title: "Explore a collection by shelf",
         build(pane) {
             pane.dataSetter({destination_path:'.shelves.fiction',value:null,caption:'Fiction'});
