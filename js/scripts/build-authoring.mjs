@@ -16,7 +16,10 @@ for (const file of (await readdir(docs)).sort()) {
     const markdown = await readFile(resolve(docs,file),'utf8');
     for (const section of markdown.split(/^<a id="gc-\d+-\d+"><\/a>/m)) {
         const heading = /^### `(\w+)`$/m.exec(section);
-        if (heading) guides.set(heading[1],section.slice(heading.index).trim());
+        if (!heading || !section.includes('Collection: **')) continue;
+        const name = heading[1];
+        if (guides.has(name)) throw new Error('Duplicate component guide for '+name);
+        guides.set(name,section.slice(heading.index).trim());
     }
 }
 

@@ -9,7 +9,7 @@ ROOT = Path(__file__).resolve().parents[1]
 DECLARED = tuple(json.loads((ROOT / 'src/gramlot/collections/declared.json').read_text()))
 COLLECTIONS = ('inputs', 'buttons', 'layout', 'tree', 'editors', 'typst', 'uploads', 'grid', 'chat', 'grouplets', 'charts', 'audio', 'drawing', 'catalog', 'systools', 'barcodes')
 from widget_reference_content import COLLECTION_GUIDES, GRID_HIERARCHY_GUIDE
-from widget_manual_content import COLLECTION_EXPLANATIONS
+from widget_manual_content import CATALOG_HOSTING, COLLECTION_EXPLANATIONS
 from widget_coverage import COVERAGE, behavior_sections, coverage_documents
 
 COLLECTION_IDS = {
@@ -497,6 +497,8 @@ the return, which a new gesture can interrupt.
                'Constraints include enum, qualification, target and annotations. '
                'Tables describe component contracts; ordinary Source/CSS attributes are shared.\n',
                *out[1 + len(docs):]]
+        if name == 'catalog':
+            header += CATALOG_HOSTING + '\n\n'
         brief = [header, *brief[1:]]
         if name == "grid":
             editing = explanation.index('### Viewport outputs and editing events')

@@ -16,6 +16,9 @@ test('ordinary descriptors, declaration grammars and production bundles exclude 
         for (const component of collection.components) {
             assert.ok(!Object.hasOwn(component, 'examples'), component.name);
             assert.ok(!Object.hasOwn(component, 'doc'), component.name);
+            const file = '../dist/authoring/v1/'+collection.name+'/'+component.name+'.json';
+            const guide = JSON.parse(readFileSync(new URL(file,import.meta.url),'utf8'));
+            markers.push(guide.doc,...guide.examples.map(example => example.title));
             const declaration = elements[component.name];
             assert.equal(declaration.doc, null);
             assert.ok(!Object.hasOwn(declaration._meta.gramlot_component, 'examples'));
@@ -29,7 +32,7 @@ test('ordinary descriptors, declaration grammars and production bundles exclude 
         }
     }
     for (const file of ['gramlot.js','gramlot.min.js','gramlot-embed.js','standard-grammar.js',
-        'standard-collections.js','declared-collections.js','components/typst/assets/collection.js',
+        'authoring/catalog.js','standard-collections.js','declared-collections.js','components/typst/assets/collection.js',
         'components/barcodes/assets/collection.js']) {
         const source = readFileSync(new URL('../dist/'+file, import.meta.url), 'utf8');
         for (const marker of markers) assert.equal(source.includes(marker), false, file+' contains '+marker);

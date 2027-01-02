@@ -159,7 +159,7 @@ mapping applies to `aria_label`. A binding remains a binding, and
 `aria-labelledby` and `aria-describedby` still refer to element IDs.
 This metadata does not translate strings at runtime.
 
-Public component descriptors declare an ordered `examples` list. Give each example a title and a JavaScript `build(pane)` method that constructs Gramlot Source in the supplied pane. Use relative bindings so different instances can run independently. The catalog displays the method and mounts the selected example when the reader opens **Examples**. Examples that use a page service should identify that service before the action that needs it.
+Keep guides and executable recipes outside the runtime descriptor. For shipped components, maintain the ordered `examples` list in the collection’s authoring module. Give each example a title and a JavaScript `build(pane)` method that constructs Gramlot Source in the supplied pane. Use relative bindings so different instances can run independently. The catalog displays the method and mounts the selected example when the reader opens **Examples**. Examples that use a page service should identify that service before the action that needs it.
 
 ```javascript
 import {

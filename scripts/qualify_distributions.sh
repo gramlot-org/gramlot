@@ -19,6 +19,10 @@ npm=$(tar -xzOf dist/*.tgz package/dist/gramlot.js | sha256sum | cut -d' ' -f1)
 test "$fresh" = "$wheel"
 test "$fresh" = "$npm"
 unzip -l dist/*.whl gramlot/py.typed >/dev/null
+for name in catalog.js catalog.css v1/inputs/horizontalSlider.json v1/inputs/horizontalSlider.js; do
+  unzip -p dist/*.whl "gramlot/resources/authoring/$name" | cmp - "js/dist/authoring/$name"
+  tar -xzOf dist/*.tgz "package/dist/authoring/$name" | cmp - "js/dist/authoring/$name"
+done
 for name in themes/gramlot-base/theme.css assets/branding/svg/gramlot-logo-primary.svg; do
   unzip -l dist/*.whl "gramlot/resources/$name" >/dev/null
   tar -tzf dist/*.tgz "package/$name" >/dev/null

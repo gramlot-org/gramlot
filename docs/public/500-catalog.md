@@ -15,6 +15,14 @@ Give the catalog a height and an independent Data address. Read or set `catalog.
 
 ## Select a component or an icon
 
+A host offering Catalog mounts the packaged `authoring/` directory beside
+the browser runtime, using the same origin and version. Include it explicitly
+for offline authoring. A hidden Catalog waits until visible before loading
+its interface and stylesheet. Selecting a shipped component reads only its
+JSON guide, including example titles and source. **Examples** and **Test**
+load that component's trusted module when needed. Source text is never evaluated.
+Serve JSON as `application/json` and JavaScript with a module-compatible MIME type.
+
 Choose **HTML**, **SVG** or **Gramlot** in the tab strip. Gramlot starts selected and lists the active collections. Switching
 roots keeps the search text and clears the previous selection. Try searching
 for `circle` and selecting SVG to see the shape and its declaration.
@@ -40,7 +48,7 @@ Widgets that need a host or parent can show a declaration until a suitable examp
 
 Each public Gramlot widget has an **Examples** tab between **Reference** and **Test**. Opening it mounts the selected recipe. Open **JavaScript** to see its source. For a service-backed widget such as Terminal, the page must provide the named service to complete the interaction.
 For `systools.multiValueEditor`, change the button attributes or edit the shared counter.
-Each recipe edits its own local Data. Component descriptors supply the ordered
+Each recipe edits its own local Data. The separate authoring module supplies the ordered
 `examples` list. Each entry has a `title` and a `build(pane)` method that declares
 the live Source using relative bindings and field defaults.
 
@@ -95,7 +103,7 @@ Collection: **catalog**. Browser element: `gramlot-catalog`.
 **Composition.** Reference groups description, preview, properties and CSS variables into independent disclosures. Test edits local widget parameters by group with multiValueEditor and renders an available recipe. Icons lists the 131 base names by group and subgroup under base, the topical views under sectors, and the site selection and page-owned images under custom. Each leaf shows the full Gramlot name. The toolbar searches names and switches the entire grid between Light and Dark. The Options drawer has four expandable sections. Icon and Icon hover set color, size and opacity. Icon box and Icon box hover set fill, border visibility, stroke color and corner radius. The Hover switch holds the hover preview.
 
 
-**Limits and lifecycle.** The Examples tab before Test runs the selected descriptor recipe in its own Data scope and shows its JavaScript source. Each standard Gramlot name has a Phosphor Regular and a Phosphor Fill preview. Page-registered images appear in the Original column. Preview controls apply inside this icon grid.
+**Limits and lifecycle.** The Examples tab before Test runs the selected authoring recipe in its own Data scope and shows its JavaScript source. Each standard Gramlot name has a Phosphor Regular and a Phosphor Fill preview. Page-registered images appear in the Original column. Preview controls apply inside this icon grid.
 
 | Specific parameter | Type | Default | Binding | Constraints |
 | --- | --- | --- | --- | --- |
