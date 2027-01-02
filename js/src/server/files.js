@@ -12,6 +12,7 @@ import {fileURLToPath} from 'node:url';
 
 /** The themes folder of the installed core (the `themes` folder of the npm package). */
 export const THEMES = fileURLToPath(new URL('../../themes/', import.meta.url));
+export const AUTHORING = fileURLToPath(new URL('../../dist/authoring/', import.meta.url));
 
 /** Whether `filename` is `folder` or below it. */
 export const inside = (filename, folder) => {

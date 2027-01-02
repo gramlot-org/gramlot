@@ -2,10 +2,15 @@ name: Publish catalog bundle
 on:
   push:
     branches: [main, develop]
-  # A change to this workflow is qualified on its pull request. That run
-  # builds and verifies the bundle, but does not publish it.
+  # Exercise the installed Catalog before integration, without publishing.
   pull_request:
-    paths: [.github/workflows/catalog-bundle.yml]
+    paths:
+      - .github/workflows/catalog-bundle.yml
+      - js/scripts/build-authoring.mjs
+      - js/src/catalogue-scope.js
+      - js/src/components/gramlot-catalog.js
+      - js/src/components/authoring/**
+      - src/gramlot/server/gramlot_server.py
 
 permissions:
   contents: read

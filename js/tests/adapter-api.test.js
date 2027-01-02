@@ -137,7 +137,11 @@ test('themeFile is a file of the core themes of every server', () => folder(asyn
         ['GramlotFileServer', new GramlotFileServer(root)]]) {
         const theme = await server.themeFile('/themes/gramlot-base/theme.css');
         assert.deepEqual(theme.split('/').slice(-3), ['themes', 'gramlot-base', 'theme.css'], name);
-        for (const path of ['/themes/missing.css', '/themes/../gramlot.js', '/themes/gramlot-base', '/theme/x.css',
+        for (const asset of ['catalog.js', 'catalog.css', 'v1/inputs/horizontalSlider.json', 'v1/inputs/horizontalSlider.js']) {
+            assert.ok(await server.themeFile('/themes/authoring/' + asset), asset);
+        }
+        for (const path of ['/themes/authoring/../gramlot.js', '/themes/authoring/',
+            '/themes/missing.css', '/themes/../gramlot.js', '/themes/gramlot-base', '/theme/x.css',
             '/themes/a\0.css']) {
             assert.equal(await server.themeFile(path), null, `${name} ${path}`);
         }

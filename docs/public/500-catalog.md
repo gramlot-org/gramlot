@@ -15,9 +15,10 @@ Give the catalog a height and an independent Data address. Read or set `catalog.
 
 ## Select a component or an icon
 
-A host offering Catalog mounts the packaged `authoring/` directory beside
-the browser runtime, using the same origin and version. Include it explicitly
-for offline authoring. A hidden Catalog waits until visible before loading
+Python and Node serve the packaged `authoring/` directory at
+`/themes/authoring/` under the page's mount prefix. Standalone hosts
+offering Catalog mount it beside the browser runtime on the same origin
+and version. Include it explicitly for offline authoring. A hidden Catalog waits until visible before loading
 its interface and stylesheet. Selecting a shipped component reads only its
 JSON guide, including example titles and source. **Examples** and **Test**
 load that component's trusted module when needed. Source text is never evaluated.

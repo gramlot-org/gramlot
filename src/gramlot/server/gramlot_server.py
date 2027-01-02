@@ -691,11 +691,13 @@ class GramlotServer:
 
     def theme_file(self, path):
         """The file of the URL path ``path`` (``/themes/<path>``, mount prefix removed,
-        percent-decoded) when its real path is a file inside the themes folder of the core
-        (``gramlot/resources/themes``), else ``None`` (GC-230 §145). The adapter adds the HTTP
+        percent-decoded) when its real path is a file inside the requested packaged folder
+        (themes or authoring), else ``None`` (GC-230 §145). The adapter adds the HTTP
         part (methods, media types, headers)."""
         if not path.startswith("/themes/"):
             return None
+        if path.startswith("/themes/authoring/"):
+            return file_below(THEMES.parent / "authoring", path.removeprefix("/themes/authoring/"))
         return file_below(THEMES, path.removeprefix("/themes/"))
 
     def register_page(self, cls, *, owner, path):

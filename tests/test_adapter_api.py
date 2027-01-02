@@ -128,7 +128,10 @@ class FileTests(Folder):
                 theme = server.theme_file("/themes/gramlot-base/theme.css")
                 self.assertEqual(theme.parts[-3:], ("themes", "gramlot-base", "theme.css"))
                 self.assertTrue(theme.is_file())
-                for path in ("/themes/missing.css", "/themes/../gramlot.js", "/themes/gramlot-base", "/theme/x.css",
+                for asset in ("catalog.js", "catalog.css", "v1/inputs/horizontalSlider.json", "v1/inputs/horizontalSlider.js"):
+                    self.assertTrue(server.theme_file("/themes/authoring/" + asset).is_file())
+                for path in ("/themes/authoring/../themes/gramlot-base/theme.css", "/themes/authoring/",
+                             "/themes/missing.css", "/themes/../gramlot.js", "/themes/gramlot-base", "/theme/x.css",
                              "/themes/a\x00.css"):
                     with self.subTest(server=name, path=path):
                         self.assertIsNone(server.theme_file(path))
