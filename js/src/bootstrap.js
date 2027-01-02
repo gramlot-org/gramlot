@@ -9,6 +9,7 @@ import {LogicRegistry} from './binding/logic.js';
 import {ServerAdapter} from './server-adapter.js';
 import {bundledCollections} from './bundled-collections.js';
 import {pageInventory} from './standard-modules.js';
+import {prepareMessages} from './page-resources.js';
 import {PageCollections} from './page-collections.js';
 import {pageLoadingStyle} from './page-loading.js';
 
@@ -156,6 +157,7 @@ export class PageBootstrap {
             for (const collection of collections) collection.register(window);
             app = new Gramlot({...config, document, serverAdapter:this.serverAdapter,
                 collections:[...(config.collections ?? []), ...collections]});
+            await prepareMessages(document,collections.map(item=>item.name));
             window.removeEventListener('pagehide', pagehide);
             for (const collection of collections) collection.registerCommands(app);
             if (selective) app.rpc.pageCollections = new PageCollections(pageInventory, records, load);
@@ -166,6 +168,7 @@ export class PageBootstrap {
             LogicRegistry.check(entries);
             for (const {logicClass,group,resource} of entries) app.src.logicRegistry.register(logicClass,{group,resource});
             await app.start();
+            await app.dom._themeReady();
             this.#watchStartupCalls(app);
             return app;
         } catch(error) {

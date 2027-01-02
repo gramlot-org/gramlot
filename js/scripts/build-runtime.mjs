@@ -10,6 +10,7 @@ import {showcaseThemes} from '../src/showcase-themes.js';
 import {buttonOpacity,stateSheet} from '../src/theme-states.js';
 import {antColors, paletteStylesheet, surfaceVariables, antPalettes} from '../src/ant-palette.js';
 import {typstInputs} from './build-typst.mjs';
+import {pageResources} from './page-resources.mjs';
 import {build} from 'esbuild';
 import {mkdir, copyFile, cp, readFile, readdir, writeFile, rm} from 'node:fs/promises';
 import {dirname, resolve} from 'node:path';
@@ -191,7 +192,8 @@ await build({...runtimeOptions['gramlot.min.js'], outfile: path('dist/gramlot.mi
 // The HTTP entry needs only the routing keys. Do not retain descriptors,
 // serialized grammar or the synchronous component imports in its graph.
 const pageOptions = runtimeOptions['gramlot.min.js'];
-await build({...pageOptions, outfile:path('dist/gramlot-page.js'), plugins:[...pageOptions.plugins, {
+await build({...pageOptions, outfile:path('dist/gramlot-page.js'), plugins:[...pageOptions.plugins,
+    await pageResources(path,{themeTokens,appearanceStyles,paletteStyles,showcaseStyles,themeProfiles}), {
     name:'page-inventory', setup(builder) {
         builder.onLoad({filter:/[/\\]standard-modules\.js$/}, () => ({
             contents:'export const standardModules = {}; export const pageInventory = ' + JSON.stringify(inventory)

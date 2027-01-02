@@ -122,7 +122,7 @@ export function styleSheet(theme,values,root) {
     for (const [key,value] of Object.entries(theme.icons)) {
         if (value && root) tokens.push('--gramlot-comp-icon-image-'+key+':url('+JSON.stringify(root+'gramlot-index/phosphor/'+value+'.svg')+')');
     }
-    return (values.palette === 'default' ? theme.css : '') +
+    return (values.palette === 'default' ? (Object.hasOwn(showcaseStyles,theme.name) ? showcaseStyles[theme.name] : theme.css) : '') +
         (tokens.length ? '\n:root{'+tokens.join(';')+'}' : '') +
         (values.motion ? '' : '\n*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}');
 }

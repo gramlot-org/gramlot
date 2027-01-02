@@ -16,6 +16,7 @@ export class DomHandler extends Handler {
     setFrameAppearance(appearance) { this.#theme.setFrameAppearance(appearance); }
     /** Connect the common index settings to this document and its owned pages. */
     loginStyle(resolve, save) { return this.#theme.loginStyle(resolve, save); }
+    _themeReady() { return this.#theme.ready; }
     mountIndexTheme(path) { return this.#theme.mount(path); }
 
     /** Size controls for the input device without rebuilding the page. */
