@@ -130,6 +130,19 @@ jobs:
         run: npm --prefix tools/gramlot-builder install --ignore-scripts --package-lock=false
       - name: Build browser resources
         run: npm --prefix js run build
+      - name: Measure browser assets without a serialized grammar
+        run: |
+          mkdir result
+          test ! -f js/dist/standard-grammar.js
+          cp js/dist/gramlot{,.min,-embed}.js result/
+          wc -c result/*.js
+          sha256sum result/*.js
+          npm --prefix js ls --depth=0 > result/node.txt
+      - uses: actions/upload-artifact@v4
+        with:
+          name: runtime-080
+          path: gramlot/result/
+          retention-days: 3
       - name: Install Python package and test dependencies
         run: |
           python -m pip install '.[test,localization]'
@@ -164,6 +177,18 @@ jobs:
           entry="$PWD/js/node_modules/playwright/index.mjs"
           echo "PLAYWRIGHT_ENTRY=$entry" >> "$GITHUB_ENV"
           echo "CHROMIUM=$(node --input-type=module -e "const {chromium} = await import('$entry'); console.log(chromium.executablePath())")" >> "$GITHUB_ENV"
+      - name: Measure 28 cold and repeated page openings
+        run: |
+          pip freeze > result/python.txt
+          PYTHONPATH=src node scripts/size350/pages.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pages-080
+          path: |
+            gramlot/result/pages.json
+            gramlot/result/python.txt
+          retention-days: 3
       - name: Browser check of binding, strict CSP and iframe srcdoc in Chromium
         run: node scripts/verify_binding_browser.mjs "$PLAYWRIGHT_ENTRY" chromium
       - name: Browser check of binding, strict CSP and iframe srcdoc in WebKit
