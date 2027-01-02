@@ -15,7 +15,11 @@ try {
         try {
             for (const [language,server] of servers) {
                 const page = await browser.newPage();
-                const requests = [], errors = [];
+                const requests = [], errors = [], authoring = [];
+                page.on('request', request => {
+                    const path = new URL(request.url()).pathname;
+                    if (path.includes('/authoring/')) authoring.push(path);
+                });
                 page.on('request', request => requests.push(new URL(request.url()).pathname));
                 page.on('pageerror', error => errors.push(error.message));
                 await page.goto(server.url+'/minimal');
@@ -77,7 +81,29 @@ try {
                 assert.equal(await page.evaluate(()=>window.gramlot.data.getItem('test.palette')),'green');
                 assert.equal(assets().filter(name=>name==='paletteStyles-green.css').length,1);
                 assert.deepEqual(errors,[]);
+                assert.deepEqual(authoring, []);
                 await page.close();
+
+                const demo = await browser.newPage();
+                demo.on('pageerror', error => { console.error(error); errors.push(error.message); });
+                demo.on('response', response => {
+                    const path = new URL(response.url()).pathname;
+                    if (path.includes('/authoring/')) authoring.push(path);
+                    if (!response.ok()) console.error(path, response.status());
+                });
+                await demo.goto(server.url+'/catalog');
+                const catalog = demo.locator('gramlot-catalog');
+                await catalog.getByRole('searchbox',{name:'Search components'}).fill('horizontalSlider');
+                const slider = '/themes/authoring/v1/inputs/horizontalSlider';
+                await catalog.getByRole('treeitem',{name:'horizontalSlider',exact:true}).first().click();
+                await catalog.getByText('A bounded numeric range displayed horizontally.',{exact:false}).first().waitFor();
+                assert.deepEqual(authoring.sort(), ['/themes/authoring/catalog.css','/themes/authoring/catalog.js',slider+'.json']);
+                await catalog.getByRole('tab',{name:'Examples',exact:true}).click();
+                await catalog.locator('gramlot-horizontal-slider').first().waitFor();
+                assert.deepEqual(authoring.slice(3), [slider+'.js']);
+                assert.deepEqual(errors,[]);
+                console.log(engine,language,'Catalog, guide and example on demand');
+                await demo.close();
             }
         } finally { await browser.close(); }
     }

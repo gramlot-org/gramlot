@@ -1,8 +1,12 @@
 import {HtmlBuilder} from '@genrojs/builders';
 
-// Resolve against the runtime asset, including when the catalog component
-// itself comes from a content-addressed collection directory.
-export function catalogModule() { return new URL('./authoring/catalog.js', import.meta.url); }
+// Hosted pages expose packaged resources at the server's mount prefix.
+// Standalone distributions keep authoring next to the runtime module.
+export function catalogModule(doc) {
+    const root = doc.documentElement.getAttribute('data-gramlot-theme-root');
+    return root === null ? new URL('./authoring/catalog.js', import.meta.url)
+        : new URL(root + 'authoring/catalog.js', doc.baseURI);
+}
 
 const htmlTags = new Set(Object.entries(new HtmlBuilder().schema)
     .filter(([, info]) => !info._meta?.data_element && !info._meta?.subbuilder && !info._meta?.container)

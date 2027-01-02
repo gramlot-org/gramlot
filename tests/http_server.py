@@ -68,7 +68,8 @@ class Handler(BaseHTTPRequestHandler):
             filename = gramlot.theme_file(path) or gramlot.companion_file(path)
             if filename is None:
                 return self.reply(404, "Not found")
-            return self.reply(200, filename.read_bytes(), MEDIA_TYPES.get(suffix, "application/octet-stream"))
+            kind = "application/json" if suffix == ".json" else MEDIA_TYPES.get(suffix, "application/octet-stream")
+            return self.reply(200, filename.read_bytes(), kind)
         if path in (gramlot.rpc_url, gramlot.close_url):
             if self.command != "POST":
                 return self.reply(405, "Method not allowed", headers=[("Allow", "POST")])

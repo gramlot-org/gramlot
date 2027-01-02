@@ -73,7 +73,7 @@ async function nodeHost(pages, {prefix = '', csp = null, pageTtl} = {}) {
                 if (collection !== null) return reply(200, collection, kind ?? 'application/octet-stream');
                 const filename = await server.themeFile(path) ?? await server.companionFile(path);
                 if (!filename) return reply(404, 'Not found');
-                return reply(200, await readFile(filename), kind ?? 'application/octet-stream');
+                return reply(200, await readFile(filename), extname(path) === '.json' ? 'application/json' : kind ?? 'application/octet-stream');
             }
             if ([server.rpcUrl, server.closeUrl].includes(path)) {
                 if (request.method !== 'POST') return reply(405, 'Method not allowed', undefined, {Allow: 'POST'});

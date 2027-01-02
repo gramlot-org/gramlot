@@ -31,7 +31,7 @@ export const GramlotCatalog = defineComponent({
         async #open(revision) {
             const node = this.#context.sourceNode;
             if (!node.getAttr('datapath')) throw new TypeError('gramlotCatalog requires its own datapath');
-            const url = catalogModule();
+            const url = catalogModule(this.ownerDocument);
             const catalog = await import(url.href);
             if (revision !== this.#revision || !this.isConnected) return;
             catalog.loadStyles(this.ownerDocument);

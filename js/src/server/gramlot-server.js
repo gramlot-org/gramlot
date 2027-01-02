@@ -492,12 +492,14 @@ export class GramlotServer {
     }
 
     /** The file of the URL path `path` (`/themes/<path>`, mount prefix removed, percent-decoded) when
-     * its real path is a file inside the themes folder of the installed core (the `themes` folder of
-     * the npm package), else null (GC-230 §145). The adapter adds the HTTP part (methods, media types,
+     * its real path is a file inside the requested packaged folder (themes or authoring), else null (GC-230 §145). The adapter adds the HTTP part (methods, media types,
      * headers). Node.js and Bun only: a Worker has no files and does not call it. */
     async themeFile(path) {
         if (!path.startsWith('/themes/')) return null;
-        const {THEMES, fileBelow} = await import(NODE_FILES);
+        const {THEMES, AUTHORING, fileBelow} = await import(NODE_FILES);
+        if (path.startsWith('/themes/authoring/')) {
+            return fileBelow(AUTHORING, path.slice('/themes/authoring/'.length));
+        }
         return fileBelow(THEMES, path.slice('/themes/'.length));
     }
 
