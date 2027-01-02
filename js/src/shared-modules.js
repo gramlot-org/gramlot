@@ -73,6 +73,7 @@ import * as gridSearchModule from './components/grid-search.js';
 import * as controlMessages from './components/control-messages.js';
 import * as contentMessages from './components/content-messages.js';
 import * as editorMessages from './components/editor-messages.js';
+import * as chartMessages from './components/chart-messages.js';
 import * as gridMessages from './components/grid-messages.js';
 import * as navigationMessages from './components/navigation-messages.js';
 import * as uploadMessages from './components/upload-messages.js';
@@ -90,6 +91,7 @@ export const sharedModules = Object.freeze({
     './components/control-messages.js': controlMessages,
     './components/content-messages.js': contentMessages,
     './components/editor-messages.js': editorMessages,
+    './components/chart-messages.js': chartMessages,
     './components/grid-messages.js': gridMessages,
     './components/navigation-messages.js': navigationMessages,
     './components/upload-messages.js': uploadMessages,

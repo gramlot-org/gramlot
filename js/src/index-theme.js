@@ -1,5 +1,6 @@
 import {Bag} from '@genrojs/bag';
 import {adjustments, allowed, catalogue, geometry, geometryDefaults, panel, styleSheet} from './application-style.js';
+import {prepareStyles} from './page-resources.js';
 import {themeDirectory} from './theme.js';
 import {applyFocusRing, focusDefaults, validFocus} from './focus-ring.js';
 import {stylingDefaults, stylingStyles} from './styling.js';
@@ -274,9 +275,17 @@ export class PageTheme {
         else link.setAttribute('media', media);
     }
     #apply(values) {
-        const {themeName, theme, appearance, palette, density} = values;
         // Project only declared settings. Frame messages also carry protocol fields.
         this.#current = Object.fromEntries(keys.map(key => [key, values[key]]));
+        const current = this.#current;
+        const loading = prepareStyles(this.#document,current);
+        this.ready = loading?.then(() => {
+            if (this.#current === current && !this.#app.abort.signal.aborted) this.#paint(current);
+        });
+        if (!loading) this.#paint(current);
+    }
+    #paint(values) {
+        const {themeName, theme, appearance, palette, density} = values;
         const html = this.#document.documentElement;
         html.removeAttribute('data-gramlot-loading-theme');
         applyFocusRing(html, this.#current);

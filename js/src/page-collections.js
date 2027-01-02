@@ -1,3 +1,4 @@
+import {prepareMessages} from './page-resources.js';
 import {SourceBag} from '@genrojs/builders';
 
 // Component ownership is compiled from the same definitions as the prepared
@@ -50,7 +51,10 @@ export class PageCollections {
         };
         visit(source);
         if (!needed.size) return;
-        const collections = await Promise.all([...needed].map(name => this.#request(name)));
+        const [collections] = await Promise.all([
+            Promise.all([...needed].map(name => this.#request(name))),
+            prepareMessages(app.src.renderer.destination.ownerDocument,needed)
+        ]);
         if (app.abort.signal.aborted) throw app.abort.signal.reason;
         // A concurrent answer may already have activated part of this graph.
         app._activateCollections(collections.filter(item => !app.getCollection(item.name)));
