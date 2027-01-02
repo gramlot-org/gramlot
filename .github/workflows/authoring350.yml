@@ -28,6 +28,7 @@ jobs:
           npm --prefix js ls --depth=0 > result/node.txt
           sha256sum js/dist/gramlot*.js > result/sha
           cp js/dist/gramlot-page.js result/
+          git ls-files src/gramlot/collections | grep /assets/collection.js | sed s,collection.js,implementation.js, | xargs git add -N
           git diff --binary -- src/gramlot/collections > result/prepared.patch
           js/node_modules/.bin/playwright install --with-deps chromium
       - name: Exercise served pages
