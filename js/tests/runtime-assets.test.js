@@ -30,7 +30,7 @@ test('gramlotDev: unset, YES and DEBUG; any other value is a TypeError', () => {
 });
 
 test('runtimeAsset: the readable runtime with DEBUG, the minified one otherwise', () => {
-    for (const [value, name] of [[undefined, 'gramlot.min.js'], ['YES', 'gramlot.min.js'], ['DEBUG', 'gramlot.js']]) {
+    for (const [value, name] of [[undefined, 'gramlot-page.js'], ['YES', 'gramlot-page.js'], ['DEBUG', 'gramlot.js']]) {
         withDev(value, () => {
             assert.ok(runtimeAsset() instanceof URL);
             assert.equal(basename(fileURLToPath(runtimeAsset())), name);

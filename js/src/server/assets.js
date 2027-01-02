@@ -20,13 +20,13 @@ export function gramlotDev() {
     return value;
 }
 
-const RUNTIME_ASSETS = ['gramlot.js', 'gramlot.min.js', 'gramlot-embed.js', 'gramlot-markdown.js', 'runtime-notices.json'];
+const RUNTIME_ASSETS = ['gramlot.js', 'gramlot.min.js', 'gramlot-page.js', 'gramlot-embed.js', 'gramlot-markdown.js', 'runtime-notices.json'];
 
 /** URL of a packaged browser asset in dist: a file: URL from npm (read with fs.readFile).
  * Without a name, the runtime to serve at the runtime URL: gramlot.js when
  * GRAMLOT_DEV=DEBUG, gramlot.min.js otherwise. Another name throws a TypeError. */
 export function runtimeAsset(name = null) {
-    if (name === null) name = gramlotDev() === 'DEBUG' ? 'gramlot.js' : 'gramlot.min.js';
+    if (name === null) name = gramlotDev() === 'DEBUG' ? 'gramlot.js' : 'gramlot-page.js';
     if (!RUNTIME_ASSETS.includes(name)) throw new TypeError(`Unknown Gramlot runtime asset: ${name}`);
     return new URL(`../../dist/${name}`, import.meta.url);
 }

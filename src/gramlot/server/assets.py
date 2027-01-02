@@ -17,11 +17,11 @@ def runtime_asset(name=None):
     """Return a packaged browser asset; never fall back to another checkout.
 
     Without a name, the runtime to serve at the runtime URL: ``gramlot.js`` when
-    ``GRAMLOT_DEV=DEBUG``, ``gramlot.min.js`` otherwise.
+    ``GRAMLOT_DEV=DEBUG``, ``gramlot-page.js`` otherwise.
     """
     if name is None:
-        name = "gramlot.js" if gramlot_dev() == "DEBUG" else "gramlot.min.js"
-    if name not in {"gramlot.js", "gramlot.min.js", "gramlot-embed.js", "gramlot-markdown.js", "gramlot-tools-inspector.js",
+        name = "gramlot.js" if gramlot_dev() == "DEBUG" else "gramlot-page.js"
+    if name not in {"gramlot.js", "gramlot.min.js", "gramlot-page.js", "gramlot-embed.js", "gramlot-markdown.js", "gramlot-tools-inspector.js",
                     "runtime-notices.json"}:
         raise ValueError(f"Unknown Gramlot runtime asset: {name}")
     asset = files("gramlot").joinpath("resources", name)
