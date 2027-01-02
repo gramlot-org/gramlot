@@ -1,20 +1,45 @@
 /** The prepared grammar of the standard collections (GC-325 §165). */
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {standardGrammar} from '../dist/standard-grammar.js';
+import {dependencyOrder} from '../src/bundled-collections.js';
+import {readFileSync, existsSync} from 'node:fs';
 import {GramlotBuilder, bundledCollections, defineCollection, defineComponent} from '../src/index.js';
 import {GramlotServer} from '../src/server/index.js';
 import {SourceHandler} from '../src/handlers/source-handler.js';
 import {Container} from '../src/components/container.js';
 
 const byName = new Map(bundledCollections.map(collection => [collection.name, collection]));
-const standard = () => standardGrammar.collections.map(name => byName.get(name));
+const standard = () => dependencyOrder(bundledCollections);
 
-test('the prepared grammar follows the collection graph of the servers and equals the composition of each collection', () => {
-    assert.deepEqual(standardGrammar.collections, new GramlotServer().collections.map(collection => collection.name));
-    assert.deepEqual([...standardGrammar.collections].sort(), [...byName.keys()].sort());
-    const composed = new GramlotBuilder(null, {collections: standard()});
-    assert.deepEqual(standardGrammar.document, composed._collection.toDocument());
+test('compose once on first use in server order and isolate subsequent pages', t => {
+    const collections = standard();
+    assert.deepEqual(collections.map(c => c.name), new GramlotServer().collections.map(c => c.name));
+    const composed = new GramlotBuilder(null, {collections});
+    const spy = t.mock.method(collections[0].constructor.prototype, 'toDocument');
+    const first = SourceHandler.pageBuilder(collections);
+    const calls = spy.mock.callCount();
+    assert.ok(calls > 0);
+    const second = SourceHandler.pageBuilder(collections);
+    assert.equal(spy.mock.callCount(), calls);
+    for (const page of [first, second]) {
+        assert.deepEqual(page._collection.toDocument(), composed._collection.toDocument());
+        assert.deepEqual(page.schemaTagNames, composed.schemaTagNames);
+        // Resolved schemas also hold functions compiled separately per Builder.
+        assert.equal(JSON.stringify(page.schema), JSON.stringify(composed.schema));
+    }
+    assert.notEqual(first.data, second.data);
+    assert.notEqual(first.source, second.source);
+    assert.notEqual(first.schema.textbox._meta, second.schema.textbox._meta);
+    first.root.textbox({value:'^.field'});
+    assert.throws(() => second.root.horizontalSlider({min:'notNumeric'}), /invalid value/);
+});
+
+test('the browser distribution contains no serialized standard document', () => {
+    assert.equal(existsSync(new URL('../dist/standard-grammar.js', import.meta.url)), false);
+    for (const name of ['gramlot.js','gramlot.min.js','gramlot-embed.js']) {
+        const text = readFileSync(new URL('../dist/'+name, import.meta.url),'utf8');
+        assert.ok(!text.includes(JSON.stringify(standard().map(c => c.name)) + ',"document":'), name);
+    }
 });
 
 test('the page builder loads the prepared grammar and composes only the collections after the standard ones', () => {

@@ -1,23 +1,17 @@
 import {Gramlot} from './gramlot.js';
 import {GramlotBuilder} from './builder/gramlot-builder.js';
 import {GramlotBuilderBag} from './builder/source.js';
-import {bundledCollections} from './bundled-collections.js';
+import {bundledCollections, dependencyOrder} from './bundled-collections.js';
 import {readGrmlt} from './documents.js';
 import {HorizontalSlider, VerticalSlider, Textbox} from './components/inputs.js';
 
 function activate(names) {
-    const active = new Set();
-    function add(collection) {
-        if (active.has(collection)) return;
-        for (const dependency of collection.dependencies) add(dependency);
-        active.add(collection);
-    }
-    for (const name of names?.split(/\s+/).filter(Boolean) ?? []) {
+    const requested = (names?.split(/\s+/).filter(Boolean) ?? []).map(name => {
         const collection = bundledCollections.find(item => item.name === name);
         if (!collection) throw new Error('Unknown Gramlot collection: ' + name);
-        add(collection);
-    }
-    return [...active];
+        return collection;
+    });
+    return dependencyOrder(requested);
 }
 
 function scope(value) {

@@ -25,3 +25,15 @@ import uploads from './components/uploads.js';
 
 export const bundledCollections = Object.freeze([inputs, layout, tree, grid, editors, grouplets, chat, charts, audio, drawing,
     uploads, systools, catalog]);
+
+/** Visit each bundled dependency once before the collection that uses it. */
+export function dependencyOrder(collections) {
+    const active = new Set();
+    function add(collection) {
+        if (active.has(collection)) return;
+        for (const dependency of collection.dependencies) add(dependency);
+        active.add(collection);
+    }
+    for (const collection of collections) add(collection);
+    return [...active];
+}

@@ -1984,18 +1984,17 @@ A CPU profile of the warm load showed about 250 of 330 ms in `loadGrammar`: the
 the previous ones, copying and parsing the whole document at every collection. The
 same work repeated at every page.
 
-- The build composes the grammar of the standard collections once, in the order of the
-  collection graph of the servers, and writes it to `js/dist/standard-grammar.js`
-  (`standardGrammar = {collections, document}`, a JSON text read by `JSON.parse`).
-  The runtime carries it: 865 KB of JSON, about 6 KB more in brotli.
-- `SourceHandler.pageBuilder(collections, nameSyntax)` loads that document in one step
-  (`loadGrammar(document, {replace: true})`) when the collections of the page start
-  with the standard ones in that order, then composes the collections after them
-  (declared and custom). Any other list composes each collection, as before.
-- The servers already reuse a prepared grammar per process (`preparedBuilders`,
-  2026-10-30; shared without a copy since 2026-12-11); this is the same rule for the browser, prepared at build time.
-- In Node, composing the 11 standard collections takes about 400 ms; loading the
-  prepared document takes about 27 ms.
+Owner decision in Gramlot Master (#350), “eliminando la grammatica precalcolata dal bundle e ricostruendola una sola volta nel browser”.
+
+- The browser module derives the standard dependency order from the bundled
+  collections. On first use of that exact prefix, it composes a single document
+  from the Builder base and the shipped component declarations. Each later
+  declaration replaces an entire element or abstract. Null grammar fields
+  preserve previous values. The build ships no serialized standard document.
+- Each page loads the cached document into a new Builder. Additional collections
+  are composed by Builder in order. Other sequences and same-name replacements
+  use ordinary Builder composition. Source, Data and resolved schemas stay local
+  to each page. Server preparation is unchanged.
 
 Verification: `js/tests/bootstrap.test.js` (a page imports no file of a standard
 collection), `js/tests/standard-grammar.test.js`, `js/tests/third-party-libraries.test.js`,
