@@ -1015,12 +1015,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Browse a small inventory",
-              "source": "build(pane) {\n            for (const [key,title,count] of [['a','Postcards',12],['b','Letters',7]]) {\n                pane.dataSetter({destination_path:'.rows.'+key+'.title',value:title});\n                pane.dataSetter({destination_path:'.rows.'+key+'.count',value:count});\n            }\n            const columns = pane.grid({storepath:'.rows',rowMode:'values',height:'150px'}).struct();\n            columns.column({field:'title',name:'Item'});\n            columns.column({field:'count',name:'Count',dtype:'L'});\n        }"
-            }
-          ],
           "variants": [
             {
               "name": "list"
@@ -1311,12 +1305,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Filter inventory rows",
-              "source": "build(pane) {\n            for (const [key,title,count] of [['a','Postcards',12],['b','Letters',7]]) {\n                pane.dataSetter({destination_path:'.rows.'+key+'.title',value:title});\n                pane.dataSetter({destination_path:'.rows.'+key+'.count',value:count});\n            }\n            const frame = pane.frameGrid({storepath:'.rows',rowMode:'values',height:'180px'});\n            frame.toolbar.menuline({group:true}).searchBox({searchOn:'Item:title'});\n            frame.grid.struct().column({field:'title',name:'Item'});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -1650,12 +1638,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Prepare a virtual window for a selection",
-              "source": "build(pane) {\n            pane.windowSelection({ready:false, limit:'500000', viewport:'^.viewport',\n                inbox:'^.inbox', result:'^.result', status:'^.status'});\n            pane.p('Waiting for the server selection.');\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,

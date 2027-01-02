@@ -154,12 +154,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Count button presses",
-              "source": "build(pane) {\n            pane.numberTextBox({lbl:'Count',value:'^.count',default:0,readonly:true});\n            pane.button('Add one',{action:\"this.SET('.count', this.GET('.count') + 1)\"});\n        }"
-            }
-          ],
           "variants": [
             {
               "name": "standard"
@@ -393,12 +387,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Toggle a preference",
-              "source": "build(pane) {\n            pane.toggleButton('Pin item',{value:'^.pinned', default:false});\n        }"
-            }
-          ],
           "variants": [
             {
               "name": "standard"
@@ -577,12 +565,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Choose an action",
-              "source": "build(pane) {\n            const menu = pane.dropDownButton('Actions').menu();\n            menu.menuline({caption:'Save draft',action:\"this.SET('.status', 'Draft saved')\"});\n            pane.p('^.status');\n        }"
-            }
-          ],
           "variants": [
             {
               "name": "standard"
@@ -1046,12 +1028,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Choose a view",
-              "source": "build(pane) {\n            const bar = pane.menu({presentation:'bar'});\n            bar.menuline({caption:'List',action:\"this.SET('.view','List')\"});\n            bar.menuline({caption:'Cards',action:\"this.SET('.view','Cards')\"});\n            pane.p('^.view');\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false
@@ -1596,12 +1572,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Run a named menu action",
-              "source": "build(pane) {\n            const bar = pane.menu({presentation:'bar'});\n            bar.menuline({caption:'List',action:\"this.SET('.view','List')\"});\n            bar.menuline({caption:'Cards',action:\"this.SET('.view','Cards')\"});\n            pane.p('^.view');\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": true
@@ -1688,12 +1658,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Separate toolbar commands",
-              "source": "build(pane) {\n            const bar = pane.menu({presentation:'bar'});\n            bar.menuline({caption:'List',action:\"this.SET('.view','List')\"});\n            bar.spacer({flex:1});\n            bar.menuline({caption:'Cards',action:\"this.SET('.view','Cards')\"});\n            pane.p('^.view');\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false
@@ -1796,16 +1760,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Launch a tool",
-              "source": "build(pane) {\n            pane.dataSetter({destination_path:'.tools.editor',value:null,title:'Page editor',\n                description:'Change the layout and the text of a page',icon:'edit',icon_color:'#2f6fde'});\n            pane.dataSetter({destination_path:'.tools.data',value:null,title:'Data browser',\n                description:'Read the tables of the application',icon:'database',icon_color:'#1f8a5b'});\n            pane.navigationList({storepath:'.tools',aria_label:'Tools',\n                action:\"this.SET('.opened', item.getAttr('title'))\"});\n            pane.p('^.opened');\n        }"
-            },
-            {
-              "title": "Choose a settings section",
-              "source": "build(pane) {\n            pane.dataSetter({destination_path:'.sections.account',value:null,title:'Account',icon:'user'});\n            pane.dataSetter({destination_path:'.sections.language',value:null,title:'Language',\n                description:'Text and formats',icon:'settings'});\n            pane.navigationList({storepath:'.sections',selectedPath:'^.section',aria_label:'Settings'});\n            pane.p('^.section');\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,

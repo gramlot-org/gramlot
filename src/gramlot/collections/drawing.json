@@ -178,12 +178,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Annotate a blank canvas",
-              "source": "build(pane) {\n            pane.dataSetter({destination_path:'.marks',value:new Bag()});\n            pane.drawingPane({annotations:'^.marks',height:'250px',aspectRatio:1.6});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -284,12 +278,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Edit the link in a QR code",
-              "source": "build(pane) {\n            pane.textbox({value: '^.url', default: 'https://example.org/0123', lbl: 'URL', live: true});\n            pane.qrCode({value: '^.url'});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false
@@ -363,12 +351,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Move a circle on a grid",
-              "source": "build(pane) {\n            const canvas = pane.canvasSvg({height:'240px'});\n            const svg = canvas.svg({movable:true,width:640,height:320,viewBox:'0 0 640 320'});\n            svg.g({movable:true,moveId:'A',transform:'translate(100 80)'}).circle({r:18,fill:'teal'});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
