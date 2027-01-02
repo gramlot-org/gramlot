@@ -24,6 +24,22 @@ jobs:
           npm --prefix tools/gramlot-builder install --ignore-scripts --package-lock=false
           npm --prefix js run build
           python -m pip install .
+          python - <<'PY'
+          from importlib.resources import files
+          from pathlib import Path
+          dist=Path('js/dist/authoring')
+          packaged=files('gramlot')/'resources'/'authoring'
+          paths=[f for f in dist.rglob('*') if f.is_file()]
+          assert len(paths)==214
+          for f in paths:
+              assert f.read_bytes()==(packaged/f.relative_to(dist)).read_bytes(),f
+          PY
+          npm pack ./js --ignore-scripts --dry-run --json > result/npm-pack.json
+          python - <<'PY'
+          import json
+          paths=json.load(open('result/npm-pack.json'))[0]['files']
+          assert sum(f['path'].startswith('dist/authoring/') for f in paths)==214
+          PY
           pip freeze > result/python.txt
           npm --prefix js ls --depth=0 > result/node.txt
           find js/dist -type f ! -path 'js/dist/authoring/*' -print0 | sort -z | xargs -0 sha256sum > result/baseline
