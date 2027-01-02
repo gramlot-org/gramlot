@@ -1,4 +1,13 @@
 # 070 · Release and current development status
+<a id="gc-070-selective-350"></a>
+### Selective HTTP delivery · #350
+
+The owner requested selective collection loading for the combined 0.8.0
+cycle (GC-325 §165). Probe 53284096395 exposed a duplicate Builder in
+the Grid import graph. The corrected graph passed all 28 page openings
+in probe 53284641080. The hosted entry measured 1,935,901 bytes before
+compression. The full qualification is separate from this measurement.
+
 <a id="gc-070-runtime-080"></a>
 ### Combined 0.8.0 candidate · #350
 
