@@ -157,12 +157,13 @@ export class PageBootstrap {
             for (const collection of collections) collection.register(window);
             app = new Gramlot({...config, document, serverAdapter:this.serverAdapter,
                 collections:[...(config.collections ?? []), ...collections]});
-            await prepareMessages(document,collections.map(item=>item.name));
             window.removeEventListener('pagehide', pagehide);
             for (const collection of collections) collection.registerCommands(app);
             if (selective) app.rpc.pageCollections = new PageCollections(pageInventory, records, load);
             window.gramlot = app;
             const disposed = new Promise(resolve => { app.abort.signal.addEventListener('abort', () => resolve(null)); });
+            await Promise.race([prepareMessages(document,collections.map(item=>item.name)), disposed]);
+            if (app.state === 'disposed') { delete window.gramlot; this.#showPage(); return null; }
             const entries = await Promise.race([this.importFiles(resources.js), disposed]);
             if (app.state === 'disposed') { delete window.gramlot; this.#showPage(); return null; }
             LogicRegistry.check(entries);

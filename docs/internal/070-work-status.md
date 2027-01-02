@@ -2,6 +2,11 @@
 <a id="gc-070-selective-350"></a>
 ### Selective HTTP delivery · #350
 
+The owner requested selective icons, themes and localization for 0.8.0.
+The HTTP candidate uses the hosted SVG registry and versioned style and
+language resources. Probe 53294337699 passed 28 page openings. Full
+qualification of the updated chart artifact and browser checks is pending.
+
 The owner requested selective collection loading for the combined 0.8.0
 cycle (GC-325 §165). Probe 53284096395 exposed a duplicate Builder in
 the Grid import graph. The corrected graph passed all 28 page openings

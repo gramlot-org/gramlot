@@ -40,6 +40,43 @@ try {
                 assert.deepEqual(errors,[]);
                 assert.ok(!requests.some(path=>path.includes('/authoring/')));
                 console.log(engine,language,'minimal, remote, identities',standardCollections.length);
+                assert.deepEqual(requests.filter(path=>path.includes('/runtime/')),[]);
+                // Set the document language before the first module script. Keep the
+                // real server bootstrap, RPC answers and installed dictionaries.
+                await page.addInitScript(() => document.addEventListener('readystatechange',()=>{
+                    if (document.readyState === 'interactive') document.documentElement.lang = 'it';
+                }));
+                requests.length = 0;
+                await page.goto(server.url+'/selective');
+                await page.locator('#later input').waitFor();
+                const assets = () => requests.filter(path=>path.includes('/themes/runtime/')).map(path=>path.split('/').pop());
+                assert.deepEqual(assets().sort(),['common-it.json','fields-it.json']);
+                assert.deepEqual(await page.evaluate(async () => {
+                    const {sharedModules} = await import('@gramlot/gramlot');
+                    return [sharedModules['./components/navigation-messages.js'].navigationText(document,'Tree'),
+                        sharedModules['./components/choices.js'].choiceText({language:'it'},'Options')];
+                }),['Albero','Opzioni']);
+                await page.evaluate(async () => {
+                    const {dom,data} = window.gramlot;
+                    dom.mountIndexTheme('test');
+                    data.setItem('test.palette','green');
+                    data.setItem('test.appearance','outlined');
+                    await dom._themeReady();
+                });
+                await page.waitForFunction(()=>window.gramlot.data.getItem('test.palette') === 'green' &&
+                    [...document.querySelectorAll('style')].some(s=>s.textContent.includes('--')));
+                assert.deepEqual(assets().filter(name=>name.endsWith('.css')).sort(),
+                    ['appearanceStyles-outlined.css','paletteStyles-green.css']);
+                await page.evaluate(async () => {
+                    const {dom,data} = window.gramlot;
+                    data.setItem('test.palette','red');
+                    data.setItem('test.palette','green');
+                    await dom._themeReady();
+                });
+                await page.waitForLoadState('networkidle');
+                assert.equal(await page.evaluate(()=>window.gramlot.data.getItem('test.palette')),'green');
+                assert.equal(assets().filter(name=>name==='paletteStyles-green.css').length,1);
+                assert.deepEqual(errors,[]);
                 await page.close();
             }
         } finally { await browser.close(); }
