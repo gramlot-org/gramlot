@@ -13,8 +13,8 @@ send = host.Handler.send_header
 
 def dispatch(self):
     for c in (typst, barcodes, selection):
-        for f in (c.module, *c.css):
-            if self.path == self.server.gramlot.collection_url(c, f):
+        for f in c.files:
+            if f.startswith("assets/") and f.endswith((".css", ".js")) and self.path == self.server.gramlot.collection_url(c, f):
                 return self.reply(200, c.resource(f).read_bytes(), host.MEDIA_TYPES[Path(f).suffix])
     return original(self)
 

@@ -76,6 +76,9 @@ for(const name of [...names,'shared','core','other']){
 for(const name of ['grid-messages','chart-messages','phosphor-icon-weights','catalog-widget-styles','standard-grammar','index-page-styles','icons.json']){
     groups[name]=marginal(k=>k.includes(name));
 }
+for(const ns of [['systools','catalog'],['charts','grid','systools','catalog'],['chat','uploads','drawing','audio','grouplets','editors'],names]){
+    groups[ns.join('+')]=marginal(k=>ns.includes(owner(k)));
+}
 put('groups',groups);
 const inventory=[];
 for(const name of [...names,'typst','barcodes','selection_trial','buttons']){
@@ -86,7 +89,7 @@ for(const name of [...names,'typst','barcodes','selection_trial','buttons']){
         const el=elements[v.name];
         const entry=standardGrammar.document.elements[v.name];
         const match=modules.filter(m=>m.path.startsWith('src/')&&fs.existsSync('js/'+m.path)&&fs.readFileSync('js/'+m.path,'utf8').includes("'"+v.tag+"'")).map(m=>m.path);
-        return {name:v.name,tag:v.tag,descriptor:compact(el),prepared:entry?compact(entry):null,metadata:compact(el._meta??{}),match};
+        return {name:v.name,tag:v.tag,descriptor:compact(el),prepared:entry?compact(entry):null,metadata:compact(el._meta??{}),doc:compact(el.doc??null),examples:compact(el._meta?.gramlot_component?.examples??[]),match};
     });
     const base='js/dist/components/'+name+'/';
     const assets=fs.existsSync(base)?fs.readdirSync(base,{recursive:true}).filter(k=>fs.statSync(base+k).isFile()).map(k=>{

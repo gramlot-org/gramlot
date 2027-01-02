@@ -9,7 +9,7 @@ const sizes=b=>({raw:Buffer.byteLength(b),gz:gz(b)});
 const browser=await chromium.launch();
 const result=[];
 const save=()=>fs.writeFileSync('result/pages.json',JSON.stringify({browser:browser.version(),result}));
-const selectors={minimal:'#ready',charts:'#bars canvas, #bars svg',grid:'#sales',form:'#customer',remote:'#later',bar:'#barcode canvas'};
+const selectors={minimal:'#ready',repeated:'gramlot-textbox',charts:'#bars canvas, #bars svg',grid:'#sales',form:'#customer',remote:'#later',bar:'#barcode canvas'};
 try{
  for(const cache of ['no','yes']){
     const child=spawn('python',['scripts/size350/probe.py','scripts/size350/pages'],{stdio:['ignore','pipe','inherit'],env:{...process.env,CACHE:cache}});
@@ -20,6 +20,14 @@ try{
         const context=await browser.newContext();
         for(const pass of [1,2]){
           const page=await context.newPage();
+          const cdp=await context.newCDPSession(page);
+          await cdp.send('Network.enable');
+          const cached=new Set();
+          cdp.on('Network.requestServedFromCache',e=>cached.add(e.requestId));
+          const fromCache=new Set();
+          cdp.on('Network.responseReceived',e=>{
+            if(cached.has(e.requestId)||e.response.fromDiskCache)fromCache.add(new URL(e.response.url).pathname);
+          });
           const log={name,pass,cache,requests:[],errors:[]}, pending=[];
           result.push(log);
           page.on('pageerror',e=>log.errors.push(e.message));
@@ -48,6 +56,7 @@ try{
           try{
             await page.goto(url+'/'+name);
             await page.locator(selectors[name]||'#ready').first().waitFor({state:'attached',timeout:8500});
+            if(name==='repeated'&&await page.locator('gramlot-textbox').count()!==20)throw Error('missing fields');
             if(name==='grid')await page.getByText('P1',{exact:true}).first().waitFor({timeout:4000});
             if(name==='form'){
                await page.locator('#customer input').fill('Ada',{timeout:3500});
@@ -58,7 +67,10 @@ try{
             log.timings=await page.evaluate(()=>performance.getEntriesByType('resource').map(e=>({path:new URL(e.name).pathname,start:Math.round(e.startTime),end:Math.round(e.responseEnd),transfer:e.transferSize,body:e.encodedBodySize,local:e.name.startsWith(location.origin+'/')})));
             log.tags=await page.evaluate(()=>[...new Set([...document.querySelectorAll('*')].map(n=>n.localName).filter(n=>n.startsWith('gramlot-')))]);
           }catch(e){log.errors.push(e.message.slice(0,240));}
-          await Promise.all(pending);save();
+          await Promise.all(pending);
+          log.cached=[...fromCache];
+          log.registered=await page.evaluate(tags=>tags.filter(t=>customElements.get(t)),JSON.parse(fs.readFileSync('result/inventory.json')).flatMap(c=>c.components.map(v=>v.tag)));
+          save();
           console.log(name,cache,pass,log.ready,log.requests.length,log.errors.slice(0,2));
           if(log.errors.length||!log.ready)process.exitCode=1;
           await page.close();
