@@ -307,8 +307,9 @@ export function menuLine(Base) {
                   --_container-color:transparent;background:var(--_container-color);cursor:pointer;line-height:1.2;white-space:nowrap}
                 :host button.toolbar-button .icon{display:inline-flex;align-items:center;justify-content:center;
                   width:var(--gramlot-toolbar-icon-size,24px);height:var(--gramlot-toolbar-icon-size,24px);font-size:var(--gramlot-toolbar-icon-size,24px);line-height:1}
-                #control.toolbar-button.icon-only{justify-content:center;--gramlot-button-icon-size:var(--gramlot-toolbar-icon-size,24px);color:inherit;
+                #control.toolbar-button.icon-only{justify-content:center;--gramlot-button-icon-size:var(--gramlot-toolbar-icon-size,24px);
                   border-radius:var(--gramlot-comp-icon-button-small-container-shape-square,var(--gramlot-radius-sm,4px))}
+                #control.toolbar-button.icon-only:where(:not(:disabled,[aria-disabled=true])){color:inherit}
                 :host(:not([data-menu-group-rows])) #control.toolbar-button.icon-only{
                   min-height:max(var(--gramlot-field-height,0px),calc(var(--gramlot-toolbar-icon-size,24px) + 2 * var(--gramlot-button-icon-padding,4px)),var(--gramlot-touch-target,0px));padding-block:var(--gramlot-button-icon-padding,3px)}
                 #control.toolbar-button:is([aria-checked=true],[aria-expanded=true]){

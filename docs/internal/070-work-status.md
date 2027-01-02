@@ -1,4 +1,17 @@
 # 070 · Release and current development status
+<a id="gc-070-080-regressions"></a>
+### Review of four reported defects
+
+The owner requested fixes and review of #423, #425, #426 and #428.
+The separate candidate keeps cartesian legends on one line, applies the
+R1 null declaration rule to PageStore, handles disabled toolbar artwork
+and synchronizes a focused header with the Grid body. The initial scroll
+test alone passed before the fix. Focusing the off-screen third filter
+exposed the mismatch in Chromium and WebKit. Local checks covered both
+scroll directions, None and All, 48 PageStore and 241 JavaScript tests.
+These changes are separate from #430 (merged at 84f8cb69). Distribution
+qualification and inclusion in a release remain separate decisions.
+
 <a id="gc-070-selective-350"></a>
 ### Selective HTTP delivery · #350
 

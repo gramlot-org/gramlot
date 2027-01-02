@@ -98,6 +98,30 @@ class PageStoreTests(unittest.TestCase):
         store.data.set_item("amount", 3)
         self.assertEqual(store.data.get_item("result"), 12)
 
+    def test_null_setter_creates_a_missing_path_and_keeps_an_existing_value(self):
+        class NullStore(PageStore):
+            def main(self, root):
+                root.dataSetter("choice", None)
+                root.dataSetter("form.choice", None)
+                root.dataSetter("omitted")
+                root.dataSetter("kept", 7)
+                root.dataSetter("kept", None)
+                for name, value in (("zero", 0), ("empty", ""), ("no", False)):
+                    root.dataSetter(name, 7)
+                    root.dataSetter(name, value)
+
+        store = NullStore()
+        self.addCleanup(store.close)
+        store.start()
+        for path in ("choice", "form.choice", "omitted"):
+            with self.subTest(path=path):
+                self.assertIsNotNone(store.data.get_node(path))
+                self.assertIsNone(store.data.get_item(path))
+        self.assertEqual(store.data.get_item("kept"), 7)
+        self.assertEqual(store.data.get_item("zero"), 0)
+        self.assertEqual(store.data.get_item("empty"), "")
+        self.assertIs(store.data.get_item("no"), False)
+
     def test_close_releases_recipe_and_subscriptions(self):
         self.subscribe("a")
         self.store.close()

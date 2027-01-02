@@ -126,7 +126,12 @@ class BindingRuntime:
                     self.topics.setdefault(topic, []).append(provider)
         # Seed the complete Data before enabling the recipe's subscriptions.
         for node in setters:
-            self.builder.data.set_item(node.abs_datapath(node.attr["destination_path"]), node.attr["value"])
+            path = node.abs_datapath(node.attr["destination_path"])
+            # Source omits null attributes. As in the browser (R1), a null declaration
+            # creates a missing path and keeps an existing value.
+            value = node.attr.get("value")
+            if value is not None or self.builder.data.get_node(path) is None:
+                self.builder.data.set_item(path, value)
         self.builder.data.subscribe(self.subscriber_id, any=self.receive)
         for provider in self.providers:
             if provider[0].attr.get("_onStart") is True:

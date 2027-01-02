@@ -122,6 +122,33 @@ test('ECharts: legend false removes the legend and the theme colours draw the ba
     } finally {view.disconnect();}
 });
 
+test('ECharts: the legend of many series stays on one line below the category labels',()=>{
+    const names=['Genova','Imperia','La Spezia','Savona','Liguria','Torino','Alessandria','Asti'];
+    const months=['M0','M1','M2','M3','M4','M5'];
+    const data=new Bag(),rows=new Bag();data.setItem('rows',rows);data.setBackref();
+    for(const [i,month] of months.entries())rows.setItem(`r${i}`,null,{month,...Object.fromEntries(names.map((name,k)=>[`s${k}`,10*i+k]))});
+    const series=new Bag(Object.fromEntries(names.map((caption,k)=>[`s${k}`,new Bag({caption,axis:'left',color:'#378add'})])));
+    const view=new BagCollectionView(new BagCollectionStore(data,'rows','attributes'));view.connect();
+    // SVG text is centred on its y attribute, moved by the translation.
+    const centre=(svg,text)=>{
+        const attributes=svg.match(new RegExp(`<text([^>]*)>${text}</text>`))?.[1];
+        assert.ok(attributes,text);
+        return Number(attributes.match(/ y="([^"]+)"/)?.[1] ?? 0)+Number(attributes.match(/translate\(\S+ ([^)\s]+)\)/)?.[1] ?? 0);
+    };
+    try {
+        for(const chartType of ['bar','stackedBar','line']) {
+            const chart=new ChartRenderer(null,view,{renderer:'svg',ssr:true,width:620,height:400});
+            try {
+                chart.update(new Bag({chartType,captionField:'month',valueFields:names.map((name,k)=>`s${k}`).join(',')}),optionsAddress(series));
+                const svg=chart.svg(),legend=names.map(name=>centre(svg,name)),labels=months.map(month=>centre(svg,month));
+                assert.equal(new Set(legend).size,1,`${chartType}: ${legend}`);
+                // Both texts are 12px high.
+                assert.ok(legend[0]-Math.max(...labels)>=12,`${chartType}: ${labels} / ${legend}`);
+            } finally {chart.dispose();}
+        }
+    } finally {view.disconnect();}
+});
+
 test('static pie and donut share category colors across engines and leave explicit measure colors alone',()=>{
     const view=rowsView();
     try {
