@@ -2667,6 +2667,15 @@ after identity checks. Grid needs layout for the configurator. The
 catalog needs the full component inventory. Guides and example code
 retain separate request boundaries.
 
+The hosted runtime uses SVG URLs under the page's theme root. The build
+writes appearance, palette and showcase styles and control messages under
+a content-versioned runtime directory inside that root. Serve that directory
+with the matching runtime. The document language selects the common messages
+and each activated collection selects any additional packs before rendering.
+English defaults and plural forms stay local. Theme selection loads only the
+required overlays. A pending response cannot replace a newer selection.
+Synchronous and self-contained entries keep their embedded resources.
+
 A shipped optional collection must be declared to be available. Its
 declaration alone does not download the implementation. A custom
 collection outside the inventory or an auxiliary page script requires
