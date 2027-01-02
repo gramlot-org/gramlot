@@ -13,6 +13,14 @@ Give the catalog a height and an independent Data address. Read or set `catalog.
 
 [All collections](345-widget-reference.md) · [Shared labels and validation](105-components.md#gc-105-020) · [Bindings](097-data-binding.md)
 
+A host offering Catalog mounts the packaged `authoring/` directory beside
+the browser runtime, using the same origin and version. Include it explicitly
+for offline authoring. A hidden Catalog waits until visible before loading
+its interface and stylesheet. Selecting a shipped component reads only its
+JSON guide, including example titles and source. **Examples** and **Test**
+load that component's trusted module when needed. Source text is never evaluated.
+Serve JSON as `application/json` and JavaScript with a module-compatible MIME type.
+
 
 <a id="gc-500-005"></a>
 <a id="gc-500-010"></a>
@@ -45,7 +53,7 @@ Collection: catalog. Explore components and compare the icons available on a pag
 **Composition.** Reference groups description, preview, properties and CSS variables into independent disclosures. Test edits local widget parameters by group with multiValueEditor and renders an available recipe. Icons lists the 131 base names by group and subgroup under base, the topical views under sectors, and the site selection and page-owned images under custom. Each leaf shows the full Gramlot name. The toolbar searches names and switches the entire grid between Light and Dark. The Options drawer has four expandable sections. Icon and Icon hover set color, size and opacity. Icon box and Icon box hover set fill, border visibility, stroke color and corner radius. The Hover switch holds the hover preview.
 
 
-**Limits and lifecycle.** The Examples tab before Test runs the selected descriptor recipe in its own Data scope and shows its JavaScript source. Each standard Gramlot name has a Phosphor Regular and a Phosphor Fill preview. Page-registered images appear in the Original column. Preview controls apply inside this icon grid.
+**Limits and lifecycle.** The Examples tab before Test runs the selected authoring recipe in its own Data scope and shows its JavaScript source. Each standard Gramlot name has a Phosphor Regular and a Phosphor Fill preview. Page-registered images appear in the Original column. Preview controls apply inside this icon grid.
 
 
 | Parameters | Contract |

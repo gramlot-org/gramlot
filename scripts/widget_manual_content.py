@@ -1,7 +1,17 @@
 """Explanatory prose for the generated collection manuals."""
 
+CATALOG_HOSTING = """A host offering Catalog mounts the packaged `authoring/` directory beside
+the browser runtime, using the same origin and version. Include it explicitly
+for offline authoring. A hidden Catalog waits until visible before loading
+its interface and stylesheet. Selecting a shipped component reads only its
+JSON guide, including example titles and source. **Examples** and **Test**
+load that component's trusted module when needed. Source text is never evaluated.
+Serve JSON as `application/json` and JavaScript with a module-compatible MIME type."""
+
 COLLECTION_EXPLANATIONS = {
     "catalog": """## Select a component or an icon
+
+""" + CATALOG_HOSTING + """
 
 Choose **HTML**, **SVG** or **Gramlot** in the tab strip. Gramlot starts selected and lists the active collections. Switching
 roots keeps the search text and clears the previous selection. Try searching
@@ -28,7 +38,7 @@ Widgets that need a host or parent can show a declaration until a suitable examp
 
 Each public Gramlot widget has an **Examples** tab between **Reference** and **Test**. Opening it mounts the selected recipe. Open **JavaScript** to see its source. For a service-backed widget such as Terminal, the page must provide the named service to complete the interaction.
 For `systools.multiValueEditor`, change the button attributes or edit the shared counter.
-Each recipe edits its own local Data. Component descriptors supply the ordered
+Each recipe edits its own local Data. The separate authoring module supplies the ordered
 `examples` list. Each entry has a `title` and a `build(pane)` method that declares
 the live Source using relative bindings and field defaults.
 

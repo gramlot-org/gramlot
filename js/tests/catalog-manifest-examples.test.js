@@ -25,6 +25,8 @@ test('each shipped widget has separate examples that build valid Source in the c
             assert.equal(guide.name,component.name);
             assert.equal(guide.collection,collection.name);
             assert.ok(guide.doc && guide.guide.startsWith('### `'+component.name+'`'));
+            assert.ok(guide.guide.includes('Collection: **'+collection.name+'**'));
+            assert.equal(guide.guide.match(/^### `\w+`$/gm).length,1);
             assert.equal(builds.length,examples.length);
             assert.deepEqual(guide.examples,examples.map(({title,build}) => ({title,source:build.toString()})));
             for (const [index,example] of examples.entries()) {
