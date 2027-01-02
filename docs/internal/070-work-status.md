@@ -10,8 +10,17 @@ catalog interface. Owner approval recorded in GC-225. Trial 53270181006
 verified identical runtime output after adding 1 MiB of example content.
 Studio found that a closed Visual Editor pane still imported Catalog.
 The candidate now waits for first visibility, reads a component guide
-on selection and loads its executable module on example use. Distribution
-and Studio retests are pending. No release or deployment.
+on selection and loads its executable module on example use. Studio
+verified closed panes, first selection, live examples, binding, variants,
+export and reopening at 390 px in Chromium and WebKit with trial 53270911250.
+The historical Studio data.js snapshot was excluded. Run 53271372720
+verified 106 component guides, 109 recipes, the 214 optional files in the
+installed Python package and npm inventory, and 28 Chromium page openings
+including dynamic Source. The minimal page dropped from 4,292,006 to
+4,041,375 response bytes. Run 53271890791 verified regeneration of tracked
+collections and the installed implicit buttons grammar with 17 Python
+and 9 JS checks. Browser and optional assets matched run 53271372720.
+No release or deployment.
 
 <a id="gc-070-grid-chart-localization"></a>
 ### Grid and chart localization · #413
