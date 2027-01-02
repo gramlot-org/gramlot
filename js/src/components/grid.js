@@ -37,18 +37,6 @@ const resizeColumnHint = 'Drag to resize · Arrow keys adjust width';
 
 /** First grid: explicit Bag row representation and a separately observable Data struct. */
 export const Grid = defineComponent({
-    examples:[{
-        title: "Browse a small inventory",
-        build(pane) {
-            for (const [key,title,count] of [['a','Postcards',12],['b','Letters',7]]) {
-                pane.dataSetter({destination_path:'.rows.'+key+'.title',value:title});
-                pane.dataSetter({destination_path:'.rows.'+key+'.count',value:count});
-            }
-            const columns = pane.grid({storepath:'.rows',rowMode:'values',height:'150px'}).struct();
-            columns.column({field:'title',name:'Item'});
-            columns.column({field:'count',name:'Count',dtype:'L'});
-        }
-    }],
     name: 'grid', tag: 'gramlot-grid', base: Container, dragSource: true, sourceContext: true, subTags: 'struct,div,menu',
     variants: [{name:'list', css:gridListStyles}],
     parameters: {draggable: {dtype:'B', default:false, binding:'read'}, columnFilters: {dtype:'B', default:false, binding:'read'}, setFilter: {dtype:'T', default:'', binding:'read'}, windowInfo: {dtype:'X', nullable:true, default:null, binding:'read'},

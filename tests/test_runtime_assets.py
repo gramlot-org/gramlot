@@ -48,7 +48,7 @@ class GramlotDevTests(unittest.TestCase):
                 gramlot_dev()
 
     def test_runtime_selection(self):
-        for value, name in ((None, "gramlot.min.js"), ("YES", "gramlot.min.js"), ("DEBUG", "gramlot.js")):
+        for value, name in ((None, "gramlot-page.js"), ("YES", "gramlot-page.js"), ("DEBUG", "gramlot.js")):
             with environ(value):
                 self.assertEqual(runtime_asset().name, name)
                 self.assertEqual(runtime_asset("runtime-notices.json").name, "runtime-notices.json")

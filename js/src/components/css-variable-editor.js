@@ -106,15 +106,10 @@ function variableLogic(binding) {
 
 export const CssVariableEditor = defineComponent({
     name:'cssVariableEditor', tag:'gramlot-css-variable-editor', base:Container, sourceContext:true, subTags:'*',
-    doc:'Browse and edit theme CSS variables in a searchable hierarchical Grid. Omit variables to show all or supply a list of CSS property names.',
     parameters:{variables:{
         annotation:{kind:'generic', origin:{kind:'type',module:'builtins',name:'list'}, arguments:[{kind:'dtype',dtype:'T'}]},
         nullable:true, default:null, binding:'read'
     }},
-    examples:[{
-        title:'Edit the border width',
-        build(pane) { pane.cssVariableEditor({variables:['--gramlot-border-width'], height:'14rem'}); }
-    }],
     implementation:Base => class extends Base {
         #context;
         #release;

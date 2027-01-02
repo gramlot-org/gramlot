@@ -34,14 +34,6 @@ function toolbarLogic(binding) {
 export const CanvasSvg = defineComponent({
     name:'canvasSvg', tag:'gramlot-canvas-svg', base:Container, sourceContext:true, subTags:'*',
     parameters:{gridStep:{dtype:'R',binding:'twoWay',default:defaultStep}},
-    examples:[{
-        title:'Move a circle on a grid',
-        build(pane) {
-            const canvas = pane.canvasSvg({height:'240px'});
-            const svg = canvas.svg({movable:true,width:640,height:320,viewBox:'0 0 640 320'});
-            svg.g({movable:true,moveId:'A',transform:'translate(100 80)'}).circle({r:18,fill:'teal'});
-        }
-    }],
     implementation:Base => class extends Base {
         #node;
         #context;

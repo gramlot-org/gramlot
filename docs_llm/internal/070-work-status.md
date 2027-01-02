@@ -1,4 +1,65 @@
 # 070 · Release and current development status
+<a id="gc-070-selective-350"></a>
+### Selective HTTP delivery · #350
+
+The owner requested selective icons, themes and localization for 0.8.0.
+The HTTP candidate uses the hosted SVG registry and versioned style and
+language resources. Probe 53294337699 passed 28 page openings. Run
+53294707152 on 1e5d3759 (product 1c65b6e2) passed all three jobs.
+The HTTP entry measured 1,082,892 bytes, with no embedded base SVG data.
+All 48 measured openings matched its SHA-256. Chromium and WebKit passed
+the Python and Node selective checks, including Italian messages, late
+fields and theme changes. The test wheel still uses the development
+baseline version. No release or deployment is implied.
+
+The owner requested selective collection loading for the combined 0.8.0
+cycle (GC-325 §165). Probe 53284096395 exposed a duplicate Builder in
+the Grid import graph. The corrected graph passed all 28 page openings
+in probe 53284641080. The hosted entry measured 1,935,901 bytes before
+compression. Hosted run 53287888584 on 41931f8b (product 70a286d8) passed core,
+Inspector and contrast. Both Python and Node served minimal and remote
+pages in Chromium and WebKit with all 13 module identities verified.
+The 28 measurements matched the candidate hash. The complete core suite
+passed 2,789 JS tests and 784 Python tests with 523 subtests and five
+expected failures. Release-only qualification and deployment are separate.
+
+<a id="gc-070-runtime-080"></a>
+### Combined 0.8.0 candidate · #350
+
+Owner direction in Gramlot Master, “io farei una 0.8 con tutto”.
+Milestone 5 retains the Grid and localization work previously scheduled for
+0.7.4. The candidate builds the standard document on first use in the
+browser (GC-325 §165). Targeted checks passed for equivalence, reuse,
+isolation and custom collections. Full hosted core run 53277202700 passed on
+503cfc00 (product sources 3ec1204b): 784 Python tests, 523 subtests,
+5 expected failures, 2,787 JS tests, 40 Inspector tests, contrast and browser
+checks. The shipping-format minified runtime measured 2,765,551 bytes.
+The minimal page received 2,968,670 uncompressed bytes. The browser
+measurement matched the runner artifact hash. Release packaging and
+publication are separate and have not been performed.
+
+<a id="gc-070-authoring-350"></a>
+### Component authoring payload · #350
+
+Owner request in session 01a2998d-0365-7d42-b21a-8cb9410235a2.
+Isolated work on develop 2bae2b29. The baseline in run 53263811249
+registers 104 components on a minimal page. The candidate separates the
+106 shipped example sets from the component declarations and defers the
+catalog interface. Owner approval recorded in GC-225. Trial 53270181006
+verified identical runtime output after adding 1 MiB of example content.
+Studio found that a closed Visual Editor pane still imported Catalog.
+The candidate now waits for first visibility, reads a component guide
+on selection and loads its executable module on example use. Studio
+verified closed panes, first selection, live examples, binding, variants,
+export and reopening at 390 px in Chromium and WebKit with trial 53270911250.
+The historical Studio data.js snapshot was excluded. Run 53271372720
+verified 106 component guides, 109 recipes, the 214 optional files in the
+installed Python package and npm inventory, and 28 Chromium page openings
+including dynamic Source. The minimal page dropped from 4,292,006 to
+4,041,375 response bytes. Run 53271890791 verified regeneration of tracked
+collections and the installed implicit buttons grammar with 17 Python
+and 9 JS checks. Browser and optional assets matched run 53271372720.
+No release or deployment.
 
 <a id="gc-070-grid-chart-localization"></a>
 ### Grid and chart localization · #413

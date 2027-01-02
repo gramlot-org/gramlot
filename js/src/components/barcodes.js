@@ -10,13 +10,6 @@ const formats = ['CODE128', 'CODE128A', 'CODE128B', 'CODE128C', 'CODE39', 'CODE9
 /** Render a string with its leading zeros. Example: pane.barCode(value="^.sku", format="CODE128") */
 export const BarCode = defineComponent({
     name: 'barCode', tag: 'gramlot-bar-code', base: CodeImage,
-    examples: [{
-        title: 'Edit a Code 128 identifier',
-        build(pane) {
-            pane.textbox({value: '^.sku', default: '00123ABC', lbl: 'Product code', live: true});
-            pane.barCode({value: '^.sku'});
-        }
-    }],
     parameters: {
         value: {dtype: 'T', nullable: true, default: null, binding: 'read'},
         format: {dtype: 'T', default: 'CODE128', enum: formats, binding: 'read'}

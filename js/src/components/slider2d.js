@@ -17,16 +17,6 @@ export const Slider2d = defineComponent({
         min:number(-4),max:number(4),step:number(1),returnSpeed:number(8),
         returnEasing:{dtype:'T',binding:'read',default:'ease-out'}
     },
-    examples:[
-        {title:'Move a point', build(pane) {
-            pane.slider2d({lbl:'Position',point:'^.point'});
-            pane.p('^.point.x'); pane.p('^.point.y');
-        }},
-        {title:'Return to center', build(pane) {
-            pane.slider2d({lbl:'Joystick',variant:'joystick',point:'^.stick',step:0.1,returnSpeed:8,returnEasing:'ease-out'});
-            pane.p('^.stick.x'); pane.p('^.stick.y');
-        }}
-    ],
     css:`
         :host{inline-size:7rem;max-inline-size:100%}
         .option{display:block}

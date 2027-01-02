@@ -27,15 +27,6 @@ export const StackButtons = defineComponent({
         stack:{annotation:{kind:'any'}, nullable:true, default:null},
         stackNodeId:{dtype:'T', nullable:true, default:null, binding:'read'}
     },
-    examples:[{
-        title:'Switch pages from outside a Stack',
-        build(pane) {
-            const pages = pane.stackContainer({height:'8rem'});
-            pages.contentPane({title:'Summary',pageName:'summary'}).p('Summary');
-            pages.contentPane({title:'Notes',pageName:'notes'}).p('Notes');
-            pane.stackButtons({stack:pages});
-        }
-    }],
     implementation: Base => class extends Base {
         #context;
         #stack;

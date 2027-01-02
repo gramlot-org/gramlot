@@ -54,13 +54,6 @@ function drawingLogic(binding) {
 }
 
 export const DrawingPane = defineComponent({
-    examples:[{
-        title: "Annotate a blank canvas",
-        build(pane) {
-            pane.dataSetter({destination_path:'.marks',value:new Bag()});
-            pane.drawingPane({annotations:'^.marks',height:'250px',aspectRatio:1.6});
-        }
-    }],
     name:'drawingPane', tag:'gramlot-drawing-pane', base:Container, sourceContext:true, subTags:'*',
     parameters:{image:{dtype:'T',nullable:true,default:null,binding:'read'},
         annotations:{dtype:'X',binding:'read'},

@@ -2649,31 +2649,46 @@ jsDelivr only with `cdn` and only on first use; a changed CDN file is blocked by
 integrity.
 
 <a id="gc-325-165"></a>
-## 165 · One runtime bundle with the standard collections (2026-11-14)
+## 165 · Selective delivery and synchronous entry points
 
-Block ID: **GC-325-165**. Last part of gramlot-org/gramlot#82 ("the JS of every Gramlot
-component lives in one bundle that is always available"; "Gramlot collections are
-always loaded; only third-party libraries load on first use", owner, 2026-11-07). The
-owner confirmed on 2026-11-14 that every standard collection goes into the runtime,
-with no collection loaded on demand.
+Block ID: **GC-325-165**. Owner direction in Gramlot Master (#350),
+“procedi con il caricamento selettivo delle collezioni”. This supersedes
+the 2026-11-14 single-bundle decision (#82) for HTTP pages.
 
-A page loads the runtime file and no file of a standard collection. Before, every page
-imported 11 collection modules, their wrappers and their static chunks: 26 files.
+A standard collection is available on every server page. Do not repeat
+standard declarations in page code. The HTTP entry `gramlot-page.js`
+carries the base builder, buttons and a routing table generated from
+the shipped artifacts. The server still supplies the authorized graph
+and import map. Before the main or a later asynchronous Source mounts,
+the client reads node tags and command groups without resolving data.
+It requests the matching modules, dependencies and component styles.
+Concurrent answers share imports. A collection activates once per page
+after identity checks. Grid needs layout for the configurator. The
+catalog needs the full component inventory. Guides and example code
+retain separate request boundaries.
 
-- `bundledCollections` (`js/src/bundled-collections.js`, exported by
-  `@gramlot/gramlot`) lists the collections of the runtime. The build refuses a list
-  that differs from `collections/standard.json`.
-- Each collection module is in `sharedModules` under its path (`./components/grid.js`).
-  The prepared artifact of a bundled collection is a module that reads the collection
-  from `sharedModules`: a page holds one copy, also when a page module or the inspector
-  imports `@gramlot/collections/<name>`. The descriptors, grammars, build IDs and
-  routes of the artifacts do not change their shape.
-- `PageBootstrap` does not import the record of a bundled collection: it activates the
-  collection of the runtime. A declared collection (`typst`) and a custom collection are
-  imported as before.
-- Core components import `Bag`, `sourceTarget`, the TYTX functions and DOMPurify from
-  their packages, not from `@gramlot/gramlot`: the runtime entry imports the
-  components, and an import of the entry from a component is a cycle.
+The hosted runtime uses SVG URLs under the page's theme root. The build
+writes appearance, palette and showcase styles and control messages under
+a content-versioned runtime directory inside that root. Serve that directory
+with the matching runtime. The document language selects the common messages
+and each activated collection selects any additional packs before rendering.
+English defaults and plural forms stay local. Theme selection loads only the
+required overlays. A pending response cannot replace a newer selection.
+Synchronous and self-contained entries keep their embedded resources.
+
+A shipped optional collection must be declared to be available. Its
+declaration alone does not download the implementation. A custom
+collection outside the inventory or an auxiliary page script requires
+synchronous access before main, so these pages import the supplied graph
+at bootstrap. A synchronous local builder cannot wait for an import.
+
+Direct consumers of `bundledCollections` use `gramlot.js` or
+`gramlot.min.js`. They retain all standard modules. The generated
+collection entry reads an existing module from `sharedModules` when
+present. Otherwise it loads its prepared implementation. Imports share
+the same Bag, Builder and component classes. The static embed entry
+remains independent. The build checks the full list against
+`collections/standard.json`.
 
 ### Third-party libraries in the bundle
 
@@ -2719,19 +2734,18 @@ A CPU profile of the warm load showed about 250 of 330 ms in `loadGrammar`: the
 the previous ones, copying and parsing the whole document at every collection. The
 same work repeated at every page.
 
-- The build composes the grammar of the standard collections once, in the order of the
-  collection graph of the servers, and writes it to `js/dist/standard-grammar.js`
-  (`standardGrammar = {collections, document}`, a JSON text read by `JSON.parse`).
-  The runtime carries it: 865 KB of JSON, about 6 KB more in brotli.
-- `SourceHandler.pageBuilder(collections, nameSyntax)` loads that document in one step
-  (`loadGrammar(document, {replace: true})`) when the collections of the page start
-  with the standard ones in that order, then composes the collections after them
-  (declared and custom). Any other list composes each collection, as before.
-- The servers already reuse a prepared grammar per process (`preparedBuilders`,
-  2026-10-30; shared without a copy since 2026-12-11); this is the same rule for the browser, prepared at build time.
-- In Node, composing the 11 standard collections takes about 400 ms; loading the
-  prepared document takes about 27 ms.
+Owner decision in Gramlot Master (#350), “eliminando la grammatica precalcolata dal bundle e ricostruendola una sola volta nel browser”.
 
-Verification: `js/tests/bootstrap.test.js` (a page imports no file of a standard
-collection), `js/tests/standard-grammar.test.js`, `js/tests/third-party-libraries.test.js`,
+- The browser module derives the standard dependency order from the bundled
+  collections. On first use of that exact prefix, it composes a single document
+  from the Builder base and the shipped component declarations. Each later
+  declaration replaces an entire element or abstract. Null grammar fields
+  preserve previous values. The build ships no serialized standard document.
+- Each page loads the cached document into a new Builder. Additional collections
+  are composed by Builder in order. Other sequences and same-name replacements
+  use ordinary Builder composition. Source, Data and resolved schemas stay local
+  to each page. Server preparation is unchanged.
+
+Verification: `scripts/verify_selective_browser.mjs`, `js/tests/page-collections.test.js`,
+`js/tests/bootstrap.test.js` (full entry), `js/tests/standard-grammar.test.js`, `js/tests/third-party-libraries.test.js`,
 `tests/test_third_party_libraries.py`.

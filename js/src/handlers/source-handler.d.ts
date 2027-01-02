@@ -33,7 +33,7 @@ export class SourceHandler extends Handler {
      */
     constructor(gramlot: Gramlot, options: {collections: unknown[]; destination: DomElement | null; subscriptions: unknown;
         nameSyntax: NameSyntax});
-    /** The builder of a page: the prepared grammar of the standard collections in one step when `collections`
+    /** The builder of a page: the lazily composed standard grammar in one step when `collections`
      * start with them in its order, then the other collections one by one (GC-325 §165). */
     createPageBuilder(): GramlotBuilder;
     static pageBuilder(collections: unknown[], nameSyntax: NameSyntax | undefined): GramlotBuilder;

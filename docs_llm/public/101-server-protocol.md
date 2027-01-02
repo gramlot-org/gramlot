@@ -202,7 +202,7 @@ not `//…`). Defaults: runtime `/assets/gramlot.js`, rpc `/gramlot/rpc`, close 
 Block ID: **GC-101-110**.
 
 `GET`/`HEAD` `/assets/gramlot.js` → 200 `text/javascript`; other methods 405. File from
-`runtime_asset()`/`runtimeAsset()`: `gramlot.js` with `GRAMLOT_DEV=DEBUG`, else `gramlot.min.js`; same URL.
+`runtime_asset()`/`runtimeAsset()`: `gramlot.js` with `GRAMLOT_DEV=DEBUG`, else the selective `gramlot-page.js`; same URL.
 
 <a id="gc-101-115"></a>
 

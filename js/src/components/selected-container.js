@@ -260,15 +260,6 @@ const tabChildParameters = {
 };
 
 export const StackContainer = defineComponent({
-    examples:[{
-        title: "Switch between two pages",
-        build(pane) {
-            pane.filteringSelect({value:'^.page',default:'notes',values:'notes:Notes,preview:Preview',lbl:'Page'});
-            const pages = pane.stackContainer({selectedPage:'^.page',default_selectedPage:'notes',height:'10rem'});
-            pages.contentPane({pageName:'notes',title:'Notes'}).textBoxArea({value:'^.notes', default:'Review chapter one', lbl:'Notes'});
-            pages.contentPane({pageName:'preview',title:'Preview'}).p('^.notes');
-        }
-    }],
     name:'stackContainer', tag:'gramlot-stack-container', base:SelectedContainer, subTags:'*',
     sourceContext: true, childParameterPattern:'^stackbutton_[A-Za-z_][A-Za-z0-9_]*$',
     childParameters: {...selectionChildParameters, closable:tabChildParameters.closable,
@@ -339,14 +330,6 @@ function reloadTarget(panel) {
 }
 
 export const TabContainer = defineComponent({
-    examples:[{
-        title: "Switch between two pages",
-        build(pane) {
-            const pages = pane.tabContainer({selectedPage:'^.page',default_selectedPage:'notes',height:'10rem'});
-            pages.contentPane({pageName:'notes',title:'Notes'}).textBoxArea({value:'^.notes', default:'Review chapter one', lbl:'Notes'});
-            pages.contentPane({pageName:'preview',title:'Preview'}).p('^.notes');
-        }
-    }],
     name:'tabContainer', tag:'gramlot-tab-container', base:SelectedContainer, subTags:'*',
     sourceContext: true, childParameters: {...selectionChildParameters, title:{...selectionChildParameters.title, required:true}, detachable:{dtype:'B'}, ...tabChildParameters},
     parameters: {

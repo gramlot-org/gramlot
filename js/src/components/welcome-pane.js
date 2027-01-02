@@ -4,21 +4,6 @@ import {Container} from './container.js';
 
 export const WelcomePane = defineComponent({
     name: 'welcomePane', tag: 'gramlot-welcome-pane', base: Container, subTags: '*',
-    doc: 'Place an introduction and an action pane in two contentPane children. The panes stack in source order at narrow widths.',
-    examples: [{
-        title: 'Resume a project from Home',
-        build(pane) {
-            const welcome = pane.welcomePane({datapath:'home', aria_label:'Home'});
-            welcome.dataSetter({destination_path:'.recent.notes', value:null, title:'Notes', icon:'folder'});
-            const lead = welcome.contentPane();
-            lead.h1('Workspace');
-            lead.p('Continue editing a project.');
-            lead.p('^.active');
-            const work = welcome.contentPane();
-            work.h2('Recent projects');
-            work.navigationList({storepath:'.recent', selectedPath:'^.active', aria_label:'Recent projects'});
-        }
-    }],
     css: `
         .control-box {
             display:flex; flex-wrap:wrap; align-items:center;

@@ -5,20 +5,11 @@ const layouts = new WeakMap();
 
 export const BagEditor = defineComponent({
     name:'bagEditor', tag:'gramlot-bag-editor', base:Container, sourceContext:true, subTags:'*',
-    doc:'Browse a Data Bag in a Tree and edit the selected node beneath it.',
     parameters:{
         storepath:{dtype:'T',required:true},
         selectedPath:{dtype:'T',nullable:true,default:null,binding:'twoWay'},
         fields:{dtype:'X',nullable:true,default:null,binding:'read'}
     },
-    examples:[{
-        title:'Browse and edit a notebook',
-        build(pane) {
-            pane.dataSetter({destination_path:'.record.title',value:'Notebook',language:'English'});
-            pane.dataSetter({destination_path:'.record.stock.quantity',value:3,unit:'pieces'});
-            pane.bagEditor({storepath:'.record',selectedPath:'^.selection',default_selectedPath:'title'});
-        }
-    }],
     implementation:Base => class extends Base {
         #context;
         setSourceContext(context) { this.#context = context; }

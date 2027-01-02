@@ -135,7 +135,11 @@ export class RpcHandler extends Handler {
         this.remoteRequests.set(id, controller);
         try {
             const answer = await Promise.race([this.transport.call(text, controller.signal, contentType), aborted]);
-            return this.readResponse(contentType, id, answer);
+            const response = this.readResponse(contentType, id, answer);
+            if (contentType === 'source' && this.pageCollections) {
+                await Promise.race([this.pageCollections.prepare(this.gramlot, response.value), aborted]);
+            }
+            return response;
         } finally {
             this.remoteRequests.delete(id);
             for (const source of sources) source.removeEventListener('abort', forward);

@@ -12,7 +12,7 @@
   "abstracts": {},
   "elements": {
     "multiValueEditor": {
-      "doc": "Edit scalar values of a flat Bag or attributes of a Data node.",
+      "doc": null,
       "sub_tags": "*",
       "parent_tags": null,
       "inherits_from": null,
@@ -116,16 +116,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Edit button attributes",
-              "source": "build(pane) {\n                pane.button('Add a book', {\n                    title: '^.button?title', default_title: 'Add to the reading list',\n                    disabled: '^.button?disabled', default_disabled: false\n                });\n                pane.multiValueEditor({storepath: '.button', rowMode: 'attributes'});\n            }"
-            },
-            {
-              "title": "Edit counter values",
-              "source": "build(pane) {\n                pane.numberTextBox({lbl: 'Count', value: '^.counter.count', default: 12});\n                pane.multiValueEditor({storepath: '.counter'});\n            }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -134,7 +124,7 @@
       }
     },
     "bagNodeEditor": {
-      "doc": "Edit the value and attributes of the selected Data Bag node.",
+      "doc": null,
       "sub_tags": "*",
       "parent_tags": null,
       "inherits_from": null,
@@ -245,12 +235,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Edit the selected record field",
-              "source": "build(pane) {\n            pane.dataSetter({destination_path:'.record.title',value:'Notebook',unit:'text'});\n            pane.dataSetter({destination_path:'.record.quantity',value:3,unit:'pieces'});\n            pane.tree({storepath:'.record',selectedPath:'^.selection',default_selectedPath:'title'});\n            pane.bagNodeEditor({storepath:'.record',selectedPath:'^.selection'});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -259,7 +243,7 @@
       }
     },
     "bagEditor": {
-      "doc": "Browse a Data Bag in a Tree and edit the selected node beneath it.",
+      "doc": null,
       "sub_tags": "*",
       "parent_tags": null,
       "inherits_from": null,
@@ -370,12 +354,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Browse and edit a notebook",
-              "source": "build(pane) {\n            pane.dataSetter({destination_path:'.record.title',value:'Notebook',language:'English'});\n            pane.dataSetter({destination_path:'.record.stock.quantity',value:3,unit:'pieces'});\n            pane.bagEditor({storepath:'.record',selectedPath:'^.selection',default_selectedPath:'title'});\n        }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,
@@ -384,7 +362,7 @@
       }
     },
     "cssVariableEditor": {
-      "doc": "Browse and edit theme CSS variables in a searchable hierarchical Grid. Omit variables to show all or supply a list of CSS property names.",
+      "doc": null,
       "sub_tags": "*",
       "parent_tags": null,
       "inherits_from": null,
@@ -478,12 +456,6 @@
             "dtype": "T",
             "qualification": "intl_str"
           },
-          "examples": [
-            {
-              "title": "Edit the border width",
-              "source": "build(pane) { pane.cssVariableEditor({variables:['--gramlot-border-width'], height:'14rem'}); }"
-            }
-          ],
           "presentationDefaults": [],
           "dataScope": false,
           "command": false,

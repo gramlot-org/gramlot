@@ -8,6 +8,9 @@ import {Gramlot} from './gramlot.js';
 import {LogicRegistry} from './binding/logic.js';
 import {ServerAdapter} from './server-adapter.js';
 import {bundledCollections} from './bundled-collections.js';
+import {pageInventory} from './standard-modules.js';
+import {prepareMessages} from './page-resources.js';
+import {PageCollections} from './page-collections.js';
 import {pageLoadingStyle} from './page-loading.js';
 
 export {pageLoadingStyle};
@@ -81,7 +84,27 @@ export class PageBootstrap {
         };
         window.addEventListener('pagehide', pagehide);
         try {
-            const styles = resources.css.map(url => new Promise((resolve, reject) => {
+            const names = new Set();
+            const records = resources.collections ?? [];
+            for (const record of records) {
+                if (!record || typeof record !== 'object' || Object.keys(record).sort().join(',') !== 'buildId,name,url' ||
+                        typeof record.name !== 'string' || typeof record.url !== 'string' ||
+                        typeof record.buildId !== 'string' || !/^sha256:[0-9a-f]{64}$/.test(record.buildId) || names.has(record.name)) {
+                    throw new TypeError('Invalid or duplicate collection bootstrap record');
+                }
+                names.add(record.name);
+            }
+            // Auxiliary JS and custom collections can use the synchronous
+            // builder before main. A plain server page waits for its Source.
+            const selective = pageInventory && !resources.js.length && records.length &&
+                records.every(({name}) => Object.hasOwn(pageInventory, name));
+            const styleOwners = new Map();
+            if (selective) for (const {name, url} of records) {
+                for (const path of pageInventory[name].styles) {
+                    styleOwners.set(new URL(path, new URL(url, document.baseURI)).href, name);
+                }
+            }
+            const loadStyle = url => new Promise((resolve, reject) => {
                 const link = document.createElement('link');
                 link.rel = 'stylesheet'; link.href = url;
                 const cleanup = () => { link.removeEventListener('load', loaded); link.removeEventListener('error', failed); };
@@ -90,7 +113,17 @@ export class PageBootstrap {
                 const failed = () => { cleanup(); reject(new Error(`${url}: stylesheet load failed`)); };
                 link.addEventListener('load', loaded); link.addEventListener('error', failed);
                 document.head.append(link);
-            }));
+            });
+            const deferred = new Map();
+            const styles = [];
+            for (const url of resources.css) {
+                const owner = styleOwners.get(new URL(url, document.baseURI).href);
+                if (!owner) styles.push(loadStyle(url));
+                else {
+                    if (!deferred.has(owner)) deferred.set(owner, []);
+                    deferred.get(owner).push(url);
+                }
+            }
             // The browser fetches the JS files now; they run later, in order, when `gramlot` exists.
             // A preload link takes the nonce of the bootstrap scripts: a nonce CSP blocks a link without it.
             const nonce = document.querySelector('script[nonce]')?.nonce;
@@ -100,26 +133,23 @@ export class PageBootstrap {
                 if (nonce) link.nonce = nonce;
                 document.head.append(link);
             }
-            const names = new Set();
             const bundled = new Map(bundledCollections.map(collection => [collection.name, collection]));
-            const collectionImports = (resources.collections ?? []).map(async record => {
-                if (!record || typeof record !== 'object' || Object.keys(record).sort().join(',') !== 'buildId,name,url' ||
-                        typeof record.name !== 'string' || typeof record.url !== 'string' ||
-                        typeof record.buildId !== 'string' || !/^sha256:[0-9a-f]{64}$/.test(record.buildId) || names.has(record.name)) {
-                    throw new TypeError('Invalid or duplicate collection bootstrap record');
-                }
-                names.add(record.name);
+            const load = async record => {
                 const {name,url,buildId} = record;
                 // The runtime carries this collection: its artifact reads it from the runtime.
                 if (bundled.has(name)) return bundled.get(name);
                 let module;
-                try { module = await import(new URL(url, document.baseURI).href); }
+                try {
+                    [module] = await Promise.all([import(new URL(url, document.baseURI).href),
+                        ...(deferred.get(name) ?? []).map(loadStyle)]);
+                }
                 catch(error) { throw new Error(`${name}: collection import failed: ${error.message}`, {cause:error}); }
                 if (module.default?.name !== name || module.buildId !== buildId) {
                     throw new Error(`${name}: collection identity mismatch; expected ${buildId}, received ${module.buildId}`);
                 }
                 return module.default;
-            });
+            };
+            const collectionImports = selective ? [] : records.map(load);
             const result = await Promise.race([Promise.all([Promise.all(styles), Promise.all(collectionImports)]), closing]);
             if (closed) { this.#showPage(); return null; }
             const [,collections] = result;
@@ -129,13 +159,17 @@ export class PageBootstrap {
                 collections:[...(config.collections ?? []), ...collections]});
             window.removeEventListener('pagehide', pagehide);
             for (const collection of collections) collection.registerCommands(app);
+            if (selective) app.rpc.pageCollections = new PageCollections(pageInventory, records, load);
             window.gramlot = app;
             const disposed = new Promise(resolve => { app.abort.signal.addEventListener('abort', () => resolve(null)); });
+            await Promise.race([prepareMessages(document,collections.map(item=>item.name)), disposed]);
+            if (app.state === 'disposed') { delete window.gramlot; this.#showPage(); return null; }
             const entries = await Promise.race([this.importFiles(resources.js), disposed]);
             if (app.state === 'disposed') { delete window.gramlot; this.#showPage(); return null; }
             LogicRegistry.check(entries);
             for (const {logicClass,group,resource} of entries) app.src.logicRegistry.register(logicClass,{group,resource});
             await app.start();
+            await app.dom._themeReady();
             this.#watchStartupCalls(app);
             return app;
         } catch(error) {

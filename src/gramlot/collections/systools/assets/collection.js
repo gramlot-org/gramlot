@@ -1,5 +1,6 @@
 import {sharedModules} from '@gramlot/gramlot';
-const read = name => sharedModules["./components/systools.js"][name];
+const api = sharedModules["./components/systools.js"] ?? await import("./implementation.js");
+const read = name => api[name];
 export const BagEditor = /* @__PURE__ */ read("BagEditor");
 export const BagNodeEditor = /* @__PURE__ */ read("BagNodeEditor");
 export const CssVariableEditor = /* @__PURE__ */ read("CssVariableEditor");

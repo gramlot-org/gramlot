@@ -147,6 +147,15 @@ export class Gramlot {
     registerDocument(document) {
         for (const collection of this.#collections) collection.register(document.defaultView);
     }
+    _activateCollections(collections) {
+        if (!collections.length) return;
+        this.src.addCollections(collections);
+        for (const collection of collections) {
+            collection.register(this.src.renderer.destination.ownerDocument.defaultView);
+            this.#collections.push(collection);
+            collection.registerCommands(this);
+        }
+    }
     /** Enumerate the page's registered components without exposing the mutable collection list. */
     *_activeCollections() { yield* this.#collections; }
     /** The prepared collection already activated by this page. */
