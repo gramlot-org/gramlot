@@ -1,4 +1,5 @@
 import test from 'node:test';
+import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {JSDOM} from 'jsdom';
 import {Bag, Gramlot, GramlotBuilder} from '../src/index.js';
@@ -12,12 +13,15 @@ test('charts declares the collections used by the Source that chartPane builds a
     assert.deepEqual(charts.dependencies.map(collection => collection.name), ['layout', 'grid']);
 });
 
-test('one element per chart type, with the doc of the type and its roles as attributes', () => {
+test('one element per chart type with a separate guide and its roles as attributes', () => {
     const elements = charts.toDocument().elements;
     for (const type of chartTypes) {
         const element = elements[elementName(type.id)];
         assert.ok(element, type.id);
-        assert.equal(element.doc, `${type.doc} chartView with chartType '${type.id}'.`);
+        assert.equal(element.doc, null, type.id);
+        const url = new URL(`../dist/authoring/v1/charts/${elementName(type.id)}.json`, import.meta.url);
+        const guide = JSON.parse(readFileSync(url, 'utf8'));
+        assert.equal(guide.doc, `${type.doc} chartView with chartType '${type.id}'.`);
         const parameters = Object.fromEntries(element.attributes.parameters.map(parameter => [parameter.name, parameter]));
         assert.equal('chartType' in parameters, false, type.id);
         for (const role of type.syntax) {
